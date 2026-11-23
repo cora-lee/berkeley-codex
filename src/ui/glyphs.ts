@@ -1,0 +1,33 @@
+import type { PlantGlyph } from '../models/Species';
+import type { AssetName } from './assets';
+import { assets } from './assets';
+
+export const stitchPlant: Record<PlantGlyph, AssetName> = {
+  oak: 'stitchPlantOak',
+  redwood: 'stitchPlantRedwood',
+  palm: 'stitchPlantPalm',
+  sage: 'stitchPlantSage',
+  poppy: 'stitchPlantPoppy',
+  oval: 'stitchPlantOval',
+};
+
+/** Monochrome dither art that exists in Figma. Glyphs without one fall back to their stitch plant. */
+const ditherPlant: Partial<Record<PlantGlyph, AssetName[]>> = {
+  oak: ['ditherPlantOakSmall', 'ditherPlantOak'],
+  poppy: ['ditherPlantPoppySmall'],
+  palm: ['ditherPlantPalm'],
+};
+
+export interface GlyphArt {
+  name: AssetName;
+  scale: number;
+}
+
+/** Picks the closest-sized dither asset for a glyph and the scale needed to reach `targetWidth`. */
+export function plantArt(glyph: PlantGlyph, targetWidth: number): GlyphArt {
+  const candidates = ditherPlant[glyph] ?? [stitchPlant[glyph]];
+  const best = candidates.reduce((a, b) =>
+    Math.abs(assets[a].width - targetWidth) <= Math.abs(assets[b].width - targetWidth) ? a : b,
+  );
+  return { name: best, scale: targetWidth / assets[best].width };
+}

@@ -1,0 +1,102 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { VStack, ZStack } from '../ui/primitives';
+import { NavigationStack } from '../ui/navigation/NavigationStack';
+import { FullScreenCover } from '../ui/navigation/FullScreenCover';
+import { TabBar } from '../ui/components/TabBar';
+import { TabBarBackdrop } from '../ui/components/TabBarBackdrop';
+import { spring } from '../ui/motion';
+import { metrics } from '../ui/tokens';
+import type { AppTab, Route } from '../models/Navigation';
+import { useRootViewModel } from '../viewmodels/useRootViewModel';
+import { LoginScreen } from './LoginScreen';
+import { FeedScreen } from './FeedScreen';
+import { MapScreen } from './MapScreen';
+import { CodexScreen } from './CodexScreen';
+import { CameraScreen } from './CameraScreen';
+import { PlantDetailScreen } from './PlantDetailScreen';
+
+const tabs: AppTab[] = ['feed', 'map', 'codex'];
+
+const tabRoots: Record<AppTab, () => JSX.Element> = {
+  feed: FeedScreen,
+  map: MapScreen,
+  codex: CodexScreen,
+};
+
+function destination(route: Route) {
+  switch (route.kind) {
+    case 'plantDetail':
+      return <PlantDetailScreen speciesId={route.speciesId} />;
+  }
+}
+
+/**
+ * App root. Swift:
+ * ```
+ * if session == .signedOut { LoginView() } else {
+ *   TabView(selection:) { NavigationStack(path:) { … } }  // custom tab bar overlay
+ *     .fullScreenCover(isPresented:) { CameraView() }
+ * }
+ * ```
+ */
+export function RootView() {
+  const { state, actions } = useRootViewModel();
+  const isTabBarHidden = state.paths[state.selectedTab].length > 0;
+
+  return (
+    <ZStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background" clipped>
+      <AnimatePresence mode="wait" initial={false}>
+        {state.session === 'signedOut' ? (
+          <motion.div
+            key="login"
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={spring('smooth')}
+            style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', alignSelf: 'stretch', minHeight: 0 }}
+          >
+            <LoginScreen />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="app"
+            initial={{ opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={spring('smooth')}
+            style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', alignSelf: 'stretch', minHeight: 0 }}
+          >
+            <ZStack alignment="bottom" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}>
+              {tabs.map((tab) => {
+                const Root = tabRoots[tab];
+                // Every tab stays mounted so scroll position and stack survive tab switches.
+                return (
+                  <VStack
+                    key={tab}
+                    frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
+                    style={{ display: tab === state.selectedTab ? 'flex' : 'none' }}
+                  >
+                    <NavigationStack root={<Root />} path={state.paths[tab]} destination={destination} onPop={actions.pop} />
+                  </VStack>
+                );
+              })}
+              <VStack
+                frame={{ maxWidth: 'infinity' }}
+                initial={false}
+                animate={{ y: isTabBarHidden ? metrics.tabBarClearance : 0 }}
+                transition={spring('navigation')}
+              >
+                <ZStack alignment="top" frame={{ maxWidth: 'infinity' }}>
+                  <TabBarBackdrop />
+                  <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'xl', top: 's' }}>
+                    <TabBar tabs={tabs} selection={state.selectedTab} onSelect={actions.selectTab} />
+                  </VStack>
+                </ZStack>
+              </VStack>
+            </ZStack>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <FullScreenCover isPresented={state.isCameraPresented}>
+        <CameraScreen />
+      </FullScreenCover>
+    </ZStack>
+  );
+}

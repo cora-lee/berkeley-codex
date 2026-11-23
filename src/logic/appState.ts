@@ -1,0 +1,114 @@
+import type { CodexEntry, CodexSort } from '../models/CodexEntry';
+import type { AppTab, Route } from '../models/Navigation';
+import type { Post } from '../models/Post';
+import type { Species } from '../models/Species';
+import type { User } from '../models/User';
+import { currentUser, seedCodex, seedPosts, seedSpecies } from './sampleData';
+
+/** Swift: `enum SessionState { case signedOut, signedIn }` */
+export type SessionState = 'signedOut' | 'signedIn';
+
+/** The app-wide model. Swift: an `@Observable final class AppModel` injected via `.environment`. */
+export interface AppState {
+  session: SessionState;
+  user: User;
+  selectedTab: AppTab;
+  paths: Record<AppTab, Route[]>;
+  isCameraPresented: boolean;
+  species: Species[];
+  codex: CodexEntry[];
+  posts: Post[];
+  codexSort: CodexSort;
+}
+
+export type AppAction =
+  | { type: 'signIn' }
+  | { type: 'signOut' }
+  | { type: 'selectTab'; tab: AppTab }
+  | { type: 'push'; route: Route }
+  | { type: 'pop' }
+  | { type: 'presentCamera' }
+  | { type: 'dismissCamera' }
+  | { type: 'toggleLike'; postId: string }
+  | { type: 'toggleBookmark'; postId: string }
+  | { type: 'collect'; speciesId: string; foundAt: string }
+  | { type: 'revealInCodex'; route: Route }
+  | { type: 'setSort'; sort: CodexSort };
+
+export const emptyPaths: Record<AppTab, Route[]> = { feed: [], map: [], codex: [] };
+
+export const initialAppState: AppState = {
+  session: 'signedOut',
+  user: currentUser,
+  selectedTab: 'feed',
+  paths: emptyPaths,
+  isCameraPresented: false,
+  species: seedSpecies,
+  codex: seedCodex,
+  posts: seedPosts,
+  codexSort: 'numberAscending',
+};
+
+function updatePost(posts: Post[], postId: string, update: (post: Post) => Post): Post[] {
+  return posts.map((post) => (post.id === postId ? update(post) : post));
+}
+
+export function appReducer(state: AppState, action: AppAction): AppState {
+  switch (action.type) {
+    case 'signIn':
+      return { ...state, session: 'signedIn' };
+    case 'signOut':
+      return { ...initialAppState };
+    case 'selectTab':
+      // Re-selecting the current tab pops its stack to root, like UIKit/SwiftUI TabView.
+      if (action.tab === state.selectedTab) {
+        return { ...state, paths: { ...state.paths, [action.tab]: [] } };
+      }
+      return { ...state, selectedTab: action.tab };
+    case 'push': {
+      const tab = state.selectedTab;
+      return { ...state, paths: { ...state.paths, [tab]: [...state.paths[tab], action.route] } };
+    }
+    case 'pop': {
+      const tab = state.selectedTab;
+      return { ...state, paths: { ...state.paths, [tab]: state.paths[tab].slice(0, -1) } };
+    }
+    case 'presentCamera':
+      return { ...state, isCameraPresented: true };
+    case 'dismissCamera':
+      return { ...state, isCameraPresented: false };
+    case 'toggleLike':
+      return {
+        ...state,
+        posts: updatePost(state.posts, action.postId, (post) => ({
+          ...post,
+          isLiked: !post.isLiked,
+          likeCount: post.likeCount + (post.isLiked ? -1 : 1),
+        })),
+      };
+    case 'toggleBookmark':
+      return {
+        ...state,
+        posts: updatePost(state.posts, action.postId, (post) => ({ ...post, isBookmarked: !post.isBookmarked })),
+      };
+    case 'collect':
+      return {
+        ...state,
+        codex: state.codex.map((entry) =>
+          entry.speciesId === action.speciesId
+            ? { ...entry, status: 'collected', foundAt: action.foundAt, foundOn: 'now' }
+            : entry,
+        ),
+      };
+    case 'revealInCodex':
+      // Dismiss the camera, jump to the Codex tab and show the entry on top of its root.
+      return {
+        ...state,
+        isCameraPresented: false,
+        selectedTab: 'codex',
+        paths: { ...state.paths, codex: [action.route] },
+      };
+    case 'setSort':
+      return { ...state, codexSort: action.sort };
+  }
+}

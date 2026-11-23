@@ -1,0 +1,78 @@
+// Asset catalog. Each entry maps 1:1 to an Xcode asset (Assets.xcassets/<name>).
+// `template: true` = monochrome art rendered with `.renderingMode(.template)` so it follows the color scheme.
+
+export interface AssetDescriptor {
+  src: string;
+  width: number;
+  height: number;
+  template: boolean;
+  /** Black/white dither art that needs a dark-appearance variant. */
+  invertsInDark: boolean;
+}
+
+const asset = (file: string, width: number, height: number, template = false, invertsInDark = false): AssetDescriptor => ({
+  src: `/assets/${file}`,
+  width,
+  height,
+  template,
+  invertsInDark,
+});
+
+export const assets = {
+  battery: asset('battery.svg', 26, 12, true),
+
+  iconBack: asset('icon-back.svg', 18, 18, true),
+  iconBookmark: asset('icon-bookmark.svg', 20, 20, true),
+  /** Derived from iconBookmark (same path, filled) — no filled state exists in Figma. */
+  iconBookmarkFill: asset('icon-bookmark-fill.svg', 20, 20, true),
+  /** Derived from iconHeart (same path, filled) — no filled state exists in Figma. */
+  iconHeartFill: asset('icon-heart-fill.svg', 20, 20, true),
+  iconCheck: asset('icon-check.svg', 18, 18, true),
+  iconComment: asset('icon-comment.svg', 20, 20, true),
+  iconDots: asset('icon-dots.svg', 20, 20, true),
+  iconFeed: asset('icon-feed.svg', 22, 22, true),
+  iconFlash: asset('icon-flash.svg', 24, 24, true),
+  iconGallery: asset('icon-gallery.svg', 24, 24, true),
+  iconHeart: asset('icon-heart.svg', 20, 20, true),
+  iconInfo: asset('icon-info.svg', 16, 16, true),
+  iconMap: asset('icon-map.svg', 22, 22, true),
+  iconProfile: asset('icon-profile.svg', 22, 22, true),
+  iconShare: asset('icon-share.svg', 20, 20, true),
+  iconSpin: asset('icon-spin.svg', 18, 18, true),
+
+  skyPixels: asset('sky-pixels.svg', 393, 140, false, true),
+  groundDither: asset('ground-dither.svg', 345, 350, false, true),
+  pixelClouds: asset('pixel-clouds.svg', 345, 350, false, true),
+  illustrationOak: asset('illustration-oak.svg', 130, 173, true),
+
+  ditherPlantOakSmall: asset('dither-plant-oak-small.svg', 16, 21.3333, true),
+  ditherPlantPoppySmall: asset('dither-plant-poppy-small.svg', 16, 21.3333, true),
+  ditherPlantOak: asset('dither-plant-oak.svg', 30, 40, true),
+  ditherPlantPalm: asset('dither-plant-palm.svg', 90, 120, true),
+  ditherFill: asset('dither-fill-analysis.svg', 214, 6, false, true),
+
+  stitchGround: asset('stitch-ground.svg', 54, 64),
+  stitchPlantOak: asset('stitch-plant-oak.svg', 32, 42.7),
+  stitchPlantRedwood: asset('stitch-plant-redwood.svg', 32, 42.7),
+  stitchPlantPalm: asset('stitch-plant-palm.svg', 32, 42.7),
+  stitchPlantSage: asset('stitch-plant-sage.svg', 32, 42.7),
+  stitchPlantPoppy: asset('stitch-plant-poppy.svg', 32, 42.7),
+  stitchPlantOval: asset('stitch-plant-oval.svg', 32, 42.7),
+  unknownTexture: asset('unknown-texture.svg', 53.8333, 64, true),
+
+  photoCoastLiveOak: asset('photo-coast-live-oak.jpg', 1280, 960),
+  photoCaliforniaPoppy: asset('photo-california-poppy.jpg', 1280, 1154),
+  photoViewfinder: asset('photo-viewfinder.jpg', 1280, 1015),
+
+  vignetteDither: asset('vignette-dither.svg', 361, 520),
+  brackets: asset('brackets.svg', 361, 520),
+  focusRing: asset('focus-ring.png', 201, 201),
+  shutterRing: asset('shutter-ring.svg', 76, 76, true),
+  shutter: asset('shutter.svg', 62, 62, true),
+  scannedPixels: asset('scanned-pixels.svg', 361, 236),
+
+  haloDither: asset('halo-dither.svg', 250, 250, true),
+  resultRing: asset('result-ring.png', 184, 184),
+} satisfies Record<string, AssetDescriptor>;
+
+export type AssetName = keyof typeof assets;
