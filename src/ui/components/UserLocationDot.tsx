@@ -12,7 +12,7 @@ export function UserLocationDot() {
         frame={{ width: 'userDot', height: 'userDot' }}
         background="userLocation"
         cornerRadius="full"
-        stroke={{ color: 'background', width: 'emphasis' }}
+        stroke={{ color: 'surface', width: 'emphasis' }}
       />
     </ZStack>
   );

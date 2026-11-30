@@ -17,7 +17,7 @@ export function CodexEntryTile({ numberLabel, status, glyph, onTap }: CodexEntry
   return (
     <ZStack
       frame={{ maxWidth: 'infinity', height: 'codexTileHeight' }}
-      background="background"
+      background="surface"
       cornerRadius="s"
       stroke={{ width: 'hairline', dashed: !isCollected }}
       clipped

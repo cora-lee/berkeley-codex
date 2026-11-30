@@ -8,12 +8,22 @@ export type ColorToken =
   | 'secondary'
   | 'tertiary'
   | 'background'
+  /** Cards, buttons and pins that sit on the screen background. */
+  | 'surface'
   | 'secondaryBackground'
   | 'accent'
   | 'onAccent'
   | 'separator'
   | 'destructive'
+  /** Native / healthy plant status. Figma: Accent/Botanical Green. */
+  | 'botanical'
+  | 'botanicalBackground'
+  /** Invasive species warnings. */
+  | 'invasive'
+  | 'invasiveBackground'
   | 'overlayText'
+  /** Dark wash behind text that sits on a photo. */
+  | 'scrim'
   | 'clear'
   // Campus map (3D scene and its annotations).
   | 'mapGround'
@@ -40,13 +50,20 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     primary: '#000000',
     secondary: 'rgba(0, 0, 0, 0.6)',
     tertiary: 'rgba(0, 0, 0, 0.35)',
-    background: '#FFFFFF',
-    secondaryBackground: '#F4F4F2',
-    accent: '#000000',
+    background: '#F2F4F7',
+    surface: '#FFFFFF',
+    secondaryBackground: '#E6EAF0',
+    // Figma: Accent/Berkeley Blue
+    accent: '#003262',
     onAccent: '#FFFFFF',
     separator: 'rgba(0, 0, 0, 0.15)',
     destructive: '#C62828',
+    botanical: '#456B4A',
+    botanicalBackground: '#E8F0E2',
+    invasive: '#B3261E',
+    invasiveBackground: '#FCE8E6',
     overlayText: '#FFFFFF',
+    scrim: 'rgba(0, 0, 0, 0.45)',
     clear: 'transparent',
     mapGround: '#E6E9D8',
     mapLawn: '#C8D6AA',
@@ -70,13 +87,19 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     primary: '#FFFFFF',
     secondary: 'rgba(255, 255, 255, 0.6)',
     tertiary: 'rgba(255, 255, 255, 0.35)',
-    background: '#000000',
-    secondaryBackground: '#151515',
-    accent: '#FFFFFF',
-    onAccent: '#000000',
+    background: '#0A0F18',
+    surface: '#141B27',
+    secondaryBackground: '#1C2433',
+    accent: '#8DB8E8',
+    onAccent: '#001B33',
     separator: 'rgba(255, 255, 255, 0.2)',
     destructive: '#FF6B5E',
+    botanical: '#8DBF92',
+    botanicalBackground: '#1B2A1E',
+    invasive: '#FF8A80',
+    invasiveBackground: '#3A1816',
     overlayText: '#FFFFFF',
+    scrim: 'rgba(0, 0, 0, 0.45)',
     clear: 'transparent',
     mapGround: '#1E221C',
     mapLawn: '#2B3824',
@@ -275,6 +298,8 @@ export const metrics = {
   zoomGlyph: 16,
   zoomGlyphStroke: 1.5,
   mapCardArt: 88,
+  mapCardPhoto: 64,
+  detailHeroHeight: 300,
 } as const;
 
 export type MetricToken = keyof typeof metrics;

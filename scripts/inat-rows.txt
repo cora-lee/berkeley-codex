@@ -1,0 +1,331 @@
+T|1|49011|Quercus lobata, commonly called the valley oak or roble, grows into the largest of North American oaks. It is endemic to California, growing in interior valleys and foothills from Siskiyou County to San Diego County. Mature specimens may attain an age of up to 600 years.
+O|1|spring|159580426|2023-05-03|okbirdman|Richard Hasegawa|275723093|cc-by-nc|Alameda County
+O|1|spring|108125977|2022-03-07|okbirdman|Richard Hasegawa|181989621|cc-by-nc|University of California, Berkeley
+O|1|spring|79118113|2021-05-16|edlugie|Ethan|129556615|cc-by-nc|Panoramic Hill, Oakland
+O|1|summer|307859565|2025-08-19|mugwortdr|Alan Siegel|555351222|cc-by-nc|Tilden Regional Park, Contra Costa County
+O|1|summer|288916185|2025-06-11|mugwortdr|Alan Siegel|519614837|cc-by-nc|Mineral Springs Trail, Orinda
+O|1|fall|139938267|2022-10-24|mugwortdr|Alan Siegel|239450722|cc-by-nc|Tilden Regional Park, Orinda
+O|1|fall|65817317|2020-11-27|mugwortdr|Alan Siegel|105998544|cc-by-nc|Tilden Regional Park, Orinda
+T|2|47372|Sequoia sempervirens is the sole living species of the genus Sequoia in the cypress family Cupressaceae (formerly treated in Taxodiaceae). Common names include coast redwood, coastal redwood and California redwood. It is an evergreen, long-lived, monoecious tree living 1,200–1,800 years or more.
+O|2|spring|358514769|2026-05-04|kelp9922||654029316|cc-by-nc|Tilden Regional Park, Contra Costa County
+O|2|spring|358471594|2026-05-04|megan-szostak|Megan Szostak|653944423|cc-by-nc|Barrow Ln, Berkeley
+O|2|spring|355931112|2026-04-27|katecolwell|Kate Colwell|649082325|cc-by-nc|Tilden Regional Park, Contra Costa County
+O|2|summer|389540911|2026-08-08|carbapple||713538466|cc-by|Contra Costa County
+O|2|summer|389540378|2026-08-08|carbapple||713528327|cc-by|Tilden Regional Park, Contra Costa
+O|2|summer|390485186|2026-08-04|shinjw04||715395952|cc-by-nc|South Dr, Berkeley
+O|2|fall|416787276|2026-11-24|aproxymation|Aproxymation|767630895|cc-by-nc|Bancroft Way, Berkeley
+O|2|fall|415683149|2026-11-19|aproxymation|Aproxymation|765462521|cc-by-nc|Rank Schlessinger Way, Berkeley
+O|2|fall|415229899|2026-10-08|itslikethebird|griffin|764558556|cc-by-nc|University Dr, Berkeley
+O|2|winter|340985687|2026-02-28|rshearer3|RebeccaShearer|620636673|cc-by-nc|Lower Jordan Trail, Oakland
+O|2|winter|340734085|2026-02-28|rebecca93058|Rebecca M|620125034|cc-by-nc|Berkeley
+O|2|winter|339829784|2026-02-06|jeffsmicrobiome||618282701|cc-by-nc|Alameda County
+T|3|47850|Quercus agrifolia, the California live oak, or coast live oak, is an evergreen live oak native to the California Floristic Province.
+O|3|spring|366810975|2026-05-30|steven-cyclist|Steven Bodzin|669807466|cc-by|Downtown Berkeley, Berkeley
+O|3|spring|362641891|2026-05-15|olivia_v|Olivia VanDamme|661901536|cc-by-nc|University Ave, Berkeley
+O|3|spring|411111763|2026-03-17|joeoak|Skye Ocaranza|756235896|cc-by-nc|Aileen St, Oakland
+O|3|summer|399708985|2026-08-26|calitsalagi|Cali ᏣᎳᎩ|733369454|cc-by-nc|Stonewall Rd, Oakland
+O|3|summer|402874686|2026-08-22|calitsalagi|Cali ᏣᎳᎩ|739633032|cc-by-nc|Centennial Dr, Oakland
+O|3|summer|392206164|2026-08-17|givonneglaw||718735659|cc-by-nc|Central Park Dr, Orinda
+O|3|fall|416786516|2026-11-24|aproxymation|Aproxymation|767629407|cc-by-nc|Gayley Rd, Berkeley
+O|3|fall|413889979|2026-11-09|teo33572|Teo Villareal|761836999|cc-by-nc|Berkeley
+O|3|fall|413719787|2026-11-08|singowl1|Katherina Koriabine|761504086|cc-by-nc|Aquatic Park, Berkeley
+O|3|winter|340487456|2026-02-23|pummelwhack||619624078|cc-by-nc|Martin Luther King Jr Way & Virginia St, Berkeley
+O|3|winter|349542287|2025-12-11|eleggua||637649680|cc-by-nc|University of California, Berkeley
+O|3|winter|349542284|2025-12-11|eleggua||637649587|cc-by-nc|University of California, Berkeley
+T|4|50184|Washingtonia filifera, also known as desert fan palm, California fan palm or California palm, is a flowering plant in the palm family (Arecaceae) native to the far southwestern United States and Baja California.
+T|5|53405|Heteromeles arbutifolia, commonly known as toyon, is a common perennial shrub native to extreme southwest Oregon, California, Baja California, and British Columbia. It is the sole species in the genus Heteromeles.
+O|5|spring|358515504|2026-05-04|kelp9922||654030944|cc-by-nc|Tilden Regional Park, Contra Costa County
+O|5|spring|358509471|2026-05-04|kelp9922||654018656|cc-by-nc|Tilden Regional Park, Contra Costa County
+O|5|spring|341435148|2026-03-05|pummelwhack||621565606|cc-by-nc|Martin Luther King Jr Way & University Av, Berkeley
+O|5|summer|409324841|2026-08-27|tengxiang_wang|Tengxiang Wang|752583169|cc-by-nc|Oakland
+O|5|summer|409324768|2026-08-27|tengxiang_wang|Tengxiang Wang|752582794|cc-by-nc|Oakland
+O|5|summer|398893074|2026-08-24|megan_js||731798722|cc-by-nc|Hilgard Way, Berkeley
+O|5|fall|416786729|2026-11-24|aproxymation|Aproxymation|767629746|cc-by-nc|South Dr, Berkeley
+O|5|fall|414061490|2026-11-10|sammy_gonzalez|sammy gonzalez|762181407|cc-by-nc|Hearst Ave, Berkeley
+O|5|fall|413719850|2026-11-08|singowl1|Katherina Koriabine|761504301|cc-by-nc|Aquatic Park, Berkeley
+O|5|winter|339113626|2026-02-12|ground_gazer|Saumitra Kelkar|616816853|cc-by-nc|Oakland
+O|5|winter|337029787|2026-02-01|vhvolny||612583142|cc-by-nc|Maybeck Twin Dr, Berkeley
+O|5|winter|335287605|2026-01-18|catherine-robbins||609066917|cc-by-nc|Clark Kerr Trail, Oakland
+T|6|50643|Salvia mellifera (black sage) is a small, highly aromatic, evergreen shrub of the genus Salvia (the sages) native to California, and Baja California, Mexico. It is common in the coastal sage scrub of Southern California and northern Baja California.
+O|6|spring|344040595|2026-03-20|kiyadaisy||626809683|cc-by-nc|Prince St, Berkeley
+O|6|spring|213245896|2024-05-03|tyen06||376855902|cc-by-nc|Berkeley High School, Berkeley
+O|6|summer|395846326|2026-08-28|foulweatherfriend||725863394|cc-by-nc|San Ramon
+O|6|summer|394666859|2026-08-24|er-birds||723560211|cc-by|Mount Diablo State Park, Clayton
+O|6|summer|393364097|2026-08-21|manzanita1997||721005514|cc-by-nc|Crystyl Ranch Dr, Concord
+O|6|fall|416629744|2026-11-23|idontneednostinkinname|Idontneednostinkinname|767319409|cc-by-nc|San Ramon
+O|6|fall|414578977|2026-11-10|brendan21|Brendan Schwarz|763230317|cc-by-nc|Richmond
+O|6|fall|414090577|2026-11-10|gleitch10||762240757|cc-by-nc|San Ramon
+T|7|777371|Diplacus aurantiacus, the sticky monkey-flower or orange bush monkey-flower, is a flowering plant that grows in a subshrub form, native to southwestern North America from southwestern Oregon south through most of California. It is a member of the lopseed family, Phrymaceae.
+O|7|spring|405492755|2026-05-23|griensi|Cameron Wolf|744818149|cc-by-nc|Seaview Trail, Orinda
+O|7|spring|367776459|2026-05-22|pholisma|Emily Rose Alworth|672854613|cc-by-nc|Berkeley
+O|7|spring|391924645|2026-04-30|jaysitsoutside|Jay W|718187462|cc-by-nc|Channing Way, Berkeley
+O|7|summer|398238692|2026-08-30|native-taniwha||730504548|cc-by-nc|Contra Costa County
+O|7|summer|394770803|2026-08-26|mugwortdr|Alan Siegel|723761017|cc-by-nc|Mineral Springs Trail, Orinda
+O|7|summer|389898551|2026-06-19|ground_gazer|Saumitra Kelkar|714237829|cc-by-nc|Contra Costa County
+O|7|fall|410770808|2026-10-18|eriska|Emily Riska|755539980|cc-by-nc|Tilden Park, Berkeley
+O|7|fall|407449496|2026-10-10|marqjarq||748764585|cc-by|Golf Course Dr, Orinda
+O|7|fall|407449260|2026-10-10|marqjarq||748763961|cc-by|Grizzly Peak Blvd, Orinda
+O|7|winter|337787090|2026-02-06|wildcatdogs||614136797|cc-by-nc|Tilden Regional Park, Orinda
+O|7|winter|337043530|2026-02-01|thelongyaeko|Yaeko Long|612611326|cc-by-nc|Clark Kerr Campus, Berkeley
+O|7|winter|336502542|2026-01-28|kdcs||611506846|cc-by|Berkeley
+T|8|48807|Umbellularia californica is a large hardwood tree native to coastal forests of California, as well as to coastal forests extending into Oregon. It is endemic to the California Floristic Province. It is the sole species in the genus Umbellularia.
+O|8|spring|357380064|2026-05-01|bayareawalker|Janna|651826352|cc-by-nc|Garber Park, Oakland
+O|8|spring|355941271|2026-04-27|katecolwell|Kate Colwell|649102848|cc-by-nc|Skyline Trail, Orinda
+O|8|spring|354870777|2026-04-26|janousekwild|Christopher Janousek|647355041|cc-by-nc|Tilden Regional Park, Orinda
+O|8|summer|409324766|2026-08-27|tengxiang_wang|Tengxiang Wang|752582691|cc-by-nc|Berkeley
+O|8|summer|390485615|2026-08-04|shinjw04||715396273|cc-by-nc|Campanile Way, Berkeley
+O|8|summer|390628352|2026-07-08|belwx|Belinda Lian|715671413|cc-by-nc|Minor Ln, Berkeley
+O|8|fall|412642817|2026-10-29|helianthus_annika|Annika Olson|759326218|cc-by-nc|Claremont Ave, Oakland
+O|8|fall|408348398|2026-10-14|siru_chen1224|Siru Chen|750605428|cc-by-nc|Campanile Way, Berkeley
+O|8|fall|405552448|2026-10-03|squirrelwho||744937286|cc-by-nc|Anza View Rd, Orinda
+O|8|winter|340985983|2026-02-28|rshearer3|RebeccaShearer|620637383|cc-by-nc|Upper Jordan Fire Trail, Oakland
+O|8|winter|339815002|2026-02-22|rademacherdan|Dan Rademacher|618250645|cc0|Skyline Trail, Orinda
+O|8|winter|344425312|2026-02-08|jeffsmicrobiome||627563967|cc-by-nc|Tilden Regional Park, Contra Costa County
+T|9|69150|Metasequoia glyptostroboides, the dawn redwood, is a fast-growing, endangered deciduous conifer, the sole living species of the genus Metasequoia, one of three species in the subfamily Sequoioideae. It is native to Lichuan county in the Hubei province of China.
+T|10|58231|Platanus racemosa is a species of plane tree known by several common names, including California sycamore, western sycamore, California plane tree, and in North American Spanish aliso.
+O|10|spring|217795612|2024-05-23|plantsplantsplantsplants||385318390|cc-by-nc|Upper Rockridge, Oakland
+O|10|summer|288643231|2025-06-07|aliton||519104741|cc-by-nc|Shattuck Pl, Berkeley
+O|10|summer|1651614|2015-06-20|heathermarie|Heather Marie|2026136|cc-by|Temescal Regional Recreation Area, Alameda County
+O|10|fall|399400913|2026-09-11|allysonseconds|Allyson Seconds|732774063|cc-by-nc|Marin Headlands, Sausalito
+O|10|fall|324616101|2025-11-02|the_disturbance|Maya Canapary|587577519|cc-by-nc|Lakeside Park Garden Center, Oakland
+O|10|fall|311354369|2025-09-03|anneemullins||562044828|cc-by-nc|Dimond Park, Oakland
+T|11|49009|Quercus douglasii, known as blue oak, is a species of oak endemic to (found only in) California, common in the Coast Ranges and foothills of the Sierra Nevada. It is occasionally known as mountain oak and iron oak.
+O|11|spring|415506327|2026-04-26|qwkluhk44||765112859|cc-by-nc|Turtle Back Trail, San Rafael
+O|11|spring|388037225|2026-03-30|thesafarihiker|Daniel Hetzel|710629785|cc-by-nc|Contra Costa County
+O|11|spring|415171005|2025-05-24|qwkluhk44||764435109|cc-by-nc|Turtle Back Trail, San Rafael
+O|11|summer|388318780|2026-08-04|mugwortdr|Alan Siegel|711183040|cc-by-nc|Mineral Springs Trail, Orinda
+O|11|fall|59636743|2020-09-14|nickdowns||95302848|cc-by-nc|University of California, Berkeley
+O|11|winter|330676676|2025-12-13|entrobard|Entrobard|599692732|cc-by-nc|Moraga
+O|11|winter|261214699|2025-02-09|awalia|Arjan Walia|469242986|cc-by-nc|Mount Diablo State Park, Walnut Creek
+T|12|64133|Salvia spathacea, the California hummingbird sage, hummingbird sage, or pitcher sage, is a species of flowering plant in the family Lamiaceae, native to southern and central California growing from sea level to 610 m (2,001 ft).
+O|12|spring|352209191|2023-04-22|p-whip|PATRICK WHIPPLE|642837959|cc-by-nc|University Ave at Martin Luther King Jr Way, Berkeley
+O|12|summer|382168966|2026-07-05|frauhamster||699356282|cc-by-nc|Martin Luther King Jr Dr, San Francisco
+O|12|summer|378443127|2026-07-04|stephen_shields1|Stephen Shields|692144262|cc-by-nc|Lincoln Way, San Francisco
+O|12|summer|391588167|2026-06-20|euproserpinus|Paul G. Johnson|717534742|cc-by-nc-sa|San Mateo County
+O|12|fall|412014117|2026-10-31|parker27104|Parker Mayo|758043931|cc-by-nc|Lawton St, San Francisco
+O|12|fall|410763169|2026-10-23|marivillasol|Marisol Villarreal|755524922|cc-by-nc|Daly City
+O|12|fall|402898368|2026-09-23|hurileno|Justin|739681533|cc-by-nc|Holloway Ave, San Francisco
+O|12|winter|351344411|2026-01-05|justinsald||641146594|cc-by-nc|San Bruno Mountain State & County Park, Brisbane
+O|12|winter|348480762|2025-12-10|quyksilver||635539391|cc-by-nc|San Mateo County
+O|12|winter|348480741|2025-12-10|quyksilver||635539182|cc-by-nc|San Mateo County
+T|13|61946|Romneya coulteri, the Coulter's Matilija poppy or California tree poppy, is a perennial species of flowering plant in the poppy family.
+T|14|53348|Aesculus californica, commonly known as the California buckeye or California horse-chestnut, is a species of buckeye native to California and southwestern Oregon.
+O|14|spring|367331611|2026-05-31|wurlitzer|Clara C.|670816856|cc-by-nc|Oakland
+O|14|spring|367244702|2026-05-31|wurlitzer|Clara C.|670642531|cc-by-nc|Oakland
+O|14|spring|366477146|2026-05-29|objetora||669181882|cc-by-nc|Contra Costa County
+O|14|summer|396217437|2026-08-31|cometkid||726599974|cc-by-nc|South Dr, Berkeley
+O|14|summer|389092513|2026-08-04|mugwortdr|Alan Siegel|712673500|cc-by-nc|Lake Anza Trail, Orinda
+O|14|summer|387584108|2026-08-02|nebrooks||709744636|cc-by|Frank Schlessinger Way, Berkeley
+O|14|fall|416987489|2026-11-25|mmaxx||768041239|cc-by-nc|University Dr, Berkeley
+O|14|fall|416047562|2026-11-20|legoshartwars||766146639|cc-by-nc|Berkeley
+O|14|fall|413661204|2026-11-08|kelseymour||761382798|cc-by-nc|Mineral Springs Trail, Orinda
+O|14|winter|340734009|2026-02-28|rebecca93058|Rebecca M|620124788|cc-by-nc|Cedar St, Berkeley
+O|14|winter|340232794|2026-02-25|haconra|Heather|619113377|cc0|Ocean View Ave, Berkeley
+O|14|winter|364703081|2018-02-15|glenschneider|Glen Schneider|665798992|cc-by-nc|Central Berkeley, Berkeley
+T|15|78554|Phoenix canariensis is a species of flowering plant in the palm family Arecaceae, native to the Canary Islands. It is a relative of Phoenix dactylifera, the true date palm. It is the natural symbol of the Canary Islands, together with the canary Serinus canaria.
+O|15|spring|360109371|2026-05-09|bsik|Brian Siklinski|657088533|cc-by-nc|Albany
+O|15|spring|359886456|2026-05-08|ajsbeckett||656657835|cc-by-nc|Appian Way, El Sobrante
+O|15|spring|350438562|2026-04-16|lio79||639403994|cc-by-nc|Ford St, Oakland
+O|15|summer|387374823|2026-08-01|sankypats|Sankalp Patnaik|709342653|cc-by-nc|Immigration Station Area Rd, Tiburon
+O|15|summer|386972603|2026-07-31|silveradojim|Silverado Jim|708567936|cc-by-nc|Ferry St, Martinez
+O|15|summer|382170665|2026-07-16|reikoku|Aiden Donahue|699359862|cc-by-nc|Railroad Ave, Vallejo
+O|15|fall|139911271|2022-10-24|mugwortdr|Alan Siegel|239398589|cc-by-nc|Lake Anza, Orinda
+O|15|winter|340711004|2026-01-18|chloe_kimball_biersach|Chloe Kimball-Biersach|620075819|cc-by-nc|E 22nd St, Oakland
+O|15|winter|333110441|2025-12-31|dead_at_maturity|Clint Josol|604692657|cc-by-nc|Sausalito
+O|15|winter|194128978|2023-12-16|vlhg||341151586|cc-by-nc|Gallinas Creek, San Rafael
+T|16|51046|Arbutus menziesii, the Pacific madrone or madrona, is a species of tree in the family Ericaceae, native to the western coastal areas of North America, from British Columbia to California.
+O|16|spring|340848695|2026-03-01|seanbaldwin||620354918|cc-by-nc|Tilden Regional Park, Contra Costa County
+O|16|summer|84242451|2021-06-23|rljcal|Rick Joosten|138438145|cc-by-nc|Tilden Regional Park, Orinda
+O|16|summer|55674083|2020-08-06|miorhartman|Michael Hartman|88669219|cc-by-nc|Tilden Regional Park, Orinda
+O|16|fall|416786560|2026-11-24|aproxymation|Aproxymation|767629470|cc-by-nc|Gayley Rd, Berkeley
+O|16|fall|329417238|2025-09-23|veena45823|Veena Sumedh|597125316|cc-by-nc|Alameda County
+O|16|fall|316651506|2025-09-23|ethan_zhou||572131120|cc-by-nc|Lower Jordan Trail, Oakland
+O|16|winter|331595450|2025-12-21|dehrenbe||603426220|cc-by-nc|Clipper Hill, Oakland
+O|16|winter|254468181|2024-12-07|jtann17||455807470|cc-by-nc|Tilden Regional Park, Orinda
+O|16|winter|149447803|2023-02-22|susanfawcett|Susan Fawcett|257525683|cc-by-nc|Tilden Regional Park, Orinda
+T|17|64350|Ginkgo biloba, commonly known as ginkgo or gingko, also known as the ginkgo tree or the maidenhair tree, is the only living species in the division Ginkgophyta, all others being extinct. It is found in fossils dating back 270 million years.
+T|18|51089|Quercus wislizeni, known by the common name interior live oak, is an evergreen oak, highly variable and often shrubby, found in many areas of California in the United States continuing south into northern Baja California in Mexico.
+O|18|spring|362887058|2026-05-17|joemdo|Joe MDO|662153061|cc-by-nc|Mount Diablo State Park, Contra Costa
+O|18|spring|390389446|2026-03-31|thesafarihiker|Daniel Hetzel|715205063|cc-by-nc|Contra Costa County
+O|18|spring|372763233|2026-03-25|thesafarihiker|Daniel Hetzel|681156006|cc-by-nc|Marin County
+O|18|fall|411620161|2026-10-29|ivalderr||757259592|cc-by-nc|Mount Diablo State Park, Clayton
+O|18|fall|409504652|2026-10-19|ambernmullins||753778710|cc-by-nc|Marin Headlands, Sausalito
+O|18|fall|408852292|2026-10-16|bkplant||751627607|cc-by-nc|Mount Diablo State Park, Clayton
+O|18|winter|356656688|2026-02-28|avaris|Amanda Varis|650423136|cc-by-nc|Summit Rd, Clayton
+O|18|winter|340675599|2026-02-28|bayareawalker|Janna|620001232|cc-by-nc|Mount Diablo State Park, Clayton
+O|18|winter|335681151|2026-01-21|awalia|Arjan Walia|609861122|cc-by-nc|Juniper Trail, Clayton
+T|19|53723|Calocedrus decurrens, with the common names incense cedar and California incense-cedar, is a species of conifer native to western North America.
+O|19|spring|285186245|2025-05-29|isismarie||512590607|cc-by-nc|Tiburon
+O|19|summer|299917635|2025-07-18|divya13622|Divya Kurian|540349491|cc-by-nc|Creekside Accessible Loop, San Francisco
+O|19|summer|298018170|2025-07-14|divya13622|Divya Kurian|536768189|cc-by-nc|San Francisco
+O|19|summer|294123113|2025-06-30|benjamis|Ben Sims|529377811|cc0|Mill Valley
+O|19|fall|310912285|2025-09-01|robyninthewild|ramallery|561190502|cc-by-nc|San Ramon
+O|19|fall|63134736|2020-10-20|anishavita|Anisha Kumra|101275011|cc-by|San Francisco County
+O|19|winter|332768481|2025-12-30|hadzhimurat|Sean|603986189|cc-by-nc|San Francisco
+O|19|winter|145298339|2022-12-28|skunk_rock||251243510|cc-by-nc|Presidio Ct, Corte Madera
+T|20|78966|Salvia clevelandii, the fragrant sage, blue sage, Jim sage and Cleveland sage, is a perennial plant that is native to Southern California and northern Baja California, growing below 900 m (3,000 ft) elevation in California coastal sage and chaparral habitat.
+T|21|50854|Iris douglasiana (Douglas iris) is a common wildflower of the coastal regions of Northern and Central California and southern Oregon in the United States. The Douglas Iris was first described by 19th century botanist David Douglas in Monterey, California.
+O|21|spring|348166092|2026-04-05|abdul345||634931332|cc-by-nc|Russell St, Berkeley
+O|21|spring|345567783|2026-03-27|numberoneforager||629787159|cc-by-nc|University of California, Berkeley
+O|21|spring|306681688|2025-04-19|usernameforinaturalist||553087356|cc-by-nc|Eighth St, Berkeley
+O|21|summer|14535519|2018-07-19|rsoren||21646984|cc-by-nc|Panoramic Hill, Oakland
+O|21|fall|417104482|2026-11-25|joemdo|Joe MDO|768273803|cc-by-nc|Marin County
+O|21|fall|413015412|2026-11-05|laur3ncran3||760077203|cc-by-nc|Presidio, San Francisco
+O|21|fall|328308377|2025-11-25|currenfrasch|Curren Frasch|594889301|cc-by-nc|Presidio of San Francisco, San Francisco
+O|21|winter|341326242|2026-02-27|eagle_eyes_evan|Evan Sedlock|621339696|cc-by-nc|Sausalito
+O|21|winter|342960763|2026-02-25|matthewyoon||624635140|cc-by-nc|Anza Trail, San Francisco
+O|21|winter|345814968|2026-01-24|yoloteacher|Jessica Friedman|630274614|cc-by-nc|Middle Green Gulch Trail, Muir Beach
+T|22|53051|Epilobium canum, also known as California fuchsia or Zauschneria, is a species of willowherb in the evening primrose family (Onagraceae). It is native to dry slopes and in chaparral of western North America, especially California.
+O|22|spring|80763017|2021-05-29|lylegordon|Lyle Gordon|132398009|cc-by-nc|Berkeley Aquatic Park, Berkeley
+O|22|spring|12015408|2018-04-30|josh_b|Josh B|17219080|cc-by-nc|Panoramic Hill, Oakland
+O|22|summer|391876092|2026-08-03|mayatomato|Maya-Guadalupe Tomato|718094226|cc-by-nc|Russell St, Berkeley
+O|22|summer|387573038|2026-08-02|nebrooks||709722827|cc-by|Campanile Way, Berkeley
+O|22|summer|382831300|2026-07-18|jason84791|Jason Karpen-Dernburg|700629045|cc-by-nc|Skyline Trail, Orinda
+O|22|fall|415533756|2026-11-07|landfrog|David Matevosian|765166506|cc-by-nc|Poets Corner, Berkeley
+O|22|fall|409994718|2026-10-21|susanfawcett|Susan Fawcett|753956683|cc-by-nc|Marlborough Terrace, Oakland
+O|22|fall|408810374|2026-10-16|alannishihara|Alan Nishihara|751542861|cc-by-nc|Dwinelle Hall, Berkeley
+O|22|winter|329504638|2025-12-04|emmadtle||597298732|cc-by-nc|Berkeley
+T|23|79521|Washingtonia robusta (Mexican fan palm or Mexican washingtonia) is a palm tree native to western Sonora, and Baja California Sur in northwestern Mexico. It is reportedly naturalized in Florida, California, Hawaii, parts of the Canary Islands, Italy, Spain, and Réunion.
+O|23|spring|286470194|2025-05-09|eleggua||514994172|cc-by-nc|Downtown Oakland, Oakland
+O|23|spring|71082613|2021-03-12|miles_hunt|Miles Hunt|115671757|cc-by-nc|Laurel Pl, San Rafael
+O|23|summer|294285597|2018-06-19|eyestoflywith|Julie Thi Underhill|529689052|cc-by-nc|Berkeley
+O|23|fall|414437941|2026-11-12|kiarabeltran1||762945966|cc-by-nc|Nature Trail, Benicia
+O|23|winter|348533515|2026-02-03|eleggua||635655330|cc-by-nc|Downtown Oakland, Oakland
+O|23|winter|348533514|2026-02-03|eleggua||635655312|cc-by-nc|Downtown Oakland, Oakland
+T|24|53423|Frangula californica (previously classified as Rhamnus californica) is a species of flowering plant in the buckthorn family native to western North America. It produces edible fruits and seeds. It is commonly known as California coffeeberry and California buckthorn.
+O|24|spring|359641976|2026-05-08|sofia92773|sofia trento|656192998|cc-by-nc|Optometry Ln, Berkeley
+O|24|spring|349751922|2026-04-13|pholroyd|P Holroyd|638061563|cc-by|Orinda
+O|24|summer|310082401|2025-08-29|plantsplantsplantsplants||559599757|cc-by-nc|Claremont Hills, Oakland
+O|24|summer|310032560|2025-08-29|plantsplantsplantsplants||559478477|cc-by-nc|Claremont Hills, Oakland
+O|24|summer|312446071|2025-08-24|eekim|Eugene Eric Kim|564122310|cc0|Orinda
+O|24|fall|416786705|2026-11-24|aproxymation|Aproxymation|767629709|cc-by-nc|South Dr, Berkeley
+O|24|winter|255455086|2024-12-17|breakfast_essentials|Elise Cypher|457784233|cc-by-nc|Temescal Regional Recreation Area, Oakland
+T|25|55137|One of many species of manzanita, Arctostaphylos manzanita has the common names Common manzanita and Whiteleaf manzanita.
+O|25|spring|359686553|2026-05-08|idontneednostinkinname|Idontneednostinkinname|656278539|cc-by-nc|Contra Costa County
+O|25|spring|358839918|2026-04-26|columbidaeperson||654651792|cc-by-nc|Santa Venetia
+O|25|spring|372456743|2025-05-26|gcoth||680599431|cc-by-nc|Secret Trail, Walnut Creek
+O|25|summer|398715558|2026-08-30|bchamplin||731447533|cc-by-nc|San Rafael
+O|25|summer|377360140|2026-07-01|averycunningham|Avery Cunningham|690061449|cc-by-nc|Stair Case Trail, Walnut Creek
+O|25|summer|300610147|2025-07-23|secretlynx|J. Bagratuni|541654873|cc-by-nc|Turtle Back Trail, San Rafael
+O|25|fall|413204691|2026-11-06|hanschris||760457780|cc-by-nc|Turtle Back Trail, San Rafael
+O|25|fall|412507590|2026-11-02|idontneednostinkinname|Idontneednostinkinname|759050530|cc-by-nc|Clayton
+O|25|fall|409109392|2026-10-17|kdschwartz|Kevin Schwartz|752149627|cc-by-nc|Blackhawk
+O|25|winter|340205408|2026-02-21|phenry64||619057130|cc-by-nc|Mount Diablo State Park, Clayton
+O|25|winter|338376186|2026-02-12|bushwookiet|BushWookieT|615345246|cc-by-nc|China Camp State Park, Marin County
+O|25|winter|337242999|2026-02-03|yungcarlotta||614256722|cc-by-nc|China Camp State Park, San Rafael
+T|26|68632|Quercus garryana, the Garry oak, Oregon white oak, Oregon oak, or Hu'dshnam, from the traditional Klamath language, is a tree species with a range stretching from southern California to southwestern British Columbia.
+O|26|spring|343149311|2026-03-15|foott1|Christopher Foott|625013839|cc0|Channing Way, San Rafael
+O|26|spring|45181840|2020-05-07|debsinnature||71651626|cc-by-nc|Harry A Barbier Memorial Park, San Rafael
+O|26|spring|43177639|2020-04-24|laurie_williams|Laurie Williams|68537275|cc-by-nc|Merrydale Rd, San Rafael
+O|26|summer|304033331|2025-08-05|scion882||548047714|cc-by-nc|Las Trampas Wilderness Regional Preserve, San Ramon
+O|26|summer|291669448|2025-06-21|scion882||524794372|cc-by-nc|Las Trampas Wilderness Regional Preserve, San Ramon
+O|26|summer|313095|2013-06-26|dackerly||388559|cc-by-nc-sa|Marin Municipal Water District Watershed, Marin County
+O|26|fall|326136358|2025-11-11|scion882||590619738|cc-by-nc|Las Trampas Wilderness Regional Preserve, San Ramon
+O|26|fall|311595639|2025-09-04|joshjoshjoshjoshjosh||562504522|cc-by-nc|Oak Ave, San Anselmo
+T|27|48225|Eschscholzia californica (California poppy, Californian poppy, golden poppy, California sunlight, cup of gold) is a species of flowering plant in the Papaveraceae family, native to the United States and Mexico.
+O|27|spring|366402155|2026-05-29|steffenwolf||669038257|cc-by-nc|Oakland
+O|27|spring|366034513|2026-05-24|gretchwalsh|Gretchen Walsh|668340934|cc-by-nc|Dwight Way, Berkeley
+O|27|spring|407302478|2026-03-31|carrotshoos|Jes|748461121|cc-by-nc|Gateway Blvd, Oakland
+O|27|summer|395639563|2026-08-29|jedsmith|Jed Smith|725455970|cc-by-nc|Orinda
+O|27|summer|393256475|2026-08-18|smfang||720790463|cc-by-nc|University of California, Berkeley
+O|27|summer|392839297|2026-07-25|jfitzsimmons09||719976546|cc-by-nc|Alameda County
+O|27|fall|412199895|2026-10-31|ajlikeanimals||758422633|cc-by-nc|Dwight Way, Berkeley
+O|27|fall|410872066|2026-10-24|foulweatherfriend||755749060|cc-by-nc|Anza View Rd, Orinda
+O|27|fall|409111069|2026-10-17|hilary_in_va|Hilary Sortor|752152883|cc-by-nc|Key Route Blvd, Albany
+O|27|winter|340734082|2026-02-28|rebecca93058|Rebecca M|620125015|cc-by-nc|West St, Berkeley
+O|27|winter|343189215|2026-01-26|katiekav||628004969|cc-by-nc|Alcatraz Ave, Oakland
+O|27|winter|345342852|2026-01-22|seadoggies||629344521|cc-by-nc|Campanile Way, Berkeley
+T|28|64134|Salvia apiana (white sage, bee sage, or sacred sage) is an evergreen perennial shrub that is native to the southwestern United States and northwestern Mexico, found mainly in the coastal sage scrub habitat of Southern California and Baja California.
+T|29|59567|Sequoiadendron giganteum (giant sequoia; also known as giant redwood, Sierra redwood, or simply Big Tree, a nickname used by John Muir) is the sole living species in the genus Sequoiadendron, and one of three species of coniferous trees known as redwoods.
+T|30|58224|Dendromecon rigida, also called bush poppy or tree poppy, is a shrub or small tree of the Papaveraceae native to California and Baja California.
+O|30|spring|361699304|2026-05-03|novaoni|Leander McNeely|660124789|cc-by-nc|Marin County
+O|30|spring|366832541|2026-04-29|smc240|Stephanie M. Collins|669849862|cc-by-nc|Hogback Rd, Mill Valley
+O|30|spring|372763369|2026-03-25|thesafarihiker|Daniel Hetzel|681183643|cc-by-nc|Marin County
+O|30|summer|394511534|2026-08-25|jedsmith|Jed Smith|723254329|cc-by-nc|Mill Valley
+O|30|summer|404032576|2026-08-16|chrispincetich|Chris Pincetich|741907279|cc-by-nc|Hogback Rd, Mill Valley
+O|30|summer|391970941|2026-08-16|leytonjfreid|Leyton Reid|718277993|cc-by-nc|Mill Valley
+O|30|fall|409357899|2026-10-18|ki_ho_619||752656660|cc-by-nc|Railroad Grade Fire Rd, Mill Valley
+O|30|fall|409306170|2026-10-18|k_howorth|Karen Howorth|752554841|cc-by-nc|Hogback Rd, Mill Valley
+O|30|fall|400929442|2026-09-16|kurtrademacher|Kurt Rademacher|735770655|cc-by-nc|Marin County
+O|30|winter|340268282|2026-02-23|nancyfox|Nancy Fox|619183569|cc-by-nc|Kentfield
+O|30|winter|340061739|2026-02-23|randallwhall|Randall Hall|618751356|cc-by-nc|Marin
+O|30|winter|337692918|2026-02-07|petermccluskey|Peter McCluskey|614071063|cc-by-nc|Fairfax
+T|31|48227|Acer macrophyllum, the bigleaf maple or Oregon maple, is a large deciduous tree in the genus Acer.
+O|31|spring|361332853|2026-05-13|hazeler1234||659425879|cc-by-nc|Keeler Path, Berkeley
+O|31|spring|341336149|2026-03-01|maggief||621361318|cc-by-nc-sa|Panoramic Way, Oakland
+O|31|spring|285216315|2025-05-18|ineedtopoopoo2million|ALANNNAH|512649732|cc-by-nc|Lake Anza Trails, Lake Anza
+O|31|summer|389540247|2026-08-08|carbapple||713525586|cc-by|Contra Costa County
+O|31|summer|309640304|2025-08-27|realtalkrealtalk|Ryan|558774352|cc-by-nc|Skyline Trail, Orinda
+O|31|summer|309639901|2025-08-27|realtalkrealtalk|Ryan|558773601|cc-by-nc|Skyline Trail, Orinda
+O|31|fall|415229911|2026-10-08|itslikethebird|griffin|764558586|cc-by-nc|University Dr, Berkeley
+O|31|fall|401122649|2026-09-12|daniel80994|Daniel Alam|736198364|cc-by-nc|Durant Ave, Berkeley
+O|31|fall|328646803|2025-11-28|susan-deming||595577074|cc-by-nc|Evergreen Ln, Oakland
+O|31|winter|70346121|2021-02-28|suzm||114339681|cc-by-nc|Tilden Regional Park, Orinda
+T|32|59556|Cercis occidentalis, the western redbud or California redbud, is a small tree or shrub in the legume family. It is found across the American Southwest, from California to Utah and Arizona.
+O|32|spring|285210029|2025-05-29|manzanita1997||512636941|cc-by-nc|Ascot Pkwy, Vallejo
+O|32|spring|155822779|2023-04-20|silveradojim|Silverado Jim|269389241|cc-by-nc|Matthew Ct, Vallejo
+O|32|fall|312397601|2025-09-07|mgriswold|Marcus Griswold|564025491|cc-by-nc|Vallejo
+T|33|123353|Jubaea chilensis, commonly known as the Chilean wine palm or Chile cocopalm, is the only species in its genus. It is native to southwestern South America and endemic to a small area of central Chile.
+T|34|56617|Ceanothus thyrsiflorus, known as blueblossom or blue blossom ceanothus, is an evergreen shrub in the genus Ceanothus that is endemic to California. The term 'Californian lilac' is also applied to this and other varieties of ceanothus, though it is not closely related to Syringa, the true lilac.
+O|34|spring|404464320|2026-03-21|e-dubz||742771229|cc-by-nc|Golden Gate National Recreation Area, Marin County
+O|34|spring|405215500|2026-03-11|alyssamarker||744263470|cc-by-nc|Langdon Ct, San Francisco
+O|34|spring|417149749|2024-05-01|fabric_io|fab|768364157|cc-by-nc|Muir Beach Trail, Muir Beach
+O|34|summer|393279349|2026-08-21|iriefrost||720835371|cc-by-nc|Lover's Lane Trail, San Francisco
+O|34|summer|393251092|2026-08-21|lilyshapiro12|Lily Shapiro|720780473|cc-by-nc|Lover's Lane Trail, San Francisco
+O|34|summer|393851793|2026-08-18|josharmo||721955188|cc-by-nc|Angel Island State Park, Tiburon
+O|34|fall|417317350|2026-11-27|curiouswagtail|Matee Manakitivipart|768699895|cc-by-nc|Nancy Pelosi Dr, San Francisco
+O|34|fall|415169840|2026-11-16|jphil43||764433005|cc-by-nc|Crosstown Trail, San Francisco
+O|34|fall|412932967|2026-11-02|jbos|Jason B|759911839|cc-by-nc|Mason St, San Francisco
+O|34|winter|366085265|2026-02-14|david_ramirez8|David Ramirez|668435324|cc-by-nc|Battery East Trail, San Francisco
+O|34|winter|360616191|2026-01-29|alex_wentworth|Alexander Wentworth|658038134|cc-by|Candlestick Point State Recreation Area, San Francisco
+O|34|winter|360615836|2026-01-29|alex_wentworth|Alexander Wentworth|658037448|cc-by|Candlestick Point State Recreation Area, San Francisco
+T|35|1105043|Achillea millefolium, commonly known as yarrow or common yarrow, is a flowering plant in the family Asteraceae. It is native to temperate regions of the Northern Hemisphere in Asia and Europe and North America.
+O|35|spring|361902687|2026-05-15|jason84791|Jason Karpen-Dernburg|660507684|cc-by-nc|Grizzly Peak Blvd, Oakland
+O|35|spring|361355809|2026-05-13|v510bigmanz|vaughn|659463505|cc-by-nc|Contra Costa County
+O|35|spring|360398174|2026-05-10|jason84791|Jason Karpen-Dernburg|657621786|cc-by-nc|Tilden Regional Park, Orinda
+O|35|summer|382468831|2026-07-17|amber5558|amber Chen|699932458|cc-by-nc|Lower Jordan Trail, Oakland
+O|35|summer|382466089|2026-07-17|jinningxu||699927251|cc-by-nc|Lower Jordan Trail, Oakland
+O|35|summer|382460516|2026-07-17|kleina711||699916097|cc-by-nc|Lower Jordan Trail, Oakland
+O|35|fall|408810942|2026-10-16|alannishihara|Alan Nishihara|751543896|cc-by-nc|Sather Rd, Berkeley
+O|35|fall|400058647|2026-09-13|doofy||734057409|cc-by-nc|Webster St, Berkeley
+O|35|fall|326846437|2025-11-15|arlo8mj||592032416|cc-by-nc|Walnut St, Berkeley
+O|35|winter|337902923|2026-02-08|withea||614373410|cc-by-nc|Grizzly Peak Blvd, Orinda
+O|35|winter|334679984|2026-01-13|marqjarq||607828855|cc-by|Inspiration Trail, Orinda
+O|35|winter|351067374|2025-12-11|eleggua||640598350|cc-by-nc|University of California, Berkeley
+T|36|53399|Garrya elliptica, the coast silk-tassel, silk tassel bush or wavyleaf silktassel, is a species of flowering plant in the family Garryaceae, native to the coastal ranges of California and southern Oregon. It is an erect, bushy, evergreen shrub reaching a height of 2–5 m (7–16 ft).
+O|36|spring|208036262|2024-04-18|susanfawcett|Susan Fawcett|368062856|cc-by-nc|Tilden Regional Park, Orinda
+O|36|spring|203397374|2024-03-21|lotsaplants||359358164|cc-by-nc|University Village, Albany
+O|36|spring|201908673|2024-03-09|mugwortdr|Alan Siegel|356501362|cc-by-nc|Tilden Regional Park, Orinda
+O|36|summer|389898546|2026-06-19|ground_gazer|Saumitra Kelkar|714237783|cc-by-nc|Contra Costa County
+O|36|summer|376832585|2026-06-19|eekim|Eugene Eric Kim|689039963|cc0|Orinda
+O|36|fall|412898705|2026-11-04|maxillarynode||759838540|cc-by-nc|Grizzly Peak Blvd, Orinda
+O|36|fall|329110605|2025-11-30|llochner|Lucas Lochner Bravo|596507249|cc-by-nc|Tilden Regional Park, Orinda
+O|36|fall|325528951|2025-11-08|penumbracreek|Boon'Tianga Athj|589438851|cc-by-nc|Tilden Regional Park, Contra Costa County
+O|36|winter|337717013|2026-02-07|janousekwild|Christopher Janousek|613989770|cc-by-nc|Shasta Rd, Berkeley
+O|36|winter|335677545|2026-01-21|harrii||609854463|cc-by|Addison St, Berkeley
+O|36|winter|258573223|2025-01-15|kevinupriver|Kevin Dixon|463957796|cc-by-nc|Tilden Regional Park, Orinda
+T|37|1719371|Hedera helix, simply ivy, or common ivy, English ivy, European ivy, or King's choice ivy, is a species of flowering plant in the family Araliaceae. It is native to most of Europe and parts of western Asia.
+O|37|spring|285252319|2025-05-29|lilreef||512719824|cc-by-nc|University of California, Berkeley
+O|37|spring|282179046|2025-05-18|baseballgoat||506946203|cc-by-nc|Ayala Park, Oakland
+O|37|spring|281429374|2025-04-24|lilreef||505550616|cc-by-nc|Miles Ave, Oakland
+O|37|summer|300282698|2025-07-22|crystallamar||541034783|cc-by-nc|Bancroft Way, Berkeley
+O|37|summer|300282678|2025-07-22|crystallamar||541034711|cc-by-nc|Bancroft Way, Berkeley
+O|37|summer|288364739|2025-06-09|badewitt||518574498|cc-by-nc|Centennial Dr, Berkeley
+O|37|fall|403172934|2026-09-24|jaccccacccc||740218361|cc-by-nc|Berkeley
+O|37|fall|403172575|2026-09-24|jaccccacccc||740217585|cc-by-nc|Berkeley
+O|37|fall|403169118|2026-09-17|josuehz06||740210881|cc-by-nc|Frank Schlessinger Way, Berkeley
+O|37|winter|329939237|2025-12-07|eleggua||598178098|cc-by-nc|University of California, Berkeley
+O|37|winter|329939236|2025-12-07|eleggua||598177926|cc-by-nc|University of California, Berkeley
+O|37|winter|262424783|2025-02-20|aliton||471431780|cc-by-nc|Corona Ct, Berkeley
+T|38|53398|Eucalyptus globulus, the Tasmanian bluegum, southern blue-gum or blue gum, is an evergreen tree, one of the most widely cultivated trees native to Australia. They typically grow from 30–55 m (98–180 ft) tall.
+O|38|spring|358512791|2026-05-04|kelp9922||654024883|cc-by-nc|Tilden Regional Park, Contra Costa County
+O|38|spring|353246985|2026-04-24|brandosaurous-rex||644582752|cc-by-nc|Grizzly Peak Trail, Orinda
+O|38|spring|282652071|2025-05-18|bharnsberger|Ben Harnsberger|507813999|cc-by-nc|Oakland
+O|38|summer|395585285|2026-08-29|jedsmith|Jed Smith|725349756|cc-by-nc|Orinda
+O|38|summer|393024047|2026-08-20|patrickswain||720335571|cc-by-nc|Berkeley Way, Berkeley
+O|38|summer|389540826|2026-08-08|carbapple||713532893|cc-by|Contra Costa County
+O|38|fall|411504253|2026-10-27|alex3haase||757029437|cc-by-nc|Grizzly Peak Trail, Orinda
+O|38|fall|400521169|2026-09-10|kriso5||735001118|cc-by-nc|University Dr, Berkeley
+O|38|fall|400850990|2026-09-09|khushij14||735657257|cc-by-nc|The Eucalyptus Grove, Hilgard Way
+O|38|winter|331951865|2025-12-24|sfirke||602311008|cc-by-nc|Tilden Park, Berkeley
+O|38|winter|332145706|2025-12-18|ckillmer||602712100|cc-by-nc|University of California, Berkeley

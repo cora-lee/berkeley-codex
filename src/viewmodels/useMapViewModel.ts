@@ -6,6 +6,7 @@ import type { PlantGlyph } from '../models/Species';
 import { decodeCampusModel, distance, focused, formatDistance, initialCamera, zoomed } from '../logic/campusMap';
 import { locationLabel, toMapPoint, watchLocation } from '../logic/location';
 import { formatCodexTag } from '../logic/codex';
+import { guideFor, heroPhoto, photoUrl } from '../logic/plantGuide';
 import { DEMO_USER_COORDINATE, seedSightings } from '../logic/sampleData';
 
 /** Swift: `enum MapPinKind { case collected, mystery }` */
@@ -27,7 +28,8 @@ export interface MapCardContent {
   subtitle: string;
   footnote: string;
   glyph: PlantGlyph;
-  actionTitle: string;
+  /** Real photo, only once the plant is collected. */
+  photoUrl: string | null;
 }
 
 /** Pin titles show only when the camera is close enough for them not to pile up. Swift: MapKit hides them the same way. */
@@ -120,6 +122,7 @@ export function useMapViewModel() {
     const sighting = seedSightings.find((s) => s.id === pin.id);
     if (!species || !sighting) return null;
     const away = formatDistance(distance(pin.position, user));
+    const photo = pin.kind === 'collected' ? heroPhoto(guideFor(pin.speciesId), new Date()) : null;
     const lead = !isSelection ? 'NEAREST' : pin.kind === 'collected' ? formatCodexTag(species.number) : '? UNKNOWN';
     return {
       pinId: pin.id,
@@ -128,7 +131,7 @@ export function useMapViewModel() {
       subtitle: species.scientificName,
       footnote: `@${sighting.spottedBy} · ${sighting.place} · ${sighting.spottedAgo}`,
       glyph: species.glyph,
-      actionTitle: 'DIRECTIONS →',
+      photoUrl: photo ? photoUrl(photo, 'small') : null,
     };
   }
 
@@ -164,10 +167,8 @@ export function useMapViewModel() {
       showDirections: () => {
         if (featuredPin) moveCamera(focused(camera, featuredPin.position), true);
       },
-      openCard: () => {
-        if (!featuredPin) return;
-        if (featuredPin.kind === 'collected') dispatch({ type: 'push', route: makePlantDetailRoute(featuredPin.speciesId) });
-        else dispatch({ type: 'presentCamera' });
+      openDetails: () => {
+        if (featuredPin) dispatch({ type: 'push', route: makePlantDetailRoute(featuredPin.speciesId) });
       },
     },
   };

@@ -24,7 +24,7 @@ export function MapMysteryPin({ isSelected, onTap }: MapMysteryPinProps) {
       <ZStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} alignment="bottomLeading">
         <ZStack
           frame={{ width: 'mysteryPin', height: 'mysteryPin' }}
-          background="background"
+          background="surface"
           cornerRadius="full"
           stroke={{ color: 'mystery', width: 'emphasis', dashed: true }}
         >

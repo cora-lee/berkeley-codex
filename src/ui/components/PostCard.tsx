@@ -1,5 +1,5 @@
 import { Text, VStack } from '../primitives';
-import type { AssetName } from '../assets';
+import type { PhotoSource } from '../../models/Photo';
 import type { PlantGlyph } from '../../models/Species';
 import { RaisedSurface } from './RaisedSurface';
 import { PostHeader } from './PostHeader';
@@ -10,7 +10,7 @@ export interface PostCardProps {
   glyph: PlantGlyph;
   handle: string;
   subtitle: string;
-  photo: AssetName;
+  photo: PhotoSource;
   codexTag: string;
   statsLine: string;
   captionLine: string;

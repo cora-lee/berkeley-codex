@@ -21,7 +21,7 @@ export function PlantAvatar({ glyph, size = 'small' }: PlantAvatarProps) {
   return (
     <ZStack
       frame={{ width: config.frame, height: config.frame }}
-      background="background"
+      background="surface"
       cornerRadius="full"
       stroke={{ width: 'hairline' }}
       clipped

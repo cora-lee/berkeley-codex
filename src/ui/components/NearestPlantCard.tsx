@@ -1,4 +1,4 @@
-import { HStack, Image, Text, VStack, ZStack } from '../primitives';
+import { HStack, Image, RemoteImage, Text, VStack, ZStack } from '../primitives';
 import type { PlantGlyph } from '../../models/Species';
 import { plantArt } from '../glyphs';
 import { PillButton } from './PillButton';
@@ -12,45 +12,72 @@ export interface NearestPlantCardProps {
   /** Who pinned it, e.g. "@bearcub · Memorial Glade · 1h". */
   footnote?: string;
   glyph: PlantGlyph;
-  actionTitle: string;
-  onAction: () => void;
-  onTap: () => void;
+  /** A real photo once the plant is in the user's codex; until then the dither art keeps it a mystery. */
+  photoUrl?: string | null;
+  primaryTitle: string;
+  onPrimary: () => void;
+  secondaryTitle: string;
+  onSecondary: () => void;
 }
 
 /** Floating card over the map. Figma: "Nearest card". */
-export function NearestPlantCard({ eyebrow, title, subtitle, footnote, glyph, actionTitle, onAction, onTap }: NearestPlantCardProps) {
-  const art = plantArt(glyph, 50);
+export function NearestPlantCard({
+  eyebrow,
+  title,
+  subtitle,
+  footnote,
+  glyph,
+  photoUrl,
+  primaryTitle,
+  onPrimary,
+  secondaryTitle,
+  onSecondary,
+}: NearestPlantCardProps) {
+  const art = plantArt(glyph, 40);
   return (
-    <RaisedSurface cornerRadius="l" frame={{ maxWidth: 'infinity' }} onTap={onTap} accessibilityLabel={title}>
-      <HStack spacing="m" padding="s" frame={{ maxWidth: 'infinity' }} alignment="top">
-        <ZStack
-          frame={{ width: 'mapCardArt', height: 'mapCardArt' }}
-          background="background"
-          cornerRadius="s"
-          stroke={{ width: 'hairline' }}
-        >
-          <Image name={art.name} scale={art.scale} />
-        </ZStack>
-        <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }} padding={{ top: 'xxs' }}>
-          <Text style="caption2" tracking="label" lineLimit={1}>
-            {eyebrow}
-          </Text>
-          <Text style="callout" weight="light" lineLimit={1}>
-            {title}
-          </Text>
-          <Text style="caption" italic lineLimit={1}>
-            {subtitle}
-          </Text>
-          {footnote && (
-            <Text style="caption2" color="secondary" lineLimit={1}>
-              {footnote}
-            </Text>
+    <RaisedSurface cornerRadius="l" frame={{ maxWidth: 'infinity' }} onTap={onPrimary} accessibilityLabel={title}>
+      <VStack spacing="s" padding="s" frame={{ maxWidth: 'infinity' }}>
+        <HStack spacing="m" frame={{ maxWidth: 'infinity' }}>
+          {photoUrl ? (
+            <RemoteImage
+              url={photoUrl}
+              frame={{ width: 'mapCardPhoto', height: 'mapCardPhoto' }}
+              cornerRadius="s"
+              stroke={{ width: 'hairline' }}
+              description={title}
+            />
+          ) : (
+            <ZStack
+              frame={{ width: 'mapCardPhoto', height: 'mapCardPhoto' }}
+              background="surface"
+              cornerRadius="s"
+              stroke={{ width: 'hairline' }}
+            >
+              <Image name={art.name} scale={art.scale} />
+            </ZStack>
           )}
-          <VStack padding={{ top: 'xxs' }}>
-            <PillButton title={actionTitle} variant="secondary" onTap={onAction} />
+          <VStack alignment="leading" spacing="xxxs" frame={{ maxWidth: 'infinity' }}>
+            <Text style="caption2" tracking="label" color="accent" lineLimit={1}>
+              {eyebrow}
+            </Text>
+            <Text style="callout" weight="light" lineLimit={1}>
+              {title}
+            </Text>
+            <Text style="caption" italic lineLimit={1}>
+              {subtitle}
+            </Text>
+            {footnote && (
+              <Text style="caption2" color="secondary" lineLimit={1}>
+                {footnote}
+              </Text>
+            )}
           </VStack>
-        </VStack>
-      </HStack>
+        </HStack>
+        <HStack spacing="s" frame={{ maxWidth: 'infinity' }}>
+          <PillButton title={primaryTitle} fullWidth onTap={onPrimary} />
+          <PillButton title={secondaryTitle} variant="secondary" fullWidth onTap={onSecondary} />
+        </HStack>
+      </VStack>
     </RaisedSurface>
   );
 }

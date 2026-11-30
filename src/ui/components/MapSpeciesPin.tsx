@@ -33,7 +33,7 @@ export function MapSpeciesPin({ glyph, title, showsTitle, isSelected, onTap }: M
       <VStack>
         <ZStack
           frame={{ width: 'mapPin', height: 'mapPin' }}
-          background="background"
+          background="surface"
           cornerRadius="full"
           stroke={{ color: tint, width: 'heavy' }}
         >
@@ -42,7 +42,7 @@ export function MapSpeciesPin({ glyph, title, showsTitle, isSelected, onTap }: M
         <PinTail color={tint} />
       </VStack>
       {(showsTitle || isSelected) && (
-        <VStack padding={{ horizontal: 'xs', vertical: 'xxxs' }} background="background" cornerRadius="full" stroke={{ color: 'separator' }}>
+        <VStack padding={{ horizontal: 'xs', vertical: 'xxxs' }} background="surface" cornerRadius="full" stroke={{ color: 'separator' }}>
           <Text style="caption" weight="regular" lineLimit={1}>
             {title}
           </Text>

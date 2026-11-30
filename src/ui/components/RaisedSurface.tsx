@@ -26,7 +26,7 @@ export interface RaisedSurfaceProps {
 export function RaisedSurface({
   children,
   cornerRadius,
-  background = 'background',
+  background = 'surface',
   strokeWidth = 'regular',
   dashed = false,
   elevation = 'raised',
@@ -50,7 +50,7 @@ export function RaisedSurface({
         padding={padding}
         background={background}
         cornerRadius={cornerRadius}
-        stroke={{ width: strokeWidth, dashed }}
+        stroke={{ color: 'accent', width: strokeWidth, dashed }}
         clipped={clipped}
         whileTap={onTap ? { y: elevations[elevation] } : undefined}
         transition={spring('snappy')}

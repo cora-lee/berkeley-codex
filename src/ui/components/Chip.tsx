@@ -18,7 +18,7 @@ export function Chip({ title, variant = 'outline', size = 'small', onTap }: Chip
     <RaisedSurface
       cornerRadius="full"
       elevation="low"
-      background={isFilled ? 'accent' : 'background'}
+      background={isFilled ? 'accent' : 'surface'}
       onTap={onTap}
     >
       <HStack padding={size === 'small' ? { vertical: 'xxs', horizontal: 's' } : { vertical: 'xxxs', horizontal: 's' }}>

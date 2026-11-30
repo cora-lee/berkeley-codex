@@ -18,7 +18,7 @@ export function PillButton({ title, variant = 'primary', size = 'regular', fullW
   return (
     <RaisedSurface
       cornerRadius="full"
-      background={isPrimary ? 'accent' : 'background'}
+      background={isPrimary ? 'accent' : 'surface'}
       frame={fullWidth ? { maxWidth: 'infinity' } : undefined}
       onTap={onTap}
       accessibilityLabel={title}

@@ -95,9 +95,11 @@ export function MapScreen() {
                   subtitle={state.card.subtitle}
                   footnote={state.card.footnote}
                   glyph={state.card.glyph}
-                  actionTitle={state.card.actionTitle}
-                  onAction={actions.showDirections}
-                  onTap={actions.openCard}
+                  photoUrl={state.card.photoUrl}
+                  primaryTitle="VIEW DETAILS"
+                  onPrimary={actions.openDetails}
+                  secondaryTitle="DIRECTIONS →"
+                  onSecondary={actions.showDirections}
                 />
               </VStack>
             )}

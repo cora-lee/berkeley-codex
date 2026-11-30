@@ -1,4 +1,4 @@
-import type { AssetName } from '../ui/assets';
+import type { PhotoSource } from './Photo';
 
 export interface Post {
   id: string;
@@ -6,7 +6,7 @@ export interface Post {
   speciesHandle: string;
   speciesId: string;
   location: string;
-  photo: AssetName;
+  photo: PhotoSource;
   authorHandle: string;
   caption?: string;
   postedAgo: string;

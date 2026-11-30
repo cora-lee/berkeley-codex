@@ -262,7 +262,7 @@ function PostCardDemo() {
         glyph="oak"
         handle="coast_live_oak"
         subtitle="Quercus agrifolia · Faculty Glade"
-        photo="photoCoastLiveOak"
+        photo={{ kind: 'asset', name: 'photoCoastLiveOak' }}
         codexTag="#003"
         statsLine={`${likes} likes · collected by 41`}
         captionLine="Spotted by @oski · 2h"
@@ -540,9 +540,10 @@ function MapDemo() {
           subtitle="Aesculus californica"
           footnote="@glade_walker · Memorial Glade · 20m"
           glyph="palm"
-          actionTitle="DIRECTIONS →"
-          onAction={() => undefined}
-          onTap={() => undefined}
+          primaryTitle="VIEW DETAILS"
+          onPrimary={() => undefined}
+          secondaryTitle="DIRECTIONS →"
+          onSecondary={() => undefined}
         />
         <Readout>zoom steps: {zoomTaps}</Readout>
       </div>

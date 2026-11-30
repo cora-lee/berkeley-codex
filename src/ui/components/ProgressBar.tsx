@@ -24,7 +24,7 @@ export function ProgressBar({ value }: ProgressBarProps) {
         borderRadius: radii.xs,
         outline: `${strokeWidths.hairline}px solid ${colorVar('primary')}`,
         outlineOffset: -strokeWidths.hairline,
-        backgroundColor: colorVar('background'),
+        backgroundColor: colorVar('surface'),
         overflow: 'hidden',
         flexShrink: 0,
       }}

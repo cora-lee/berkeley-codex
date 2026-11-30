@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Image, Text, VStack, ZStack } from '../primitives';
-import type { AssetName } from '../assets';
+import { HStack, Image, RemoteImage, Spacer, Text, VStack, ZStack } from '../primitives';
+import type { PhotoSource } from '../../models/Photo';
 import { spring } from '../motion';
 import { useTapGestures } from '../gestures';
 import { Chip } from './Chip';
 
 export interface PostPhotoProps {
-  photo: AssetName;
+  photo: PhotoSource;
   codexTag: string;
   onOpen: () => void;
   onDoubleTap: () => void;
@@ -33,7 +33,11 @@ export function PostPhoto({ photo, codexTag, onOpen, onDoubleTap }: PostPhotoPro
         stroke={{ width: 'hairline' }}
         clipped
       >
-        <Image name={photo} resizable contentMode="fill" />
+        {photo.kind === 'asset' ? (
+          <Image name={photo.name} resizable contentMode="fill" />
+        ) : (
+          <RemoteImage url={photo.url} frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} />
+        )}
         <AnimatePresence>
           {burst > 0 && (
             <motion.div
@@ -56,11 +60,26 @@ export function PostPhoto({ photo, codexTag, onOpen, onDoubleTap }: PostPhotoPro
         >
           <Chip title={codexTag} />
           <VStack frame={{ maxHeight: 'infinity' }} />
-          <Text style="caption2" tracking="label" color="overlayText">
-            TAP TO VIEW ENTRY
-          </Text>
+          <HStack frame={{ maxWidth: 'infinity' }} spacing="s" alignment="bottom">
+            <Text style="caption2" tracking="label" color="overlayText">
+              TAP TO VIEW ENTRY
+            </Text>
+            <Spacer />
+            {photo.kind === 'remote' && <PhotoCredit text={photo.credit} />}
+          </HStack>
         </VStack>
       </ZStack>
     </div>
+  );
+}
+
+/** Creative Commons attribution over a photo. Swift: `.overlay(alignment: .bottomTrailing) { Text(credit) }`. */
+export function PhotoCredit({ text }: { text: string }) {
+  return (
+    <VStack padding={{ horizontal: 'xs', vertical: 'xxxs' }} cornerRadius="xs" background="scrim">
+      <Text style="caption2" color="overlayText" lineLimit={1}>
+        {text}
+      </Text>
+    </VStack>
   );
 }

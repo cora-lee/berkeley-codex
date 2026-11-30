@@ -15,7 +15,7 @@ export function CameraControlButton({ icon, label, isActive = false, onTap }: Ca
     <VStack spacing="s">
       <RaisedSurface
         cornerRadius="full"
-        background={isActive ? 'accent' : 'background'}
+        background={isActive ? 'accent' : 'surface'}
         frame={{ width: 'controlButton', height: 'controlButton' }}
         onTap={onTap}
         accessibilityLabel={label}

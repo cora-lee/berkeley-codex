@@ -3,6 +3,9 @@ import type { Post } from '../models/Post';
 import type { NativeStatus, PlantGlyph, Species } from '../models/Species';
 import type { User } from '../models/User';
 import type { GeoCoordinate, Sighting } from '../models/CampusMap';
+import { plantGuides } from './plantGuideData';
+import { photoSource, shortPlace, timeAgo } from './plantGuide';
+import { speciesHandle } from './codex';
 
 /** Total species in the campus catalog. Only the first page is seeded here. */
 export const CATALOG_TOTAL = 148;
@@ -56,6 +59,8 @@ const rows: SpeciesRow[] = [
   [34, 'Blue Blossom', 'Ceanothus thyrsiflorus', 'Rhamnaceae', 'oval', 'endemic', 'March – May', 'California lilac. Clouds of powder-blue flowers and a honey smell.', false],
   [35, 'Yarrow', 'Achillea millefolium', 'Asteraceae', 'sage', 'native', 'April – September', 'Feathery leaves. Used for centuries to stop bleeding.', false],
   [36, 'Coast Silktassel', 'Garrya elliptica', 'Garryaceae', 'oval', 'endemic', 'December – February', 'Long silver catkins drape the branches in winter.', false],
+  [37, 'English Ivy', 'Hedera helix', 'Araliaceae', 'sage', 'introduced', 'September – November', 'Glossy lobed leaves that climb trunks and carpet the creek banks. Invasive: it shades out the natives underneath.', false],
+  [38, 'Tasmanian Blue Gum', 'Eucalyptus globulus', 'Myrtaceae', 'redwood', 'introduced', 'December – May', 'Peeling bark and sickle-shaped leaves that smell of menthol when crushed. Planted across California in the 1800s.', false],
 ];
 
 export const seedSpecies: Species[] = rows.map(
@@ -73,7 +78,7 @@ export const seedSpecies: Species[] = rows.map(
   }),
 );
 
-const undiscovered = new Set([3, 5, 10, 14, 17, 21, 24, 27, 31, 32, 35, 36]);
+const undiscovered = new Set([3, 5, 10, 14, 17, 21, 24, 27, 31, 32, 35, 36, 37]);
 
 const foundPlaces = ['Faculty Glade', 'Memorial Glade', 'Botanical Garden', 'Strawberry Creek', 'Sather Tower', 'Eucalyptus Grove'];
 const foundDays = ['Sep 14', 'Sep 21', 'Oct 02', 'Oct 09', 'Oct 17', 'Oct 30', 'Nov 06', 'Nov 15'];
@@ -89,13 +94,13 @@ export const seedCodex: CodexEntry[] = seedSpecies.map((species, index) => {
   };
 });
 
-export const seedPosts: Post[] = [
+const featuredPosts: Post[] = [
   {
     id: 'post-1',
     speciesHandle: 'coast_live_oak',
     speciesId: 'species-3',
     location: 'Faculty Glade',
-    photo: 'photoCoastLiveOak',
+    photo: { kind: 'asset', name: 'photoCoastLiveOak' },
     authorHandle: 'oski',
     postedAgo: '2h',
     likeCount: 214,
@@ -108,7 +113,7 @@ export const seedPosts: Post[] = [
     speciesHandle: 'california_poppy',
     speciesId: 'species-27',
     location: 'Botanical Garden',
-    photo: 'photoCaliforniaPoppy',
+    photo: { kind: 'asset', name: 'photoCaliforniaPoppy' },
     authorHandle: 'bearcub',
     caption: 'State flower, closes at night.',
     postedAgo: '5h',
@@ -118,6 +123,46 @@ export const seedPosts: Post[] = [
     isBookmarked: false,
   },
 ];
+
+/**
+ * Real recent photos people took around Berkeley (iNaturalist, Creative Commons), shown as feed posts.
+ * At most two per species so the feed stays varied.
+ */
+const communityPosts: Post[] = (() => {
+  const now = new Date();
+  const perSpecies = new Map<string, number>();
+  return plantGuides
+    .flatMap((guide) => guide.photos)
+    .filter((photo) => photo.place.includes('Berkeley') && photo.observedOn >= '2026-06-01')
+    .sort((a, b) => b.observedOn.localeCompare(a.observedOn))
+    .filter((photo) => {
+      const count = perSpecies.get(photo.speciesId) ?? 0;
+      perSpecies.set(photo.speciesId, count + 1);
+      return count < 2;
+    })
+    .slice(0, 16)
+    .flatMap((photo): Post[] => {
+      const species = seedSpecies.find((s) => s.id === photo.speciesId);
+      if (!species) return [];
+      return [
+        {
+          id: `post-${photo.id}`,
+          speciesHandle: speciesHandle(species),
+          speciesId: species.id,
+          location: shortPlace(photo.place),
+          photo: photoSource(photo, 'medium'),
+          authorHandle: photo.observerHandle,
+          postedAgo: timeAgo(photo.observedOn, now),
+          likeCount: 12 + (photo.photoId % 180),
+          collectedByCount: 3 + (photo.photoId % 37),
+          isLiked: false,
+          isBookmarked: false,
+        },
+      ];
+    });
+})();
+
+export const seedPosts: Post[] = [...featuredPosts, ...communityPosts];
 
 export const currentUser: User = {
   id: 'user-oski',
@@ -143,6 +188,11 @@ type SightingRow = [place: string, latitude: number, longitude: number, speciesN
  * (lawns and woods from the OpenStreetMap campus model); species are sample data.
  */
 const sightingRows: SightingRow[] = [
+  ['Strawberry Creek', 37.870083, -122.261353, 37, 'creekside_jo', '2h'],
+  ['Strawberry Creek', 37.870191, -122.260056, 37, 'mossbot', '1d'],
+  ['Faculty Glade', 37.87191, -122.256664, 37, 'cal_botany', '3d'],
+  ['Eucalyptus Grove', 37.870969, -122.264528, 38, 'fogcatcher', '40m'],
+  ['Eucalyptus Grove', 37.871132, -122.264221, 38, 'leafpeeper', '5h'],
   ['Memorial Glade', 37.873158, -122.259578, 14, 'glade_walker', '20m'],
   ['Memorial Glade', 37.873429, -122.258849, 27, 'bearcub', '1h'],
   ['Women\'s Faculty Club', 37.872633, -122.254445, 16, 'golden_bear', '12m'],

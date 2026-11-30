@@ -18,12 +18,12 @@ export function ScreenHeader({ title, onBack, actionTitle, onAction }: ScreenHea
     <HStack padding={{ horizontal: 'xxl' }} frame={{ maxWidth: 'infinity' }} spacing="m">
       {onBack && <IconButton icon="iconBack" accessibilityLabel="Back" onTap={onBack} />}
       {title && (
-        <Text style="title3" tracking="title" lineLimit={1}>
+        <Text style="title3" tracking="title" color="accent" lineLimit={1}>
           {title}
         </Text>
       )}
       <Spacer />
-      {actionTitle && onAction && <PillButton title={actionTitle} variant="secondary" onTap={onAction} />}
+      {actionTitle && onAction && <PillButton title={actionTitle} onTap={onAction} />}
     </HStack>
   );
 }

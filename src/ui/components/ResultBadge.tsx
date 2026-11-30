@@ -30,7 +30,7 @@ export function ResultBadge({ glyph, topLabel, topLabelFilled = true, bottomLabe
       </motion.div>
       <ZStack
         frame={{ width: 'resultIcon', height: 'resultIcon' }}
-        background="background"
+        background="surface"
         cornerRadius="full"
         stroke={{ width: 'hairline' }}
         clipped
