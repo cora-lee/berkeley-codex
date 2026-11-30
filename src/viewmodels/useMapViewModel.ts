@@ -137,7 +137,7 @@ export function useMapViewModel() {
 
   return {
     state: {
-      title: 'map',
+      title: 'Map',
       modelState,
       camera,
       isCameraAnimated,

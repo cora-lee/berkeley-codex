@@ -1,5 +1,5 @@
-import { LazyVGrid, SafeAreaInset, ScrollView, Text, VStack, ZStack } from '../ui/primitives';
-import { ScreenHeader } from '../ui/components/ScreenHeader';
+import { LazyVGrid, ScrollView, Text, VStack, ZStack } from '../ui/primitives';
+import { TopBar, TopBarSpacer } from '../ui/components/TopBar';
 import { ResultBadge } from '../ui/components/ResultBadge';
 import { DetailTable } from '../ui/components/DetailTable';
 import { FieldNoteCard } from '../ui/components/FieldNoteCard';
@@ -23,8 +23,7 @@ export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
     <ZStack alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <ScrollView>
         <VStack alignment="leading" spacing="l" padding={{ horizontal: 'xl', bottom: 'xxl' }}>
-          <SafeAreaInset edge="top" />
-          <VStack frame={{ height: 'avatarSmall' }} />
+          <TopBarSpacer />
           {species && state.isRevealed ? (
             <>
               <PlantHeroPhoto
@@ -110,10 +109,7 @@ export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
-      <VStack frame={{ maxWidth: 'infinity' }} background="background">
-        <SafeAreaInset edge="top" />
-        <ScreenHeader onBack={actions.back} />
-      </VStack>
+      <TopBar onBack={actions.back} />
     </ZStack>
   );
 }

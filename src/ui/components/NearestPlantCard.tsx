@@ -36,7 +36,8 @@ export function NearestPlantCard({
   const art = plantArt(glyph, 40);
   return (
     <RaisedSurface cornerRadius="l" frame={{ maxWidth: 'infinity' }} onTap={onPrimary} accessibilityLabel={title}>
-      <VStack spacing="s" padding="s" frame={{ maxWidth: 'infinity' }}>
+      {/* Extra bottom padding leaves room for the buttons' raised shadow. */}
+      <VStack spacing="m" padding={{ horizontal: 'm', top: 'm', bottom: 'l' }} frame={{ maxWidth: 'infinity' }}>
         <HStack spacing="m" frame={{ maxWidth: 'infinity' }}>
           {photoUrl ? (
             <RemoteImage
@@ -75,6 +76,7 @@ export function NearestPlantCard({
         </HStack>
         <HStack spacing="s" frame={{ maxWidth: 'infinity' }}>
           <PillButton title={primaryTitle} fullWidth onTap={onPrimary} />
+          {/* Equal widths, like an HStack of two `.frame(maxWidth: .infinity)` buttons. */}
           <PillButton title={secondaryTitle} variant="secondary" fullWidth onTap={onSecondary} />
         </HStack>
       </VStack>

@@ -13,7 +13,7 @@ export function useCodexViewModel() {
 
   return {
     state: {
-      title: 'MY CODEX',
+      title: 'My Codex',
       user: state.user,
       joinedLine: `Joined ${state.user.joined} · ${state.user.hometown}`,
       progress: codexProgress(items, CATALOG_TOTAL, USER_POST_COUNT),

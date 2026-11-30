@@ -1,5 +1,5 @@
-import { SafeAreaInset, ScrollView, VStack } from '../ui/primitives';
-import { ScreenHeader } from '../ui/components/ScreenHeader';
+import { ScrollView, VStack, ZStack } from '../ui/primitives';
+import { TopBar, TopBarSpacer } from '../ui/components/TopBar';
 import { ProfileHeader } from '../ui/components/ProfileHeader';
 import { ProgressCard } from '../ui/components/ProgressCard';
 import { SectionHeader } from '../ui/components/SectionHeader';
@@ -19,11 +19,10 @@ export function CodexScreen() {
   }));
 
   return (
-    <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
-      <SafeAreaInset edge="top" />
-      <ScreenHeader title={state.title} actionTitle="OPEN CAMERA +" onAction={actions.openCamera} />
+    <ZStack alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <ScrollView>
-        <VStack alignment="leading" padding={{ horizontal: 'xl', top: 'l' }}>
+        <VStack alignment="leading" padding={{ horizontal: 'xl', top: 's' }}>
+          <TopBarSpacer />
           <VStack padding={{ leading: 'xxs' }}>
             <ProfileHeader glyph={state.user.avatarGlyph} handle={state.user.handle} subtitle={state.joinedLine} />
           </VStack>
@@ -37,6 +36,7 @@ export function CodexScreen() {
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
-    </VStack>
+      <TopBar title={state.title} actionTitle="OPEN CAMERA +" onAction={actions.openCamera} />
+    </ZStack>
   );
 }

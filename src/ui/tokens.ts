@@ -300,6 +300,10 @@ export const metrics = {
   mapCardArt: 88,
   mapCardPhoto: 64,
   detailHeroHeight: 300,
+  /** Height of the floating screen header, below the safe area. */
+  topBarHeight: 52,
+  /** Fade under the floating header where content scrolls out. */
+  topBarFade: 28,
 } as const;
 
 export type MetricToken = keyof typeof metrics;

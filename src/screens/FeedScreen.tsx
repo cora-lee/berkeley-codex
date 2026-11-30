@@ -1,5 +1,5 @@
-import { SafeAreaInset, ScrollView, VStack } from '../ui/primitives';
-import { ScreenHeader } from '../ui/components/ScreenHeader';
+import { ScrollView, VStack, ZStack } from '../ui/primitives';
+import { TopBar, TopBarSpacer } from '../ui/components/TopBar';
 import { PostCard } from '../ui/components/PostCard';
 import { useFeedViewModel } from '../viewmodels/useFeedViewModel';
 
@@ -7,11 +7,10 @@ import { useFeedViewModel } from '../viewmodels/useFeedViewModel';
 export function FeedScreen() {
   const { state, actions } = useFeedViewModel();
   return (
-    <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
-      <SafeAreaInset edge="top" />
-      <ScreenHeader title={state.title} actionTitle="OPEN CAMERA +" onAction={actions.openCamera} />
+    <ZStack alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <ScrollView>
-        <VStack spacing="m" padding={{ horizontal: 'xl', top: 'xxl' }}>
+        <VStack spacing="m" padding={{ horizontal: 'xl', top: 'm' }}>
+          <TopBarSpacer />
           {state.posts.map(({ post, codexTag, scientificName, glyph, statsLine, captionLine }) => (
             <PostCard
               key={post.id}
@@ -33,6 +32,7 @@ export function FeedScreen() {
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
-    </VStack>
+      <TopBar title={state.title} actionTitle="OPEN CAMERA +" onAction={actions.openCamera} />
+    </ZStack>
   );
 }

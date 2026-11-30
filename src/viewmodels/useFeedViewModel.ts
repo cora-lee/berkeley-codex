@@ -33,7 +33,7 @@ export function useFeedViewModel() {
   });
 
   return {
-    state: { title: 'feed', posts },
+    state: { title: 'Feed', posts },
     actions: {
       openCamera: () => dispatch({ type: 'presentCamera' }),
       toggleLike: (postId: string) => dispatch({ type: 'toggleLike', postId }),

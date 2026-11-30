@@ -88,7 +88,7 @@ export function MapScreen() {
           </ZStack>
           <ZStack alignment="bottom" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
             {state.card && (
-              <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', bottom: 'm' }}>
+              <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', bottom: 'xl' }}>
                 <NearestPlantCard
                   eyebrow={state.card.eyebrow}
                   title={state.card.title}
