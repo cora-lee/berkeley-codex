@@ -40,26 +40,33 @@ export function DeviceFrame({ children }: { children: ReactNode }) {
         display: 'flex',
         flexDirection: 'column',
         isolation: 'isolate',
+        // On a real phone the OS draws the status bar and home indicator; reserve its actual safe areas instead.
+        ['--safe-area-top' as string]: isFullBleed ? 'max(env(safe-area-inset-top), 16px)' : `${metrics.safeAreaTop}px`,
+        ['--safe-area-bottom' as string]: isFullBleed ? 'env(safe-area-inset-bottom)' : `${metrics.safeAreaBottom}px`,
       }}
     >
       {children}
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20, pointerEvents: 'none' }}>
-        <StatusBar />
-      </div>
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          zIndex: 20,
-          display: 'flex',
-          justifyContent: 'center',
-          pointerEvents: 'none',
-        }}
-      >
-        <HomeIndicator />
-      </div>
+      {!isFullBleed && (
+        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 20, pointerEvents: 'none' }}>
+          <StatusBar />
+        </div>
+      )}
+      {!isFullBleed && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            zIndex: 20,
+            display: 'flex',
+            justifyContent: 'center',
+            pointerEvents: 'none',
+          }}
+        >
+          <HomeIndicator />
+        </div>
+      )}
     </div>
   );
 
