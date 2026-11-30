@@ -14,7 +14,26 @@ export type ColorToken =
   | 'separator'
   | 'destructive'
   | 'overlayText'
-  | 'clear';
+  | 'clear'
+  // Campus map (3D scene and its annotations).
+  | 'mapGround'
+  | 'mapLawn'
+  | 'mapWoods'
+  | 'mapRoad'
+  | 'mapWalkway'
+  | 'mapRoof'
+  | 'mapWall'
+  | 'mapWater'
+  | 'userLocation'
+  | 'mystery'
+  | 'sparkle'
+  // Pin ring per plant glyph.
+  | 'glyphOak'
+  | 'glyphRedwood'
+  | 'glyphPalm'
+  | 'glyphSage'
+  | 'glyphPoppy'
+  | 'glyphOval';
 
 export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
   light: {
@@ -29,6 +48,23 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     destructive: '#C62828',
     overlayText: '#FFFFFF',
     clear: 'transparent',
+    mapGround: '#E6E9D8',
+    mapLawn: '#C8D6AA',
+    mapWoods: '#A3B88C',
+    mapRoad: '#FBF7EC',
+    mapWalkway: '#F4EEDD',
+    mapRoof: '#DCCFB4',
+    mapWall: '#B9A98B',
+    mapWater: '#9CC5C6',
+    userLocation: '#3D8EF0',
+    mystery: '#9B87F5',
+    sparkle: '#F2B705',
+    glyphOak: '#6E8F3A',
+    glyphRedwood: '#B5523B',
+    glyphPalm: '#2E8C7A',
+    glyphSage: '#3FB36B',
+    glyphPoppy: '#F0A12B',
+    glyphOval: '#B5793F',
   },
   dark: {
     primary: '#FFFFFF',
@@ -42,6 +78,23 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     destructive: '#FF6B5E',
     overlayText: '#FFFFFF',
     clear: 'transparent',
+    mapGround: '#1E221C',
+    mapLawn: '#2B3824',
+    mapWoods: '#26331F',
+    mapRoad: '#3A3B36',
+    mapWalkway: '#33342F',
+    mapRoof: '#56504A',
+    mapWall: '#3B3733',
+    mapWater: '#2F5E61',
+    userLocation: '#4C9BFF',
+    mystery: '#AE9DFF',
+    sparkle: '#FFCB2E',
+    glyphOak: '#8CB04E',
+    glyphRedwood: '#D06A52',
+    glyphPalm: '#45AE99',
+    glyphSage: '#5ACF86',
+    glyphPoppy: '#FFB547',
+    glyphOval: '#D0935A',
   },
 };
 
@@ -144,11 +197,13 @@ export const radii: Record<RadiusToken, number> = {
   full: 999,
 };
 
-export type StrokeWidthToken = 'hairline' | 'regular';
+export type StrokeWidthToken = 'hairline' | 'regular' | 'emphasis' | 'heavy';
 
 export const strokeWidths: Record<StrokeWidthToken, number> = {
   hairline: 1,
   regular: 1.5,
+  emphasis: 2,
+  heavy: 3,
 };
 
 /** Hard, zero-blur offset shadows — SwiftUI `.shadow(color: .primary, radius: 0, y: n)`. */
@@ -206,6 +261,20 @@ export const metrics = {
   navBackdropHeight: 100,
   detailLabelWidth: 102,
   swipeBackEdge: 32,
+
+  mapPin: 64,
+  mapPinArt: 52,
+  mapPinTailWidth: 20,
+  mapPinTailHeight: 12,
+  mysteryPin: 38,
+  sparkle: 14,
+  userDot: 16,
+  userHalo: 48,
+  zoomControlWidth: 36,
+  zoomControlHeight: 72,
+  zoomGlyph: 16,
+  zoomGlyphStroke: 1.5,
+  mapCardArt: 88,
 } as const;
 
 export type MetricToken = keyof typeof metrics;

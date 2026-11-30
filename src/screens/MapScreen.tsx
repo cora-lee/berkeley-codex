@@ -1,19 +1,105 @@
-import { SafeAreaInset, VStack } from '../ui/primitives';
+import { lazy, Suspense } from 'react';
+import { SafeAreaInset, Text, VStack, ZStack } from '../ui/primitives';
 import { ScreenHeader } from '../ui/components/ScreenHeader';
-import { MapPlaceholderCard } from '../ui/components/MapPlaceholderCard';
-import { useRootViewModel } from '../viewmodels/useRootViewModel';
+import type { MapAnnotation } from '../ui/components/CampusMapScene';
+import { MapSpeciesPin } from '../ui/components/MapSpeciesPin';
+import { MapMysteryPin } from '../ui/components/MapMysteryPin';
+import { UserLocationDot } from '../ui/components/UserLocationDot';
+import { MapZoomControl } from '../ui/components/MapZoomControl';
+import { NearestPlantCard } from '../ui/components/NearestPlantCard';
+import { useMapViewModel } from '../viewmodels/useMapViewModel';
 
-/** Figma: "MAP VIEW" — out of scope for this pass; placeholder only. */
+/**
+ * Figma: "MAP VIEW" (Wireframes › Section 3 — Dithered). A 3D campus with plant pins and the nearest find.
+ * Swift: `Map(position:) { Annotation… UserAnnotation() }` with overlays for zoom and the card.
+ */
+// three.js is only needed once the map is on screen; keep it out of the first bundle.
+const CampusMapScene = lazy(() => import('../ui/components/CampusMapScene').then((m) => ({ default: m.CampusMapScene })));
+
 export function MapScreen() {
-  const { actions } = useRootViewModel();
+  const { state, actions } = useMapViewModel();
+
+  const annotations: MapAnnotation[] = [
+    ...state.pins.map(
+      (pin): MapAnnotation => ({
+        id: pin.id,
+        position: pin.position,
+        anchor: pin.kind === 'collected' ? 'bottom' : 'center',
+        content:
+          pin.kind === 'collected' ? (
+            <MapSpeciesPin
+              glyph={pin.glyph}
+              title={pin.title}
+              isSelected={pin.id === state.selectedId}
+              onTap={() => actions.selectPin(pin.id)}
+            />
+          ) : (
+            <MapMysteryPin isSelected={pin.id === state.selectedId} onTap={() => actions.selectPin(pin.id)} />
+          ),
+      }),
+    ),
+    { id: 'user', position: state.user, anchor: 'center', content: <UserLocationDot /> },
+  ];
+
   return (
     <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <SafeAreaInset edge="top" />
-      <ScreenHeader title="map" actionTitle="OPEN CAMERA +" onAction={actions.presentCamera} />
+      <ScreenHeader title={state.title} actionTitle="OPEN CAMERA +" onAction={actions.openCamera} />
       <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ horizontal: 'xl', top: 'xxxl' }}>
-        <MapPlaceholderCard />
+        <ZStack
+          frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
+          background="mapGround"
+          cornerRadius="xxl"
+          stroke={{ width: 'hairline' }}
+          clipped
+        >
+          {state.modelState.status === 'ready' ? (
+            <Suspense fallback={<MapStatus text="LOADING CAMPUS…" />}>
+              <CampusMapScene
+                model={state.modelState.model}
+                camera={state.camera}
+                isCameraAnimated={state.isCameraAnimated}
+                annotations={annotations}
+                onCameraChange={actions.setCamera}
+                onBackgroundTap={actions.clearSelection}
+              />
+            </Suspense>
+          ) : (
+            <MapStatus text={state.modelState.status === 'loading' ? 'LOADING CAMPUS…' : 'CAMPUS MAP UNAVAILABLE'} />
+          )}
+          {/* The stroke sits above the scene so the rounded edge stays crisp. */}
+          <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} cornerRadius="xxl" stroke={{ width: 'hairline' }} allowsHitTesting={false} />
+          <ZStack alignment="topTrailing" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
+            <VStack padding={{ top: 'l', trailing: 'm' }}>
+              <MapZoomControl onZoomIn={actions.zoomIn} onZoomOut={actions.zoomOut} />
+            </VStack>
+          </ZStack>
+          <ZStack alignment="bottom" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
+            {state.card && (
+              <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', bottom: 'm' }}>
+                <NearestPlantCard
+                  eyebrow={state.card.eyebrow}
+                  title={state.card.title}
+                  subtitle={state.card.subtitle}
+                  glyph={state.card.glyph}
+                  actionTitle={state.card.actionTitle}
+                  onAction={actions.showDirections}
+                  onTap={actions.openCard}
+                />
+              </VStack>
+            )}
+          </ZStack>
+        </ZStack>
       </VStack>
       <VStack frame={{ height: 'tabBarClearance' }} />
     </VStack>
+  );
+}
+
+function MapStatus({ text }: { text: string }) {
+  return (
+    <Text style="caption" tracking="label" color="secondary">
+      {text}
+    </Text>
   );
 }

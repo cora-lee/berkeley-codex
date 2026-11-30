@@ -31,7 +31,11 @@ import { AnalysisStepRow } from '../ui/components/AnalysisStepRow';
 import { ResultBadge } from '../ui/components/ResultBadge';
 import { DetailTable } from '../ui/components/DetailTable';
 import { FieldNoteCard } from '../ui/components/FieldNoteCard';
-import { MapPlaceholderCard } from '../ui/components/MapPlaceholderCard';
+import { MapSpeciesPin } from '../ui/components/MapSpeciesPin';
+import { MapMysteryPin } from '../ui/components/MapMysteryPin';
+import { UserLocationDot } from '../ui/components/UserLocationDot';
+import { MapZoomControl } from '../ui/components/MapZoomControl';
+import { NearestPlantCard } from '../ui/components/NearestPlantCard';
 import { StatusBar } from '../ui/components/StatusBar';
 import { HomeIndicator } from '../ui/components/HomeIndicator';
 import { Segmented, ShellButton } from './ShellControls';
@@ -515,10 +519,31 @@ function DetailDemo() {
 }
 
 function MapDemo() {
+  const [selected, setSelected] = useState<'pin' | 'mystery' | null>(null);
+  const [zoomTaps, setZoomTaps] = useState(0);
   return (
-    <Specimen name="MapPlaceholderCard" note="NATIVE: MapKit — out of scope for this pass.">
-      <div style={{ width: '100%', height: 220, display: 'flex', flexDirection: 'column' }}>
-        <MapPlaceholderCard />
+    <Specimen
+      name="MapSpeciesPin · MapMysteryPin · UserLocationDot · MapZoomControl · NearestPlantCard"
+      figma="pin/toyon, mystery, You, Zoom, Nearest card"
+      note="Annotations for CampusMapScene (3D campus, see the Map tab). Tap a pin to select it. NATIVE: MapKit Annotation / UserAnnotation."
+    >
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 24 }}>
+          <MapSpeciesPin glyph="sage" title="black sage" isSelected={selected === 'pin'} onTap={() => setSelected(selected === 'pin' ? null : 'pin')} />
+          <MapMysteryPin isSelected={selected === 'mystery'} onTap={() => setSelected(selected === 'mystery' ? null : 'mystery')} />
+          <UserLocationDot />
+          <MapZoomControl onZoomIn={() => setZoomTaps((n) => n + 1)} onZoomOut={() => setZoomTaps((n) => n - 1)} />
+        </div>
+        <NearestPlantCard
+          eyebrow="NEAREST · 40 M"
+          title="California Buckeye"
+          subtitle="Aesculus californica"
+          glyph="palm"
+          actionTitle="DIRECTIONS →"
+          onAction={() => undefined}
+          onTap={() => undefined}
+        />
+        <Readout>zoom steps: {zoomTaps}</Readout>
       </div>
     </Specimen>
   );

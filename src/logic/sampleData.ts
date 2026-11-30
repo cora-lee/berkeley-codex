@@ -2,6 +2,7 @@ import type { CodexEntry } from '../models/CodexEntry';
 import type { Post } from '../models/Post';
 import type { NativeStatus, PlantGlyph, Species } from '../models/Species';
 import type { User } from '../models/User';
+import type { MapPoint, Sighting } from '../models/CampusMap';
 
 /** Total species in the campus catalog. Only the first page is seeded here. */
 export const CATALOG_TOTAL = 148;
@@ -134,3 +135,23 @@ export const DEMO_IDENTIFICATION = {
   confidence: 0.94,
   foundAt: 'Memorial Glade',
 } as const;
+
+/**
+ * Where plants have been seen on campus, in campus-map meters (x east, y north).
+ * Places are hand-placed against the OpenStreetMap campus model.
+ */
+export const seedSightings: Sighting[] = [
+  { id: 'sighting-buckeye', speciesId: 'species-14', place: 'Memorial Glade', position: { x: -20, y: 222 } },
+  { id: 'sighting-poppy', speciesId: 'species-27', place: 'Memorial Glade', position: { x: 44, y: 252 } },
+  { id: 'sighting-sage', speciesId: 'species-6', place: 'Faculty Glade', position: { x: 242, y: 28 } },
+  { id: 'sighting-valley-oak', speciesId: 'species-1', place: 'Faculty Glade', position: { x: 226, y: 92 } },
+  { id: 'sighting-monkeyflower', speciesId: 'species-7', place: 'Sather Tower', position: { x: 150, y: 124 } },
+  { id: 'sighting-ginkgo', speciesId: 'species-17', place: 'South Hall', position: { x: 98, y: 48 } },
+  { id: 'sighting-redwood', speciesId: 'species-2', place: 'Strawberry Creek', position: { x: -178, y: -112 } },
+  { id: 'sighting-toyon', speciesId: 'species-5', place: 'Strawberry Creek', position: { x: -70, y: -100 } },
+  { id: 'sighting-manzanita', speciesId: 'species-25', place: 'Valley Life Sciences', position: { x: -276, y: 126 } },
+  { id: 'sighting-palm', speciesId: 'species-4', place: 'Eucalyptus Grove', position: { x: -452, y: -24 } },
+];
+
+/** Where the prototype pretends the user is standing. NATIVE: CLLocationManager. */
+export const DEMO_USER_LOCATION: MapPoint = { x: 10, y: 198 };

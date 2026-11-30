@@ -1,6 +1,7 @@
 import type { PlantGlyph } from '../models/Species';
 import type { AssetName } from './assets';
 import { assets } from './assets';
+import type { ColorToken } from './tokens';
 
 export const stitchPlant: Record<PlantGlyph, AssetName> = {
   oak: 'stitchPlantOak',
@@ -31,3 +32,13 @@ export function plantArt(glyph: PlantGlyph, targetWidth: number): GlyphArt {
   );
   return { name: best, scale: targetWidth / assets[best].width };
 }
+
+/** Ring color for a glyph's map pin. Swift: `extension PlantGlyph { var tint: Color }`. */
+export const glyphTint: Record<PlantGlyph, ColorToken> = {
+  oak: 'glyphOak',
+  redwood: 'glyphRedwood',
+  palm: 'glyphPalm',
+  sage: 'glyphSage',
+  poppy: 'glyphPoppy',
+  oval: 'glyphOval',
+};
