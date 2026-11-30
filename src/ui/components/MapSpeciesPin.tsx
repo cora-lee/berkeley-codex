@@ -8,6 +8,8 @@ import { spring } from '../motion';
 export interface MapSpeciesPinProps {
   glyph: PlantGlyph;
   title: string;
+  /** Hidden when zoomed out so tags don't pile up; the selected pin always shows its tag. */
+  showsTitle: boolean;
   isSelected: boolean;
   onTap: () => void;
 }
@@ -16,7 +18,7 @@ export interface MapSpeciesPinProps {
  * A collected plant on the campus map: stitch art in a ring tinted by its glyph, a tail pointing at the spot,
  * and a name tag. Figma: "pin/toyon". Swift: the content of a MapKit `Annotation`.
  */
-export function MapSpeciesPin({ glyph, title, isSelected, onTap }: MapSpeciesPinProps) {
+export function MapSpeciesPin({ glyph, title, showsTitle, isSelected, onTap }: MapSpeciesPinProps) {
   const tint = glyphTint[glyph];
   return (
     <VStack
@@ -39,11 +41,13 @@ export function MapSpeciesPin({ glyph, title, isSelected, onTap }: MapSpeciesPin
         </ZStack>
         <PinTail color={tint} />
       </VStack>
-      <VStack padding={{ horizontal: 'xs', vertical: 'xxxs' }} background="background" cornerRadius="full" stroke={{ color: 'separator' }}>
-        <Text style="caption" weight="regular" lineLimit={1}>
-          {title}
-        </Text>
-      </VStack>
+      {(showsTitle || isSelected) && (
+        <VStack padding={{ horizontal: 'xs', vertical: 'xxxs' }} background="background" cornerRadius="full" stroke={{ color: 'separator' }}>
+          <Text style="caption" weight="regular" lineLimit={1}>
+            {title}
+          </Text>
+        </VStack>
+      )}
     </VStack>
   );
 }

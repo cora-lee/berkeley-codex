@@ -11,7 +11,7 @@ export interface AssetDescriptor {
 }
 
 const asset = (file: string, width: number, height: number, template = false, invertsInDark = false): AssetDescriptor => ({
-  src: `/assets/${file}`,
+  src: `${import.meta.env.BASE_URL}assets/${file}`,
   width,
   height,
   template,

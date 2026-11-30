@@ -7,6 +7,7 @@ import { MapMysteryPin } from '../ui/components/MapMysteryPin';
 import { UserLocationDot } from '../ui/components/UserLocationDot';
 import { MapZoomControl } from '../ui/components/MapZoomControl';
 import { NearestPlantCard } from '../ui/components/NearestPlantCard';
+import { Chip } from '../ui/components/Chip';
 import { useMapViewModel } from '../viewmodels/useMapViewModel';
 
 /**
@@ -30,6 +31,7 @@ export function MapScreen() {
             <MapSpeciesPin
               glyph={pin.glyph}
               title={pin.title}
+              showsTitle={state.showsPinTitles}
               isSelected={pin.id === state.selectedId}
               onTap={() => actions.selectPin(pin.id)}
             />
@@ -69,6 +71,16 @@ export function MapScreen() {
           )}
           {/* The stroke sits above the scene so the rounded edge stays crisp. */}
           <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} cornerRadius="xxl" stroke={{ width: 'hairline' }} allowsHitTesting={false} />
+          <ZStack alignment="topLeading" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
+            <VStack padding={{ top: 'l', leading: 'm' }}>
+              {/* NATIVE: MapUserLocationButton() — see NATIVE_TODO.md */}
+              <Chip
+                title={state.locationLabel}
+                variant={state.isLocationLive ? 'filled' : 'outline'}
+                onTap={actions.recenterOnUser}
+              />
+            </VStack>
+          </ZStack>
           <ZStack alignment="topTrailing" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
             <VStack padding={{ top: 'l', trailing: 'm' }}>
               <MapZoomControl onZoomIn={actions.zoomIn} onZoomOut={actions.zoomOut} />
@@ -81,6 +93,7 @@ export function MapScreen() {
                   eyebrow={state.card.eyebrow}
                   title={state.card.title}
                   subtitle={state.card.subtitle}
+                  footnote={state.card.footnote}
                   glyph={state.card.glyph}
                   actionTitle={state.card.actionTitle}
                   onAction={actions.showDirections}

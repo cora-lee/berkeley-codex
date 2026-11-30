@@ -50,12 +50,17 @@ export type CampusModelState =
   | { status: 'ready'; model: CampusModel }
   | { status: 'failed' };
 
-/** A plant seen at a spot on campus. Swift: `struct Sighting: Identifiable` */
+/** A plant someone spotted and pinned on campus. Swift: `struct Sighting: Identifiable` */
 export interface Sighting {
   id: string;
   speciesId: string;
+  /** Nearest named spot, e.g. "Memorial Glade". */
   place: string;
-  position: MapPoint;
+  coordinate: GeoCoordinate;
+  /** Handle of the person who pinned it. */
+  spottedBy: string;
+  /** Human readable, e.g. "2h". */
+  spottedAgo: string;
 }
 
 /**
@@ -68,3 +73,21 @@ export interface MapCamera {
   heading: number;
   pitch: number;
 }
+
+/** Swift: `CLLocationCoordinate2D` */
+export interface GeoCoordinate {
+  latitude: number;
+  longitude: number;
+}
+
+/**
+ * Where the user's position comes from. Swift: `enum LocationState` driven by `CLLocationManager`.
+ * Every state except `live` falls back to the demo spot so the map still works off campus.
+ */
+export type LocationState =
+  | { status: 'idle' }
+  | { status: 'locating' }
+  | { status: 'live'; position: MapPoint; accuracy: number }
+  | { status: 'offCampus' }
+  | { status: 'denied' }
+  | { status: 'unavailable' };

@@ -7,11 +7,11 @@ Everything the React prototype deliberately does not fake. Each item has a `NATI
 - **Flash / torch** — `CameraControlButton` "FLASH" only toggles UI state. Native: `AVCaptureDevice.torchMode` / photo flash settings.
 - **Photo library** — "LIBRARY" reuses the sample capture. Native: `PhotosPicker` / `PHPickerViewController`.
 - **Plant identification** — `useCameraViewModel` simulates progress with a timer. Native: Core ML / Vision classifier in a `Task`, publishing real progress.
-- **Location** — "FOUND · Memorial Glade" is hard-coded. Native: `CLLocationManager` + reverse geocoding against campus regions.
+- **Location** — the map uses the browser's real GPS (`watchLocation` in `src/logic/location.ts`) and converts latitude / longitude to campus meters; off campus, denied or on plain http it falls back to `DEMO_USER_COORDINATE`. Browsers only allow GPS over https or localhost, and the claude.ai preview frame blocks it. Camera "FOUND · Memorial Glade" is still hard-coded. Native: `CLLocationManager` with `requestWhenInUseAuthorization()` + reverse geocoding against campus regions.
 - **Map** — `CampusMapScene` renders the campus in 3D with three.js from `public/data/campus-model.json` (OpenStreetMap contributors, ODbL; buildings, paths and lawns extracted for the Bloomscape project). Native: MapKit `Map(position:)` with `.mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))`, `Annotation` for `MapSpeciesPin` / `MapMysteryPin`, and `MapCamera` for the camera the view model drives. Gestures (pan, pinch-zoom, rotate) come free with MapKit; the prototype hand-builds them with `@use-gesture/react` (shift-drag on desktop stands in for two-finger rotate / tilt).
-- **User location on the map** — `UserLocationDot` at `DEMO_USER_LOCATION`. Native: `UserAnnotation()` + `CLLocationManager`.
+- **User location on the map** — `UserLocationDot`, plus a status chip that recenters on tap. Native: `UserAnnotation()` and `MapUserLocationButton()`.
 - **Directions** — "DIRECTIONS →" on `NearestPlantCard` only flies the camera to the plant. Native: `MKDirections` walking route drawn with `MapPolyline`.
-- **Sightings** — `seedSightings` are hand-placed sample spots. Native: fetched from the backend, keyed by real coordinates.
+- **Sightings** — `seedSightings` are 36 sample pins by other users at real coordinates on campus lawns and woods. Native: fetched from the backend.
 
 ## System UI
 - **Status bar / home indicator** — drawn by `DeviceFrame` for the prototype only.

@@ -7,7 +7,6 @@ import type {
   CampusSpaceKind,
   MapCamera,
   MapPoint,
-  Sighting,
 } from '../models/CampusMap';
 
 // ─── Decoding ────────────────────────────────────────────────────────────────
@@ -96,13 +95,6 @@ export function distance(a: MapPoint, b: MapPoint): number {
 export function formatDistance(meters: number): string {
   if (meters >= 1000) return `${(meters / 1000).toFixed(1)} KM`;
   return `${Math.max(10, Math.round(meters / 10) * 10)} M`;
-}
-
-export function nearestSighting(sightings: Sighting[], from: MapPoint): Sighting | null {
-  return sightings.reduce<Sighting | null>(
-    (best, s) => (best === null || distance(s.position, from) < distance(best.position, from) ? s : best),
-    null,
-  );
 }
 
 // ─── Camera ──────────────────────────────────────────────────────────────────

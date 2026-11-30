@@ -529,7 +529,7 @@ function MapDemo() {
     >
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 24 }}>
-          <MapSpeciesPin glyph="sage" title="black sage" isSelected={selected === 'pin'} onTap={() => setSelected(selected === 'pin' ? null : 'pin')} />
+          <MapSpeciesPin glyph="sage" title="black sage" showsTitle isSelected={selected === 'pin'} onTap={() => setSelected(selected === 'pin' ? null : 'pin')} />
           <MapMysteryPin isSelected={selected === 'mystery'} onTap={() => setSelected(selected === 'mystery' ? null : 'mystery')} />
           <UserLocationDot />
           <MapZoomControl onZoomIn={() => setZoomTaps((n) => n + 1)} onZoomOut={() => setZoomTaps((n) => n - 1)} />
@@ -538,6 +538,7 @@ function MapDemo() {
           eyebrow="NEAREST · 40 M"
           title="California Buckeye"
           subtitle="Aesculus californica"
+          footnote="@glade_walker · Memorial Glade · 20m"
           glyph="palm"
           actionTitle="DIRECTIONS →"
           onAction={() => undefined}

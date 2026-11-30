@@ -9,6 +9,8 @@ export interface NearestPlantCardProps {
   eyebrow: string;
   title: string;
   subtitle: string;
+  /** Who pinned it, e.g. "@bearcub · Memorial Glade · 1h". */
+  footnote?: string;
   glyph: PlantGlyph;
   actionTitle: string;
   onAction: () => void;
@@ -16,7 +18,7 @@ export interface NearestPlantCardProps {
 }
 
 /** Floating card over the map. Figma: "Nearest card". */
-export function NearestPlantCard({ eyebrow, title, subtitle, glyph, actionTitle, onAction, onTap }: NearestPlantCardProps) {
+export function NearestPlantCard({ eyebrow, title, subtitle, footnote, glyph, actionTitle, onAction, onTap }: NearestPlantCardProps) {
   const art = plantArt(glyph, 50);
   return (
     <RaisedSurface cornerRadius="l" frame={{ maxWidth: 'infinity' }} onTap={onTap} accessibilityLabel={title}>
@@ -39,6 +41,11 @@ export function NearestPlantCard({ eyebrow, title, subtitle, glyph, actionTitle,
           <Text style="caption" italic lineLimit={1}>
             {subtitle}
           </Text>
+          {footnote && (
+            <Text style="caption2" color="secondary" lineLimit={1}>
+              {footnote}
+            </Text>
+          )}
           <VStack padding={{ top: 'xxs' }}>
             <PillButton title={actionTitle} variant="secondary" onTap={onAction} />
           </VStack>

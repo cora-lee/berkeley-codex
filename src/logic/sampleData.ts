@@ -2,7 +2,7 @@ import type { CodexEntry } from '../models/CodexEntry';
 import type { Post } from '../models/Post';
 import type { NativeStatus, PlantGlyph, Species } from '../models/Species';
 import type { User } from '../models/User';
-import type { MapPoint, Sighting } from '../models/CampusMap';
+import type { GeoCoordinate, Sighting } from '../models/CampusMap';
 
 /** Total species in the campus catalog. Only the first page is seeded here. */
 export const CATALOG_TOTAL = 148;
@@ -136,22 +136,59 @@ export const DEMO_IDENTIFICATION = {
   foundAt: 'Memorial Glade',
 } as const;
 
+type SightingRow = [place: string, latitude: number, longitude: number, speciesNumber: number, spottedBy: string, spottedAgo: string];
+
 /**
- * Where plants have been seen on campus, in campus-map meters (x east, y north).
- * Places are hand-placed against the OpenStreetMap campus model.
+ * Plants other people have already pinned around campus. Real coordinates on open ground
+ * (lawns and woods from the OpenStreetMap campus model); species are sample data.
  */
-export const seedSightings: Sighting[] = [
-  { id: 'sighting-buckeye', speciesId: 'species-14', place: 'Memorial Glade', position: { x: -20, y: 222 } },
-  { id: 'sighting-poppy', speciesId: 'species-27', place: 'Memorial Glade', position: { x: 44, y: 252 } },
-  { id: 'sighting-sage', speciesId: 'species-6', place: 'Faculty Glade', position: { x: 242, y: 28 } },
-  { id: 'sighting-valley-oak', speciesId: 'species-1', place: 'Faculty Glade', position: { x: 226, y: 92 } },
-  { id: 'sighting-monkeyflower', speciesId: 'species-7', place: 'Sather Tower', position: { x: 150, y: 124 } },
-  { id: 'sighting-ginkgo', speciesId: 'species-17', place: 'South Hall', position: { x: 98, y: 48 } },
-  { id: 'sighting-redwood', speciesId: 'species-2', place: 'Strawberry Creek', position: { x: -178, y: -112 } },
-  { id: 'sighting-toyon', speciesId: 'species-5', place: 'Strawberry Creek', position: { x: -70, y: -100 } },
-  { id: 'sighting-manzanita', speciesId: 'species-25', place: 'Valley Life Sciences', position: { x: -276, y: 126 } },
-  { id: 'sighting-palm', speciesId: 'species-4', place: 'Eucalyptus Grove', position: { x: -452, y: -24 } },
+const sightingRows: SightingRow[] = [
+  ['Memorial Glade', 37.873158, -122.259578, 14, 'glade_walker', '20m'],
+  ['Memorial Glade', 37.873429, -122.258849, 27, 'bearcub', '1h'],
+  ['Women\'s Faculty Club', 37.872633, -122.254445, 16, 'golden_bear', '12m'],
+  ['Edwards Stadium', 37.86907, -122.263071, 11, 'strawberry_kat', '1d'],
+  ['Memorial Glade', 37.872859, -122.260454, 17, 'glade_walker', '40m'],
+  ['Edwards Stadium', 37.869034, -122.264607, 1, 'leafpeeper', '2d'],
+  ['Eucalyptus Grove', 37.871512, -122.265438, 26, 'mossbot', '1h'],
+  ['Haviland Hall', 37.873691, -122.262081, 6, 'cal_botany', '3d'],
+  ['Mulford Hall', 37.872769, -122.263083, 14, 'fogcatcher', '2h'],
+  ['Mulford Hall', 37.872335, -122.264221, 12, 'acorn_annie', '5d'],
+  ['Hearst Mining Circle', 37.874885, -122.256471, 10, 'sproul_sam', '3h'],
+  ['Valley Life Sciences', 37.872262, -122.261467, 31, 'redwood_rae', '1w'],
+  ['Women\'s Faculty Club', 37.870879, -122.254149, 17, 'pollinator_pat', '5h'],
+  ['Eucalyptus Grove', 37.871304, -122.263663, 36, 'sather_steps', '3m'],
+  ['Women\'s Faculty Club', 37.871665, -122.255401, 9, 'creekside_jo', '8h'],
+  ['Sproul Plaza', 37.870273, -122.259293, 3, 'oski', '12m'],
+  ['Sather Tower', 37.871656, -122.257916, 11, 'bearcub', '1d'],
+  ['Women\'s Faculty Club', 37.869947, -122.254286, 23, 'golden_bear', '40m'],
+  ['Valley Life Sciences', 37.871864, -122.261159, 31, 'strawberry_kat', '2d'],
+  ['Dwinelle Hall', 37.87002, -122.260067, 17, 'glade_walker', '1h'],
+  ['Strawberry Creek', 37.869938, -122.260932, 10, 'leafpeeper', '3d'],
+  ['Memorial Glade', 37.87285, -122.258519, 27, 'mossbot', '2h'],
+  ['Edwards Stadium', 37.869594, -122.264016, 35, 'cal_botany', '5d'],
+  ['Women\'s Faculty Club', 37.872353, -122.254821, 3, 'fogcatcher', '3h'],
+  ['Faculty Glade', 37.87143, -122.256414, 27, 'acorn_annie', '1w'],
+  ['Mulford Hall', 37.872072, -122.264642, 2, 'sproul_sam', '5h'],
+  ['Mulford Hall', 37.872145, -122.26578, 14, 'redwood_rae', '3m'],
+  ['Haviland Hall', 37.87474, -122.26158, 23, 'pollinator_pat', '8h'],
+  ['Strawberry Creek', 37.870381, -122.261774, 3, 'sather_steps', '12m'],
+  ['Eucalyptus Grove', 37.87153, -122.264323, 24, 'creekside_jo', '1d'],
+  ['Haviland Hall', 37.874406, -122.261023, 18, 'oski', '40m'],
+  ['Valley Life Sciences', 37.870915, -122.262969, 9, 'bearcub', '2d'],
+  ['Valley Life Sciences', 37.871376, -122.261114, 14, 'golden_bear', '1h'],
+  ['Eucalyptus Grove', 37.870915, -122.26438, 2, 'strawberry_kat', '3d'],
+  ['Faculty Glade', 37.870689, -122.257154, 4, 'glade_walker', '2h'],
+  ['Faculty Glade', 37.871177, -122.257165, 10, 'leafpeeper', '5d'],
 ];
 
-/** Where the prototype pretends the user is standing. NATIVE: CLLocationManager. */
-export const DEMO_USER_LOCATION: MapPoint = { x: 10, y: 198 };
+export const seedSightings: Sighting[] = sightingRows.map(([place, latitude, longitude, speciesNumber, spottedBy, spottedAgo], index) => ({
+  id: `sighting-${index + 1}`,
+  speciesId: `species-${speciesNumber}`,
+  place,
+  coordinate: { latitude, longitude },
+  spottedBy,
+  spottedAgo,
+}));
+
+/** Where the map puts the user when real GPS is off or they are off campus (Memorial Glade). */
+export const DEMO_USER_COORDINATE: GeoCoordinate = { latitude: 37.872941, longitude: -122.259236 };
