@@ -34,9 +34,6 @@ export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
                 caption={state.heroCaption}
               />
               <VStack alignment="leading" spacing="xxs">
-                <Text style="caption2" tracking="title" color="accent">
-                  {state.eyebrow}
-                </Text>
                 <Text style="title">{species.commonName}</Text>
                 <Text style="subheadline" italic>
                   {species.scientificName}
@@ -85,9 +82,6 @@ export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
                       />
                     ))}
                   </LazyVGrid>
-                  <Text style="caption2" color="secondary">
-                    Research-grade observations from around Berkeley, shared on iNaturalist under Creative Commons licences.
-                  </Text>
                 </VStack>
               )}
             </>

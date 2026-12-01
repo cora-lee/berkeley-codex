@@ -24,9 +24,6 @@ export function LoginScreen() {
         </VStack>
         <Spacer minLength="xl" />
         <VStack alignment="leading" spacing="m">
-          <Text style="caption2" tracking="label" color="accent">
-            {state.stats}
-          </Text>
           <Text style="largeTitle">{state.headline}</Text>
           <Text style="body" color="secondary">
             {state.subheadline}

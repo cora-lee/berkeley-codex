@@ -134,11 +134,6 @@ export function usePlantDetailViewModel(speciesId: string) {
       isRevealed,
       codexTag: species ? formatCodexTag(species.number) : '',
       statusBadge: isCollected ? 'COLLECTED ✦' : 'NOT COLLECTED',
-      eyebrow: collectorCount
-        ? `COLLECTED BY ${collectorCount}${species?.isRare ? ' · RARE' : ''}`
-        : species?.isRare
-          ? 'RARE SPECIES'
-          : 'CAMPUS SPECIES',
       hero: heroSource,
       heroCaption: hero ? `${hero.season.toUpperCase()} · ${formatObservedOn(hero.observedOn).replace(/, \d{4}$/, '').toUpperCase()}` : undefined,
       status,
