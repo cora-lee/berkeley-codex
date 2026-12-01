@@ -13,6 +13,8 @@ Everything the React prototype deliberately does not fake. Each item has a `NATI
 - **Directions** — "DIRECTIONS →" on `NearestPlantCard` only flies the camera to the plant. Native: `MKDirections` walking route drawn with `MapPolyline`.
 - **Sightings** — `seedSightings` are 36 sample pins by other users at real coordinates on campus lawns and woods. Native: fetched from the backend.
 
+- **Care reports** — `CareReportCard` on the camera result lets a student flag a dry, wilting or damaged plant. The prototype only stores the report in `AppState.careReports` and shows a sent state. Native: upload the photo, GPS fix and conditions to the backend, which files a work request with UC Berkeley Facilities Services (Grounds) and later updates `CareReportStatus` (received, resolved). Add a haptic on send.
+
 ## System UI
 - **Status bar / home indicator** — drawn by `DeviceFrame` for the prototype only.
 - **Context menu** on post "…" button (`PostHeader`) — Share / Report / Hide. Native: `.contextMenu` or `Menu`.

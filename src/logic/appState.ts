@@ -1,3 +1,4 @@
+import type { CareReport } from '../models/CareReport';
 import type { CodexEntry, CodexSort } from '../models/CodexEntry';
 import type { AppTab, Route } from '../models/Navigation';
 import type { Post } from '../models/Post';
@@ -19,6 +20,7 @@ export interface AppState {
   codex: CodexEntry[];
   posts: Post[];
   codexSort: CodexSort;
+  careReports: CareReport[];
 }
 
 export type AppAction =
@@ -33,7 +35,8 @@ export type AppAction =
   | { type: 'toggleBookmark'; postId: string }
   | { type: 'collect'; speciesId: string; foundAt: string }
   | { type: 'revealInCodex'; route: Route }
-  | { type: 'setSort'; sort: CodexSort };
+  | { type: 'setSort'; sort: CodexSort }
+  | { type: 'reportCare'; report: CareReport };
 
 export const emptyPaths: Record<AppTab, Route[]> = { feed: [], map: [], codex: [] };
 
@@ -47,6 +50,7 @@ export const initialAppState: AppState = {
   codex: seedCodex,
   posts: seedPosts,
   codexSort: 'numberAscending',
+  careReports: [],
 };
 
 function updatePost(posts: Post[], postId: string, update: (post: Post) => Post): Post[] {
@@ -110,5 +114,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       };
     case 'setSort':
       return { ...state, codexSort: action.sort };
+    case 'reportCare':
+      return { ...state, careReports: [...state.careReports, action.report] };
   }
 }

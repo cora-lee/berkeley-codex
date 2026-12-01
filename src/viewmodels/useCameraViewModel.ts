@@ -6,6 +6,8 @@ import { formatCodexTag, formatNativeStatus, formatPercent } from '../logic/code
 import { DEMO_IDENTIFICATION } from '../logic/sampleData';
 import type { CameraPhase, FocusPoint, IdentificationResult } from '../models/Camera';
 import type { DetailRowData } from '../models/DetailRow';
+import type { CareCondition, CareReportStep } from '../models/CareReport';
+import { CARE_RECIPIENT, careConditions, formatCareReference, formatConditions, makeCareReport, toggledCondition } from '../logic/careReport';
 
 const TICK_MS = 50;
 const RESULT_DELAY_MS = 450;
@@ -18,6 +20,8 @@ export function useCameraViewModel() {
   const [focusPoint, setFocusPoint] = useState<FocusPoint>(DEFAULT_FOCUS);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<IdentificationResult | null>(null);
+  const [careStep, setCareStep] = useState<CareReportStep>('idle');
+  const [careSelection, setCareSelection] = useState<CareCondition[]>([]);
 
   // Simulated on-device identification. Swift: a `Task` awaiting the classifier, publishing progress.
   useEffect(() => {
@@ -54,9 +58,17 @@ export function useCameraViewModel() {
       ]
     : [];
 
+  const resetCare = () => {
+    setCareStep('idle');
+    setCareSelection([]);
+  };
+
+  const sentReport = app.careReports[app.careReports.length - 1];
+
   const startAnalysis = () => {
     setProgress(0);
     setResult(null);
+    resetCare();
     setPhase('analyzing');
   };
 
@@ -77,6 +89,14 @@ export function useCameraViewModel() {
       confidenceLabel: result ? `MATCH · ${formatPercent(result.confidence)} CONFIDENCE` : '',
       resultDetails,
       primaryActionTitle: result?.isNewEntry ? 'ADD TO CODEX +' : 'VIEW IN CODEX',
+      careStep,
+      careOptions: careConditions.map((c) => ({ id: c.id, label: c.label, isSelected: careSelection.includes(c.id) })),
+      careRecipient: CARE_RECIPIENT,
+      canSendCare: careSelection.length > 0,
+      careSentSummary:
+        careStep === 'sent' && sentReport
+          ? `${formatCareReference(app.careReports.length)} · ${formatConditions(sentReport.conditions)} · ${sentReport.place}`
+          : '',
     },
     actions: {
       close: () => dispatch({ type: 'dismissCamera' }),
@@ -89,6 +109,20 @@ export function useCameraViewModel() {
         setPhase('viewfinder');
         setProgress(0);
         setResult(null);
+        resetCare();
+      },
+      startCareReport: () => setCareStep('choosing'),
+      toggleCareCondition: (id: string) => {
+        const condition = careConditions.find((c) => c.id === id);
+        if (condition) setCareSelection((selected) => toggledCondition(selected, condition.id));
+      },
+      cancelCareReport: resetCare,
+      /** NATIVE: POST the photo, GPS fix and conditions to the backend, which files a Facilities Services work request. */
+      sendCareReport: () => {
+        if (!result || careSelection.length === 0) return;
+        const id = `care-${app.careReports.length + 1}`;
+        dispatch({ type: 'reportCare', report: makeCareReport(id, result.speciesId, result.foundAt, careSelection) });
+        setCareStep('sent');
       },
       confirmResult: () => {
         if (!result) return;

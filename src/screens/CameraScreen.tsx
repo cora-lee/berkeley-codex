@@ -11,6 +11,7 @@ import { ResultBadge } from '../ui/components/ResultBadge';
 import { DetailTable } from '../ui/components/DetailTable';
 import { FieldNoteCard } from '../ui/components/FieldNoteCard';
 import { PillButton } from '../ui/components/PillButton';
+import { CareReportCard } from '../ui/components/CareReportCard';
 import { colorVar } from '../ui/theme';
 import { spring } from '../ui/motion';
 import { useCameraViewModel } from '../viewmodels/useCameraViewModel';
@@ -116,6 +117,17 @@ export function CameraScreen() {
                 <VStack spacing="m" frame={{ maxWidth: 'infinity' }} padding={{ top: 'xs' }}>
                   <DetailTable rows={state.resultDetails} />
                   <FieldNoteCard text={state.species.fieldNote} />
+                  <CareReportCard
+                    step={state.careStep}
+                    conditions={state.careOptions}
+                    recipient={state.careRecipient}
+                    sentSummary={state.careSentSummary}
+                    canSend={state.canSendCare}
+                    onStart={actions.startCareReport}
+                    onToggle={actions.toggleCareCondition}
+                    onSend={actions.sendCareReport}
+                    onCancel={actions.cancelCareReport}
+                  />
                   <PillButton title={state.primaryActionTitle} size="large" fullWidth onTap={actions.confirmResult} />
                   <Text style="caption" tracking="label" onTap={actions.retake}>
                     RETAKE

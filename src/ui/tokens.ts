@@ -21,6 +21,9 @@ export type ColorToken =
   /** Invasive species warnings. */
   | 'invasive'
   | 'invasiveBackground'
+  /** Plant care reports (dry, wilting or damaged plants). */
+  | 'care'
+  | 'careBackground'
   | 'overlayText'
   /** Dark wash behind text that sits on a photo. */
   | 'scrim'
@@ -62,6 +65,8 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     botanicalBackground: '#E8F0E2',
     invasive: '#B3261E',
     invasiveBackground: '#FCE8E6',
+    care: '#8A5300',
+    careBackground: '#FDF1DC',
     overlayText: '#FFFFFF',
     scrim: 'rgba(0, 0, 0, 0.45)',
     clear: 'transparent',
@@ -98,6 +103,8 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     botanicalBackground: '#1B2A1E',
     invasive: '#FF8A80',
     invasiveBackground: '#3A1816',
+    care: '#F2B866',
+    careBackground: '#33240F',
     overlayText: '#FFFFFF',
     scrim: 'rgba(0, 0, 0, 0.45)',
     clear: 'transparent',
