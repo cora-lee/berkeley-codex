@@ -121,13 +121,15 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
   },
 };
 
-export type FontWeightToken = 'thin' | 'extraLight' | 'light' | 'regular';
+export type FontWeightToken = 'thin' | 'extraLight' | 'light' | 'regular' | 'semibold' | 'bold';
 
 export const fontWeights: Record<FontWeightToken, number> = {
   thin: 100,
   extraLight: 200,
   light: 300,
   regular: 400,
+  semibold: 600,
+  bold: 700,
 };
 
 export type TextStyleToken =
@@ -152,11 +154,12 @@ export interface TextStyle {
 export const fontFamily = "'JetBrains Mono', ui-monospace, monospace";
 
 export const textStyles: Record<TextStyleToken, TextStyle> = {
-  largeTitle: { size: 34, lineHeight: 40, weight: 'thin' },
-  title: { size: 28, lineHeight: 'normal', weight: 'thin' },
-  title2: { size: 20, lineHeight: 'normal', weight: 'thin' },
-  title3: { size: 18, lineHeight: 'normal', weight: 'thin' },
-  headline: { size: 18, lineHeight: 'normal', weight: 'light' },
+  // Titles are bold, body copy stays light, as in SF's text styles.
+  largeTitle: { size: 34, lineHeight: 40, weight: 'bold' },
+  title: { size: 28, lineHeight: 'normal', weight: 'bold' },
+  title2: { size: 20, lineHeight: 'normal', weight: 'bold' },
+  title3: { size: 18, lineHeight: 'normal', weight: 'bold' },
+  headline: { size: 18, lineHeight: 'normal', weight: 'semibold' },
   callout: { size: 16, lineHeight: 'normal', weight: 'thin' },
   body: { size: 13, lineHeight: 20, weight: 'extraLight' },
   subheadline: { size: 12, lineHeight: 'normal', weight: 'extraLight' },

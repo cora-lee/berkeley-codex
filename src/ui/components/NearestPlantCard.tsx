@@ -61,7 +61,7 @@ export function NearestPlantCard({
             <Text style="caption2" tracking="label" color="accent" lineLimit={1}>
               {eyebrow}
             </Text>
-            <Text style="callout" weight="light" lineLimit={1}>
+            <Text style="callout" weight="semibold" lineLimit={1}>
               {title}
             </Text>
             <Text style="caption" italic lineLimit={1}>
