@@ -1,9 +1,6 @@
-import { useId } from 'react';
-import { HStack, Image, VStack, ZStack } from '../primitives';
+import { HStack, Image, VStack } from '../primitives';
 import type { AppTab } from '../../models/Navigation';
 import type { AssetName } from '../assets';
-import { spring } from '../motion';
-import { RaisedSurface } from './RaisedSurface';
 
 const tabIcons: Record<AppTab, AssetName> = {
   feed: 'iconFeed',
@@ -24,39 +21,27 @@ export interface TabBarProps {
 }
 
 /**
- * Floating capsule tab bar with a sliding selection pill.
- * Swift: custom `TabView` chrome; the pill is a `matchedGeometryEffect`.
+ * Flat, full-width tab bar with a hairline on top, like Instagram. The selected icon is full strength, the rest dimmed.
+ * Swift: standard `TabView` with `.toolbarBackground(.visible, for: .tabBar)`.
  */
 export function TabBar({ tabs = ['feed', 'map', 'codex'], selection, onSelect }: TabBarProps) {
-  const pillId = useId();
   return (
-    <RaisedSurface cornerRadius="full" padding="xxs" frame={{ maxWidth: 'infinity' }}>
-      <HStack spacing="xxs" frame={{ maxWidth: 'infinity' }}>
-        {tabs.map((tab) => {
-          const isSelected = tab === selection;
-          return (
-            <ZStack
-              key={tab}
-              frame={{ maxWidth: 'infinity' }}
-              onTap={() => onSelect(tab)}
-              accessibilityLabel={tabLabels[tab]}
-            >
-              {isSelected && (
-                <VStack
-                  layoutId={pillId}
-                  transition={spring('smooth')}
-                  frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
-                  background="accent"
-                  cornerRadius="full"
-                />
-              )}
-              <VStack padding={{ vertical: 'm' }} frame={{ maxWidth: 'infinity' }}>
-                <Image name={tabIcons[tab]} foreground={isSelected ? 'onAccent' : 'primary'} />
-              </VStack>
-            </ZStack>
-          );
-        })}
-      </HStack>
-    </RaisedSurface>
+    <HStack frame={{ maxWidth: 'infinity' }} background="background">
+      {tabs.map((tab) => {
+        const isSelected = tab === selection;
+        return (
+          <VStack
+            key={tab}
+            frame={{ maxWidth: 'infinity' }}
+            padding={{ vertical: 'm' }}
+            onTap={() => onSelect(tab)}
+            accessibilityLabel={tabLabels[tab]}
+            opacity={isSelected ? 1 : 0.45}
+          >
+            <Image name={tabIcons[tab]} foreground="primary" />
+          </VStack>
+        );
+      })}
+    </HStack>
   );
 }

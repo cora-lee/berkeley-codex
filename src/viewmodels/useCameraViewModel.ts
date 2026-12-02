@@ -51,10 +51,10 @@ export function useCameraViewModel() {
 
   const resultDetails: DetailRowData[] = species && result
     ? [
-        { id: 'family', label: 'FAMILY', value: species.family },
-        { id: 'native', label: 'NATIVE', value: formatNativeStatus(species.nativeStatus) },
-        { id: 'blooms', label: 'BLOOMS', value: species.blooms },
-        { id: 'found', label: 'FOUND', value: `${result.foundAt} · now` },
+        { id: 'family', label: 'Family', value: species.family },
+        { id: 'native', label: 'Native', value: formatNativeStatus(species.nativeStatus) },
+        { id: 'blooms', label: 'Blooms', value: species.blooms },
+        { id: 'found', label: 'Found', value: `${result.foundAt} · now` },
       ]
     : [];
 
@@ -79,16 +79,16 @@ export function useCameraViewModel() {
       focusPoint,
       progress,
       progressLabel: formatPercent(progress),
-      matchingLabel: `MATCHING AGAINST ${CAMPUS_SPECIES_COUNT} CAMPUS SPECIES`,
+      matchingLabel: `Matching against ${CAMPUS_SPECIES_COUNT} campus species`,
       steps: analysisSteps(progress),
       exposureLabel: 'ISO 200  ·  1/250  ·  ƒ1.8',
-      hint: 'CENTER THE LEAF IN FRAME',
+      hint: 'Center the leaf in frame',
       result,
       species,
       codexTag: species ? formatCodexTag(species.number) : '',
-      confidenceLabel: result ? `MATCH · ${formatPercent(result.confidence)} CONFIDENCE` : '',
+      confidenceLabel: result ? `${formatPercent(result.confidence)} match` : '',
       resultDetails,
-      primaryActionTitle: result?.isNewEntry ? 'ADD TO CODEX +' : 'VIEW IN CODEX',
+      primaryActionTitle: result?.isNewEntry ? 'Add to Codex' : 'View in Codex',
       careStep,
       careOptions: careConditions.map((c) => ({ id: c.id, label: c.label, isSelected: careSelection.includes(c.id) })),
       careRecipient: CARE_RECIPIENT,

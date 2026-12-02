@@ -1,24 +1,18 @@
 import { useMemo } from 'react';
 import { useAppStore } from './AppStore';
-import { formatCodexTag, formatNativeStatus } from '../logic/codex';
 import {
   SEASONS,
-  formatObservedOn,
   guideFor,
   heroPhoto,
   invasiveLabel,
   invasiveStatuses,
   photoCredit,
-  photoSource,
   photoUrl,
   photosByDate,
   photosBySeason,
   seasonLabel,
-  shortPlace,
 } from '../logic/plantGuide';
 import { seedSightings } from '../logic/sampleData';
-import type { DetailRowData } from '../models/DetailRow';
-import type { PhotoSource } from '../models/Photo';
 import type { PlantStatusTone } from '../ui/components/PlantStatusCard';
 
 export interface StatusContent {
@@ -29,31 +23,43 @@ export interface StatusContent {
   source?: string;
 }
 
-export interface SeasonTileContent {
+export interface ProfileStatContent {
+  id: string;
+  value: string;
+  label: string;
+}
+
+export interface HighlightContent {
   id: string;
   label: string;
   photoUrl: string | null;
-  caption: string;
-  credit: string | null;
 }
 
-export interface CommunityTileContent {
+export interface GridPhotoContent {
   id: string;
   photoUrl: string;
-  handle: string;
-  caption: string;
+  /** Read by VoiceOver and shown as the long-press credit. */
   credit: string;
 }
 
-const COMMUNITY_LIMIT = 12;
+const GRID_LIMIT = 30;
 
-/** Swift: `@Observable final class PlantDetailViewModel`. */
+/** "California Buckeye" → "california_buckeye" */
+function handleFor(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+
+/**
+ * Each plant is shown like an Instagram account: avatar, counts, bio, seasons as highlights, and a photo grid.
+ * Swift: `@Observable final class PlantDetailViewModel`.
+ */
 export function usePlantDetailViewModel(speciesId: string) {
   const { state, dispatch } = useAppStore();
   const species = state.species.find((s) => s.id === speciesId);
   const entry = state.codex.find((e) => e.speciesId === speciesId);
   const isCollected = entry?.status === 'collected';
-  const collectorCount = state.posts.find((p) => p.speciesId === speciesId)?.collectedByCount;
+  const speciesPosts = state.posts.filter((p) => p.speciesId === speciesId);
+  const collectorCount = speciesPosts[0]?.collectedByCount;
   const pinCount = seedSightings.filter((s) => s.speciesId === speciesId).length;
   // Undiscovered species stay hidden unless someone has already posted or pinned them.
   const isRevealed = isCollected || collectorCount !== undefined || pinCount > 0;
@@ -62,86 +68,60 @@ export function usePlantDetailViewModel(speciesId: string) {
   const guide = guideFor(speciesId);
   const hero = heroPhoto(guide, now);
   const invasive = invasiveStatuses[speciesId] ?? null;
+  const photos = photosByDate(guide);
 
-  const details: DetailRowData[] = species
-    ? [
-        { id: 'family', label: 'FAMILY', value: species.family },
-        { id: 'native', label: 'NATIVE', value: formatNativeStatus(species.nativeStatus) },
-        { id: 'invasive', label: 'INVASIVE', value: invasive ? `Yes — Cal-IPC ${invasive.rating}` : 'No — not listed' },
-        { id: 'blooms', label: 'BLOOMS', value: species.blooms },
-        { id: 'pins', label: 'ON CAMPUS', value: pinCount > 0 ? `${pinCount} pinned on the map` : 'No pins yet' },
-        {
-          id: 'found',
-          label: 'FOUND',
-          value: isCollected && entry ? `${entry.foundAt ?? ''} · ${entry.foundOn ?? ''}` : 'Not yet',
-        },
-      ]
-    : [];
+  const status: StatusContent | null = invasive
+    ? {
+        tone: 'invasive',
+        title: invasiveLabel(invasive.rating),
+        body: invasive.impact,
+        action: invasive.action,
+        source: 'California Invasive Plant Council (Cal-IPC)',
+      }
+    : null;
 
-  const status: StatusContent | null = !species
-    ? null
+  const statusLine = !species
+    ? ''
     : invasive
-      ? {
-          tone: 'invasive',
-          title: invasiveLabel(invasive.rating),
-          body: invasive.impact,
-          action: invasive.action,
-          source: 'Source: California Invasive Plant Council (Cal-IPC) Inventory',
-        }
-      : species.nativeStatus === 'introduced'
-        ? {
-            tone: 'introduced',
-            title: 'INTRODUCED · NOT INVASIVE',
-            body: 'Brought here from elsewhere and planted. Cal-IPC does not list it as invasive in California.',
-          }
-        : {
-            tone: 'native',
-            title: species.nativeStatus === 'endemic' ? 'CALIFORNIA ENDEMIC' : 'CALIFORNIA NATIVE',
-            body:
-              species.nativeStatus === 'endemic'
-                ? 'Grows wild only in California. A good plant to protect and to plant.'
-                : 'Grows wild in California. A good plant to protect and to plant.',
-          };
+      ? 'Invasive in California'
+      : species.nativeStatus === 'endemic'
+        ? 'California endemic'
+        : species.nativeStatus === 'native'
+          ? 'California native'
+          : 'Introduced, not invasive';
 
   const bySeason = photosBySeason(guide);
-  const seasons: SeasonTileContent[] = SEASONS.map((season) => {
+  const highlights: HighlightContent[] = SEASONS.map((season) => {
     const photo = bySeason[season];
-    return {
-      id: season,
-      label: seasonLabel(season),
-      photoUrl: photo ? photoUrl(photo, 'medium') : null,
-      caption: photo ? `${formatObservedOn(photo.observedOn)} · ${shortPlace(photo.place).split(',')[0]}` : 'Nobody has shared one',
-      credit: photo ? photoCredit(photo) : null,
-    };
+    return { id: season, label: seasonLabel(season), photoUrl: photo ? photoUrl(photo, 'small') : null };
   });
 
-  const community: CommunityTileContent[] = photosByDate(guide)
-    .slice(0, COMMUNITY_LIMIT)
-    .map((photo) => ({
-      id: photo.id,
-      photoUrl: photoUrl(photo, 'small'),
-      handle: photo.observerHandle,
-      caption: `${formatObservedOn(photo.observedOn).replace(/, \d{4}$/, '')} · ${shortPlace(photo.place).split(',')[0]}`,
-      credit: photoCredit(photo),
-    }));
+  const grid: GridPhotoContent[] = photos.slice(0, GRID_LIMIT).map((photo) => ({
+    id: photo.id,
+    photoUrl: photoUrl(photo, 'small'),
+    credit: photoCredit(photo),
+  }));
 
-  const heroSource: PhotoSource | null = hero ? photoSource(hero, 'large') : null;
+  const stats: ProfileStatContent[] = [
+    { id: 'posts', value: String(photos.length), label: 'posts' },
+    { id: 'collectors', value: String(collectorCount ?? (isCollected ? 1 : 0)), label: 'collected' },
+    { id: 'pins', value: String(pinCount), label: 'pins' },
+  ];
 
   return {
     state: {
       species,
       isCollected,
       isRevealed,
-      codexTag: species ? formatCodexTag(species.number) : '',
-      statusBadge: isCollected ? 'COLLECTED ✦' : 'NOT COLLECTED',
-      hero: heroSource,
-      heroCaption: hero ? `${hero.season.toUpperCase()} · ${formatObservedOn(hero.observedOn).replace(/, \d{4}$/, '').toUpperCase()}` : undefined,
+      handle: species ? handleFor(speciesPosts[0]?.speciesHandle ?? species.commonName) : '',
+      avatarUrl: hero ? photoUrl(hero, 'small') : null,
+      stats,
+      statusLine,
+      statusTone: (invasive ? 'invasive' : species?.nativeStatus === 'introduced' ? 'introduced' : 'native') as PlantStatusTone,
       status,
-      details,
-      summary: guide?.summary ?? null,
-      seasons,
-      community,
-      communityTitle: `PHOTOS FROM THE COMMUNITY · ${guide?.photos.length ?? 0}`,
+      highlights,
+      grid,
+      primaryTitle: isCollected ? 'Collected' : 'Find it',
     },
     actions: {
       back: () => dispatch({ type: 'pop' }),

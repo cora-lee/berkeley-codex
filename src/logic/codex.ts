@@ -38,11 +38,11 @@ export function nextSort(sort: CodexSort): CodexSort {
 export function sortLabel(sort: CodexSort): string {
   switch (sort) {
     case 'numberAscending':
-      return 'SORT: NO. ↓';
+      return 'No. ↓';
     case 'numberDescending':
-      return 'SORT: NO. ↑';
+      return 'No. ↑';
     case 'name':
-      return 'SORT: A–Z';
+      return 'A–Z';
   }
 }
 

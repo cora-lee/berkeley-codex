@@ -1,109 +1,93 @@
-import { LazyVGrid, ScrollView, Text, VStack, ZStack } from '../ui/primitives';
+import { Divider, HStack, Image, ScrollView, Spacer, Text, VStack, ZStack } from '../ui/primitives';
 import { TopBar, TopBarSpacer } from '../ui/components/TopBar';
-import { ResultBadge } from '../ui/components/ResultBadge';
-import { DetailTable } from '../ui/components/DetailTable';
-import { FieldNoteCard } from '../ui/components/FieldNoteCard';
 import { PillButton } from '../ui/components/PillButton';
-import { PlantHeroPhoto } from '../ui/components/PlantHeroPhoto';
 import { PlantStatusCard } from '../ui/components/PlantStatusCard';
-import { SectionHeader } from '../ui/components/SectionHeader';
-import { SeasonPhotoTile } from '../ui/components/SeasonPhotoTile';
-import { CommunityPhotoTile } from '../ui/components/CommunityPhotoTile';
+import { ProfileAvatar } from '../ui/components/ProfileAvatar';
+import { HighlightCircle } from '../ui/components/HighlightCircle';
+import { PhotoGrid } from '../ui/components/PhotoGrid';
 import { usePlantDetailViewModel } from '../viewmodels/usePlantDetailViewModel';
 
 /**
- * Plant entry: real photo, invasive / native status, details, the plant across the seasons,
- * and everyone else's photos of it. Swift: a `ScrollView` of sections pushed on the tab's `NavigationStack`.
+ * A plant's page, laid out like an Instagram profile: photo, counts, bio, the seasons as highlights,
+ * then everyone's photos as a grid. Swift: a `ScrollView` pushed on the tab's `NavigationStack`.
  */
 export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
   const { state, actions } = usePlantDetailViewModel(speciesId);
   const { species } = state;
+  const toneColor = state.statusTone === 'invasive' ? 'invasive' : state.statusTone === 'native' ? 'botanical' : 'secondary';
 
   return (
     <ZStack alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <ScrollView>
-        <VStack alignment="leading" spacing="l" padding={{ horizontal: 'xl', bottom: 'xxl' }}>
+        <VStack alignment="leading" spacing="none">
           <TopBarSpacer />
           {species && state.isRevealed ? (
             <>
-              <PlantHeroPhoto
-                photo={state.hero}
-                glyph={species.glyph}
-                codexTag={state.codexTag}
-                badge={state.statusBadge}
-                caption={state.heroCaption}
-              />
-              <VStack alignment="leading" spacing="xxs">
-                <Text style="title">{species.commonName}</Text>
-                <Text style="subheadline" italic>
-                  {species.scientificName}
-                </Text>
-              </VStack>
-              {state.status && <PlantStatusCard {...state.status} />}
-              {!state.isCollected && (
-                <PillButton title="FIND IT · OPEN CAMERA +" size="large" fullWidth onTap={actions.openCamera} />
-              )}
-              <DetailTable rows={state.details} />
-              <FieldNoteCard text={species.fieldNote} />
-              {state.summary && (
-                <VStack alignment="leading" spacing="xs" frame={{ maxWidth: 'infinity' }}>
-                  <SectionHeader title="ABOUT" />
-                  <Text style="footnote">{state.summary}</Text>
-                  <Text style="caption2" color="secondary">
-                    Wikipedia via iNaturalist · CC BY-SA
-                  </Text>
-                </VStack>
-              )}
-              <VStack alignment="leading" spacing="s" frame={{ maxWidth: 'infinity' }}>
-                <SectionHeader title="THROUGH THE SEASONS" />
-                <LazyVGrid columns={2} spacing="m">
-                  {state.seasons.map((tile) => (
-                    <SeasonPhotoTile
-                      key={tile.id}
-                      season={tile.label}
-                      photoUrl={tile.photoUrl}
-                      caption={tile.caption}
-                      credit={tile.credit}
-                    />
+              <VStack alignment="leading" spacing="m" padding={{ horizontal: 'l' }} frame={{ maxWidth: 'infinity' }}>
+                <HStack frame={{ maxWidth: 'infinity' }}>
+                  <ProfileAvatar photoUrl={state.avatarUrl} glyph={species.glyph} hasRing={state.isCollected} />
+                  <Spacer />
+                  {state.stats.map((stat) => (
+                    <VStack key={stat.id} spacing="none" frame={{ width: 'profileStatWidth' }}>
+                      <Text style="headline">{stat.value}</Text>
+                      <Text style="subheadline">{stat.label}</Text>
+                    </VStack>
                   ))}
-                </LazyVGrid>
-              </VStack>
-              {state.community.length > 0 && (
-                <VStack alignment="leading" spacing="s" frame={{ maxWidth: 'infinity' }}>
-                  <SectionHeader title={state.communityTitle} />
-                  <LazyVGrid columns={3} spacing="s">
-                    {state.community.map((tile) => (
-                      <CommunityPhotoTile
-                        key={tile.id}
-                        photoUrl={tile.photoUrl}
-                        handle={tile.handle}
-                        caption={tile.caption}
-                        credit={tile.credit}
-                      />
-                    ))}
-                  </LazyVGrid>
+                </HStack>
+
+                <VStack alignment="leading" spacing="xxxs" frame={{ maxWidth: 'infinity' }}>
+                  <Text style="headline">{species.commonName}</Text>
+                  <Text style="subheadline" italic color="secondary">
+                    {species.scientificName}
+                  </Text>
+                  <Text style="subheadline" weight="semibold" color={toneColor}>
+                    {state.statusLine}
+                  </Text>
+                  <Text style="body">{species.fieldNote}</Text>
                 </VStack>
-              )}
+
+                <PillButton
+                  title={state.primaryTitle}
+                  variant={state.isCollected ? 'secondary' : 'primary'}
+                  fullWidth
+                  onTap={actions.openCamera}
+                />
+
+                {state.status && <PlantStatusCard {...state.status} />}
+
+                <HStack spacing="l">
+                  {state.highlights.map((h) => (
+                    <HighlightCircle key={h.id} label={h.label} photoUrl={h.photoUrl} />
+                  ))}
+                </HStack>
+              </VStack>
+
+              <VStack frame={{ maxWidth: 'infinity' }} padding={{ top: 'l' }}>
+                <Divider />
+                <VStack frame={{ maxWidth: 'infinity' }} padding={{ vertical: 's' }}>
+                  <Image name="iconGrid" foreground="primary" />
+                </VStack>
+                <PhotoGrid items={state.grid} />
+              </VStack>
             </>
           ) : (
-            <VStack spacing="l" frame={{ maxWidth: 'infinity' }}>
-              <ResultBadge topLabel={state.statusBadge} bottomLabel={state.codexTag} />
-              <VStack spacing="xxs">
-                <Text style="caption2" tracking="title">
-                  UNDISCOVERED
+            <VStack spacing="m" padding={{ horizontal: 'xl', top: 'xxxl' }} frame={{ maxWidth: 'infinity' }}>
+              <ZStack frame={{ width: 'avatarProfile', height: 'avatarProfile' }} cornerRadius="full" background="secondaryBackground" stroke={{ dashed: true }}>
+                <Text style="title" color="tertiary">
+                  ?
                 </Text>
-                <Text style="title">Not yet found</Text>
-                <Text style="subheadline" italic multilineTextAlignment="center">
-                  Somewhere on campus. Photograph it to unlock this entry.
-                </Text>
-              </VStack>
-              <PillButton title="OPEN CAMERA +" size="large" fullWidth onTap={actions.openCamera} />
+              </ZStack>
+              <Text style="title3">Not found yet</Text>
+              <Text style="subheadline" color="secondary" multilineTextAlignment="center">
+                Somewhere on campus. Photograph it to unlock this plant.
+              </Text>
+              <PillButton title="Find it" fullWidth onTap={actions.openCamera} />
             </VStack>
           )}
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
-      <TopBar onBack={actions.back} />
+      <TopBar onBack={actions.back} title={state.handle} />
     </ZStack>
   );
 }

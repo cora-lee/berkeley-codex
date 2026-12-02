@@ -1,7 +1,6 @@
-import { Text, VStack } from '../primitives';
+import { HStack, Text, VStack } from '../primitives';
 import type { PhotoSource } from '../../models/Photo';
 import type { PlantGlyph } from '../../models/Species';
-import { RaisedSurface } from './RaisedSurface';
 import { PostHeader } from './PostHeader';
 import { PostPhoto } from './PostPhoto';
 import { PostActionBar } from './PostActionBar';
@@ -9,11 +8,12 @@ import { PostActionBar } from './PostActionBar';
 export interface PostCardProps {
   glyph: PlantGlyph;
   handle: string;
-  subtitle: string;
+  location: string;
   photo: PhotoSource;
-  codexTag: string;
-  statsLine: string;
-  captionLine: string;
+  likesLine: string;
+  author: string;
+  caption: string;
+  postedAgo: string;
   isLiked: boolean;
   isBookmarked: boolean;
   onOpen: () => void;
@@ -22,14 +22,16 @@ export interface PostCardProps {
   onBookmark: () => void;
 }
 
-/** Figma: "Post / @coast_live_oak". */
+/** An Instagram-style post: header, edge-to-edge square photo, actions, likes, caption. */
 export function PostCard(props: PostCardProps) {
   const noop = () => {};
   return (
-    <RaisedSurface cornerRadius="xl" padding="m" frame={{ maxWidth: 'infinity' }}>
-      <VStack alignment="leading" spacing="m" frame={{ maxWidth: 'infinity' }}>
-        <PostHeader glyph={props.glyph} handle={props.handle} subtitle={props.subtitle} onMore={noop} />
-        <PostPhoto photo={props.photo} codexTag={props.codexTag} onOpen={props.onOpen} onDoubleTap={props.onDoubleTapLike} />
+    <VStack alignment="leading" spacing="none" frame={{ maxWidth: 'infinity' }}>
+      <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', vertical: 's' }}>
+        <PostHeader glyph={props.glyph} handle={props.handle} subtitle={props.location} onOpen={props.onOpen} onMore={noop} />
+      </VStack>
+      <PostPhoto photo={props.photo} onOpen={props.onOpen} onDoubleTap={props.onDoubleTapLike} />
+      <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', top: 's', bottom: 'l' }}>
         <PostActionBar
           isLiked={props.isLiked}
           isBookmarked={props.isBookmarked}
@@ -38,11 +40,18 @@ export function PostCard(props: PostCardProps) {
           onShare={noop}
           onBookmark={props.onBookmark}
         />
-        <VStack alignment="leading" spacing="xxs" padding={{ bottom: 's' }}>
-          <Text style="caption">{props.statsLine}</Text>
-          <Text style="footnote">{props.captionLine}</Text>
-        </VStack>
+        <Text style="subheadline" weight="semibold">
+          {props.likesLine}
+        </Text>
+        <HStack spacing="xxs" alignment="firstTextBaseline">
+          <Text style="subheadline">
+            <b>{props.author}</b> {props.caption}
+          </Text>
+        </HStack>
+        <Text style="caption" color="secondary">
+          {props.postedAgo}
+        </Text>
       </VStack>
-    </RaisedSurface>
+    </VStack>
   );
 }

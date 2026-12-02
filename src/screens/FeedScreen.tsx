@@ -9,18 +9,19 @@ export function FeedScreen() {
   return (
     <ZStack alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <ScrollView>
-        <VStack spacing="m" padding={{ horizontal: 'xl', top: 'm' }}>
+        <VStack spacing="none">
           <TopBarSpacer />
-          {state.posts.map(({ post, codexTag, scientificName, glyph, statsLine, captionLine }) => (
+          {state.posts.map(({ post, glyph, likesLine, caption }) => (
             <PostCard
               key={post.id}
               glyph={glyph}
               handle={post.speciesHandle}
-              subtitle={`${scientificName} · ${post.location}`}
+              location={post.location}
               photo={post.photo}
-              codexTag={codexTag}
-              statsLine={statsLine}
-              captionLine={captionLine}
+              likesLine={likesLine}
+              author={post.authorHandle}
+              caption={caption}
+              postedAgo={post.postedAgo}
               isLiked={post.isLiked}
               isBookmarked={post.isBookmarked}
               onOpen={() => actions.openEntry(post.speciesId)}
@@ -32,7 +33,7 @@ export function FeedScreen() {
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
-      <TopBar title={state.title} actionTitle="OPEN CAMERA +" onAction={actions.openCamera} />
+      <TopBar title={state.title} actionTitle="New post" actionIcon="iconAdd" onAction={actions.openCamera} />
     </ZStack>
   );
 }

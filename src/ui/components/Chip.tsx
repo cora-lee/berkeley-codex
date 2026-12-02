@@ -17,12 +17,11 @@ export function Chip({ title, variant = 'outline', size = 'small', onTap }: Chip
   return (
     <RaisedSurface
       cornerRadius="full"
-      elevation="low"
-      background={isFilled ? 'accent' : 'surface'}
+      background={isFilled ? 'primary' : 'secondaryBackground'}
       onTap={onTap}
     >
-      <HStack padding={size === 'small' ? { vertical: 'xxs', horizontal: 's' } : { vertical: 'xxxs', horizontal: 's' }}>
-        <Text style="caption2" tracking="button" color={isFilled ? 'onAccent' : 'primary'} lineLimit={1}>
+      <HStack padding={size === 'small' ? { vertical: 'xxs', horizontal: 'm' } : { vertical: 'xxxs', horizontal: 's' }}>
+        <Text style="caption" weight="semibold" color={isFilled ? 'background' : 'primary'} lineLimit={1}>
           {title}
         </Text>
       </HStack>

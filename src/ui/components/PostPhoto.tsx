@@ -4,17 +4,15 @@ import { HStack, Image, RemoteImage, Spacer, Text, VStack, ZStack } from '../pri
 import type { PhotoSource } from '../../models/Photo';
 import { spring } from '../motion';
 import { useTapGestures } from '../gestures';
-import { Chip } from './Chip';
 
 export interface PostPhotoProps {
   photo: PhotoSource;
-  codexTag: string;
   onOpen: () => void;
   onDoubleTap: () => void;
 }
 
-/** Post photo with codex tag. Tap opens the entry; double-tap likes with a heart burst. */
-export function PostPhoto({ photo, codexTag, onOpen, onDoubleTap }: PostPhotoProps) {
+/** Edge-to-edge square post photo. Tap opens the plant; double-tap likes with a heart burst. */
+export function PostPhoto({ photo, onOpen, onDoubleTap }: PostPhotoProps) {
   const [burst, setBurst] = useState(0);
   const handleTap = useTapGestures({
     onTap: onOpen,
@@ -29,8 +27,7 @@ export function PostPhoto({ photo, codexTag, onOpen, onDoubleTap }: PostPhotoPro
     <div onClick={handleTap} style={{ cursor: 'pointer', alignSelf: 'stretch' }}>
       <ZStack
         frame={{ maxWidth: 'infinity', height: 'postPhotoHeight' }}
-        cornerRadius="m"
-        stroke={{ width: 'hairline' }}
+        background="secondaryBackground"
         clipped
       >
         {photo.kind === 'asset' ? (
@@ -55,15 +52,11 @@ export function PostPhoto({ photo, codexTag, onOpen, onDoubleTap }: PostPhotoPro
         <VStack
           alignment="leading"
           frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
-          padding="m"
+          padding="s"
           allowsHitTesting={false}
         >
-          <Chip title={codexTag} />
           <VStack frame={{ maxHeight: 'infinity' }} />
           <HStack frame={{ maxWidth: 'infinity' }} spacing="s" alignment="bottom">
-            <Text style="caption2" tracking="label" color="overlayText">
-              TAP TO VIEW ENTRY
-            </Text>
             <Spacer />
             {photo.kind === 'remote' && <PhotoCredit text={photo.credit} />}
           </HStack>

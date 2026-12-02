@@ -37,7 +37,7 @@ export function CareReportCard({ step, conditions, recipient, sentSummary, canSe
         <>
           <Text style="headline">Does it look dry?</Text>
           <Text style="footnote">If this plant is drying out or damaged, let the campus grounds team know.</Text>
-          <PillButton title="REPORT FOR CARE" variant="secondary" fullWidth onTap={onStart} />
+          <PillButton title="Report for care" variant="secondary" fullWidth onTap={onStart} />
         </>
       )}
 
@@ -62,9 +62,9 @@ export function CareReportCard({ step, conditions, recipient, sentSummary, canSe
           <Text style="caption2" color="secondary">
             Sends this photo and location to {recipient}.
           </Text>
-          {canSend && <PillButton title="SEND TO FACILITIES" fullWidth onTap={onSend} />}
+          {canSend && <PillButton title="Send to Facilities" fullWidth onTap={onSend} />}
           <Text style="caption" tracking="label" color="secondary" onTap={onCancel}>
-            CANCEL
+            Cancel
           </Text>
         </>
       )}
@@ -72,7 +72,7 @@ export function CareReportCard({ step, conditions, recipient, sentSummary, canSe
       {step === 'sent' && (
         <>
           <Text style="caption2" tracking="label" color="care">
-            REPORT SENT
+            Report sent
           </Text>
           <Text style="headline">The grounds team has it</Text>
           <Text style="footnote">{recipient} will see the photo, the place and what you noticed.</Text>

@@ -1,9 +1,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { VStack, ZStack } from '../ui/primitives';
+import { Divider, SafeAreaInset, VStack, ZStack } from '../ui/primitives';
 import { NavigationStack } from '../ui/navigation/NavigationStack';
 import { FullScreenCover } from '../ui/navigation/FullScreenCover';
 import { TabBar } from '../ui/components/TabBar';
-import { TabBarBackdrop } from '../ui/components/TabBarBackdrop';
 import { spring } from '../ui/motion';
 import { metrics } from '../ui/tokens';
 import type { AppTab, Route } from '../models/Navigation';
@@ -84,12 +83,11 @@ export function RootView() {
                 animate={{ y: isTabBarHidden ? metrics.tabBarClearance : 0 }}
                 transition={spring('navigation')}
               >
-                <ZStack alignment="top" frame={{ maxWidth: 'infinity' }}>
-                  <TabBarBackdrop />
-                  <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'xl', top: 's' }}>
-                    <TabBar tabs={tabs} selection={state.selectedTab} onSelect={actions.selectTab} />
-                  </VStack>
-                </ZStack>
+                <VStack frame={{ maxWidth: 'infinity' }} background="background">
+                  <Divider />
+                  <TabBar tabs={tabs} selection={state.selectedTab} onSelect={actions.selectTab} />
+                  <SafeAreaInset edge="bottom" />
+                </VStack>
               </VStack>
             </ZStack>
           </motion.div>

@@ -1,4 +1,4 @@
-import { Image, LazyVGrid, RemoteImage, Text, VStack, ZStack } from '../primitives';
+import { Image, LazyVGrid, RemoteImage, VStack, ZStack } from '../primitives';
 import { stitchPlant } from '../glyphs';
 import { spring } from '../motion';
 
@@ -32,13 +32,8 @@ export function IntroMosaic({ tiles }: IntroMosaicProps) {
           {tile ? (
             <RemoteImage url={tile.photoUrl} aspectRatio={1} cornerRadius="m" stroke={{ width: 'hairline' }} description={tile.label} />
           ) : (
-            <ZStack frame={{ maxWidth: 'infinity' }} style={{ aspectRatio: '1' }} background="accent" cornerRadius="m">
-              <VStack spacing="xxs">
-                <Image name={stitchPlant.sage} />
-                <Text style="caption2" tracking="label" color="onAccent">
-                  #001
-                </Text>
-              </VStack>
+            <ZStack frame={{ maxWidth: 'infinity' }} style={{ aspectRatio: '1' }} background="secondaryBackground" cornerRadius="m">
+              <Image name={stitchPlant.sage} />
             </ZStack>
           )}
         </VStack>

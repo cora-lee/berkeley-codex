@@ -7,13 +7,13 @@ export const SEASONS: Season[] = ['spring', 'summer', 'fall', 'winter'];
 export function seasonLabel(season: Season): string {
   switch (season) {
     case 'spring':
-      return 'SPRING · MAR–MAY';
+      return 'Spring';
     case 'summer':
-      return 'SUMMER · JUN–AUG';
+      return 'Summer';
     case 'fall':
-      return 'FALL · SEP–NOV';
+      return 'Fall';
     case 'winter':
-      return 'WINTER · DEC–FEB';
+      return 'Winter';
   }
 }
 

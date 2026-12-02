@@ -30,13 +30,13 @@ export function CodexScreen() {
             <ProgressCard progress={state.progress} />
           </VStack>
           <VStack frame={{ maxWidth: 'infinity' }} padding={{ top: 'l', bottom: 'm', horizontal: 'xxs' }}>
-            <SectionHeader title="CATALOG" actionTitle={state.sortLabel} onAction={actions.cycleSort} />
+            <SectionHeader title="Catalog" actionTitle={state.sortLabel} onAction={actions.cycleSort} />
           </VStack>
           <CodexGrid items={gridItems} onSelect={actions.openEntry} />
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
-      <TopBar title={state.title} actionTitle="OPEN CAMERA +" onAction={actions.openCamera} />
+      <TopBar title={state.title} actionTitle="New post" actionIcon="iconAdd" onAction={actions.openCamera} />
     </ZStack>
   );
 }

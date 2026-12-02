@@ -126,11 +126,11 @@ export function resolveModifiers(m: ViewModifiers, parentAxis: Axis): CSSPropert
   if (m.cornerRadius) style.borderRadius = radii[m.cornerRadius];
   if (m.stroke) {
     const width = strokeWidths[m.stroke.width ?? 'hairline'];
-    style.outline = `${width}px ${m.stroke.dashed ? 'dashed' : 'solid'} ${colorVar(m.stroke.color ?? 'primary')}`;
+    style.outline = `${width}px ${m.stroke.dashed ? 'dashed' : 'solid'} ${colorVar(m.stroke.color ?? 'separator')}`;
     style.outlineOffset = -width;
   }
   if (m.shadow && m.shadow !== 'none') {
-    style.boxShadow = `0 ${elevations[m.shadow]}px 0 0 ${colorVar('primary')}`;
+    style.boxShadow = `0 ${elevations[m.shadow]}px ${elevations[m.shadow] * 6}px rgba(0, 0, 0, 0.12)`;
   }
   if (m.clipped) style.overflow = 'hidden';
   if (m.opacity !== undefined) style.opacity = m.opacity;

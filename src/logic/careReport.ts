@@ -4,10 +4,10 @@ import type { CareCondition, CareReport } from '../models/CareReport';
 export const CARE_RECIPIENT = 'UC Berkeley Facilities Services · Grounds';
 
 export const careConditions: { id: CareCondition; label: string }[] = [
-  { id: 'dry', label: 'DRY SOIL' },
-  { id: 'wilting', label: 'WILTING' },
-  { id: 'deadBranches', label: 'DEAD BRANCHES' },
-  { id: 'damaged', label: 'DAMAGED' },
+  { id: 'dry', label: 'Dry soil' },
+  { id: 'wilting', label: 'Wilting' },
+  { id: 'deadBranches', label: 'Dead branches' },
+  { id: 'damaged', label: 'Damaged' },
 ];
 
 export function toggledCondition(selected: CareCondition[], condition: CareCondition): CareCondition[] {

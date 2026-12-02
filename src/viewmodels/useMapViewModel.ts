@@ -123,7 +123,7 @@ export function useMapViewModel() {
     if (!species || !sighting) return null;
     const away = formatDistance(distance(pin.position, user));
     const photo = pin.kind === 'collected' ? heroPhoto(guideFor(pin.speciesId), new Date()) : null;
-    const lead = !isSelection ? 'NEAREST' : pin.kind === 'collected' ? formatCodexTag(species.number) : '? UNKNOWN';
+    const lead = !isSelection ? 'Nearest' : pin.kind === 'collected' ? formatCodexTag(species.number) : 'Unknown';
     return {
       pinId: pin.id,
       eyebrow: `${lead} · ${away}`,

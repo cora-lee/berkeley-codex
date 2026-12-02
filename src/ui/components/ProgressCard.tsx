@@ -30,13 +30,13 @@ export function ProgressCard({ progress }: ProgressCardProps) {
               <Text style="callout">/ {progress.totalCount}</Text>
             </HStack>
             <Text style="caption2" tracking="label">
-              SPECIES COLLECTED
+              species collected
             </Text>
           </VStack>
           <Spacer />
           <HStack alignment="top" spacing="huge" padding={{ top: 's', trailing: 'l' }}>
-            <StatColumn value={progress.postCount} label="POSTS" />
-            <StatColumn value={progress.rareCount} label="RARE" />
+            <StatColumn value={progress.postCount} label="posts" />
+            <StatColumn value={progress.rareCount} label="rare" />
           </HStack>
         </HStack>
         <ProgressBar value={progress.fraction} />

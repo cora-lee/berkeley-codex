@@ -7,17 +7,18 @@ export interface PostHeaderProps {
   glyph: PlantGlyph;
   handle: string;
   subtitle: string;
+  onOpen?: () => void;
   onMore: () => void;
 }
 
-/** Avatar, species handle, scientific name · location, overflow button. */
-export function PostHeader({ glyph, handle, subtitle, onMore }: PostHeaderProps) {
+/** Avatar, plant handle and location, overflow button. Tapping the name opens the plant's profile. */
+export function PostHeader({ glyph, handle, subtitle, onOpen, onMore }: PostHeaderProps) {
   return (
     <HStack spacing="m" frame={{ maxWidth: 'infinity' }}>
       <PlantAvatar glyph={glyph} />
-      <VStack alignment="leading" spacing="xxxs" frame={{ maxWidth: 'infinity' }}>
-        <Text style="subheadline" weight="light" lineLimit={1}>
-          @{handle}
+      <VStack alignment="leading" spacing="none" frame={{ maxWidth: 'infinity' }} onTap={onOpen}>
+        <Text style="subheadline" weight="semibold" lineLimit={1}>
+          {handle}
         </Text>
         <Text style="caption" lineLimit={1}>
           {subtitle}

@@ -24,7 +24,7 @@ export function useLoginViewModel() {
 
   return {
     state: {
-      brand: 'BERKELEY CODEX',
+      brand: 'Berkeley Codex',
       version: 'v0.1',
       headline: 'Collect the campus, one plant at a time.',
       subheadline: 'Point your camera at a leaf. Identify it, pin it to the map, and add it to your codex.',

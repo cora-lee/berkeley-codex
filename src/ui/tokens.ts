@@ -53,16 +53,16 @@ export type ColorToken =
 export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
   light: {
     primary: '#000000',
-    secondary: 'rgba(0, 0, 0, 0.6)',
-    tertiary: 'rgba(0, 0, 0, 0.35)',
-    background: '#F2F4F7',
+    secondary: '#737373',
+    tertiary: '#A8A8A8',
+    background: '#FFFFFF',
     surface: '#FFFFFF',
-    secondaryBackground: '#E6EAF0',
-    // Figma: Accent/Berkeley Blue
-    accent: '#003262',
+    secondaryBackground: '#EFEFEF',
+    // Instagram blue for actions.
+    accent: '#0095F6',
     onAccent: '#FFFFFF',
-    separator: 'rgba(0, 0, 0, 0.15)',
-    destructive: '#C62828',
+    separator: '#DBDBDB',
+    destructive: '#ED4956',
     botanical: '#456B4A',
     botanicalBackground: '#E8F0E2',
     invasive: '#B3261E',
@@ -93,15 +93,15 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
   },
   dark: {
     primary: '#FFFFFF',
-    secondary: 'rgba(255, 255, 255, 0.6)',
-    tertiary: 'rgba(255, 255, 255, 0.35)',
-    background: '#0A0F18',
-    surface: '#141B27',
-    secondaryBackground: '#1C2433',
-    accent: '#8DB8E8',
-    onAccent: '#001B33',
-    separator: 'rgba(255, 255, 255, 0.2)',
-    destructive: '#FF6B5E',
+    secondary: '#A8A8A8',
+    tertiary: '#737373',
+    background: '#000000',
+    surface: '#121212',
+    secondaryBackground: '#262626',
+    accent: '#0095F6',
+    onAccent: '#FFFFFF',
+    separator: '#262626',
+    destructive: '#ED4956',
     botanical: '#8DBF92',
     botanicalBackground: '#1B2A1E',
     invasive: '#FF8A80',
@@ -162,21 +162,21 @@ export interface TextStyle {
   weight: FontWeightToken;
 }
 
-export const fontFamily = "'JetBrains Mono', ui-monospace, monospace";
+export const fontFamily = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif";
 
 export const textStyles: Record<TextStyleToken, TextStyle> = {
-  // Titles are bold, body copy stays light, as in SF's text styles.
-  largeTitle: { size: 34, lineHeight: 40, weight: 'bold' },
-  title: { size: 28, lineHeight: 'normal', weight: 'bold' },
+  // Instagram-like scale on the system font: semibold names, regular body copy.
+  largeTitle: { size: 28, lineHeight: 34, weight: 'bold' },
+  title: { size: 24, lineHeight: 30, weight: 'bold' },
   title2: { size: 20, lineHeight: 'normal', weight: 'bold' },
-  title3: { size: 18, lineHeight: 'normal', weight: 'bold' },
-  headline: { size: 18, lineHeight: 'normal', weight: 'semibold' },
-  callout: { size: 16, lineHeight: 'normal', weight: 'thin' },
-  body: { size: 13, lineHeight: 20, weight: 'extraLight' },
-  subheadline: { size: 12, lineHeight: 'normal', weight: 'extraLight' },
-  footnote: { size: 11, lineHeight: 16, weight: 'extraLight' },
-  caption: { size: 10, lineHeight: 'normal', weight: 'extraLight' },
-  caption2: { size: 9, lineHeight: 'normal', weight: 'extraLight' },
+  title3: { size: 17, lineHeight: 'normal', weight: 'semibold' },
+  headline: { size: 15, lineHeight: 'normal', weight: 'semibold' },
+  callout: { size: 15, lineHeight: 20, weight: 'regular' },
+  body: { size: 14, lineHeight: 18, weight: 'regular' },
+  subheadline: { size: 13, lineHeight: 18, weight: 'regular' },
+  footnote: { size: 12, lineHeight: 16, weight: 'regular' },
+  caption: { size: 12, lineHeight: 'normal', weight: 'regular' },
+  caption2: { size: 11, lineHeight: 'normal', weight: 'regular' },
 };
 
 /** Letter spacing in em — maps to SwiftUI `.tracking(fontSize * value)`. */
@@ -184,10 +184,10 @@ export type TrackingToken = 'none' | 'button' | 'label' | 'title' | 'brand';
 
 export const tracking: Record<TrackingToken, number> = {
   none: 0,
-  button: 0.06,
-  label: 0.1,
-  title: 0.12,
-  brand: 0.2,
+  button: 0,
+  label: 0,
+  title: 0,
+  brand: 0,
 };
 
 export type SpacingToken =
@@ -219,11 +219,12 @@ export const spacing: Record<SpacingToken, number> = {
   jumbo: 48,
 };
 
-export type RadiusToken = 'none' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl' | 'xxxl' | 'device' | 'full';
+export type RadiusToken = 'none' | 'xs' | 'button' | 's' | 'm' | 'l' | 'xl' | 'xxl' | 'xxxl' | 'device' | 'full';
 
 export const radii: Record<RadiusToken, number> = {
   none: 0,
   xs: 3,
+  button: 8,
   s: 12,
   m: 16,
   l: 20,
@@ -243,7 +244,7 @@ export const strokeWidths: Record<StrokeWidthToken, number> = {
   heavy: 3,
 };
 
-/** Hard, zero-blur offset shadows — SwiftUI `.shadow(color: .primary, radius: 0, y: n)`. */
+/** Soft shadows, used sparingly (floating cards over the map). SwiftUI `.shadow(color: .black.opacity(0.12), radius: n * 4, y: n)`. */
 export type ElevationToken = 'none' | 'low' | 'raised';
 
 export const elevations: Record<ElevationToken, number> = {
@@ -271,11 +272,15 @@ export const metrics = {
 
   avatarSmall: 34,
   avatarLarge: 64,
+  avatarProfile: 86,
+  highlightSize: 64,
+  profileStatWidth: 72,
   controlButton: 52,
   shutterRing: 76,
   shutter: 62,
 
-  postPhotoHeight: 260,
+  /** Square at iPhone width (393pt). Swift: `.aspectRatio(1, contentMode: .fill)`. */
+  postPhotoHeight: 393,
   codexTileHeight: 64,
   /** Collection card shown when a codex entry is tapped (trading card proportions, 5:7). */
   collectibleCardWidth: 300,
@@ -298,7 +303,7 @@ export const metrics = {
   resultGlyphWidth: 90,
   resultGlyphHeight: 120,
 
-  tabBarClearance: 120,
+  tabBarClearance: 96,
   navBackdropHeight: 100,
   detailLabelWidth: 102,
   swipeBackEdge: 32,

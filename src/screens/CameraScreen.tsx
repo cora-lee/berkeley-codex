@@ -19,7 +19,7 @@ import { useCameraViewModel } from '../viewmodels/useCameraViewModel';
 /** Figma: "CAMERA", "CAMERA 2", "CAMERA 3". Presented as a full screen cover. */
 export function CameraScreen() {
   const { state, actions } = useCameraViewModel();
-  const header = <ScreenHeader actionTitle="CLOSE CAMERA ×" onAction={actions.close} />;
+  const header = <ScreenHeader actionTitle="Close" onAction={actions.close} />;
 
   return (
     <ZStack alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
@@ -47,14 +47,14 @@ export function CameraScreen() {
               <Spacer />
               <HStack alignment="top" frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'huge', bottom: 'xl' }}>
                 <VStack padding={{ top: 'm' }}>
-                  <CameraControlButton icon="iconGallery" label="LIBRARY" onTap={actions.pickFromLibrary} />
+                  <CameraControlButton icon="iconGallery" label="Library" onTap={actions.pickFromLibrary} />
                 </VStack>
                 <Spacer />
                 {/* NATIVE: haptic — UIImpactFeedbackGenerator(style: .medium) on shutter */}
                 <ShutterButton onTap={actions.capture} />
                 <Spacer />
                 <VStack padding={{ top: 'm' }}>
-                  <CameraControlButton icon="iconFlash" label="FLASH" isActive={state.isFlashOn} onTap={actions.toggleFlash} />
+                  <CameraControlButton icon="iconFlash" label="Flash" isActive={state.isFlashOn} onTap={actions.toggleFlash} />
                 </VStack>
               </HStack>
               <SafeAreaInset edge="bottom" />
@@ -100,7 +100,7 @@ export function CameraScreen() {
                 <SafeAreaInset edge="top" />
                 <ResultBadge
                   glyph={state.species.glyph}
-                  topLabel={state.result?.isNewEntry ? 'NEW ENTRY ✦' : 'ALREADY COLLECTED'}
+                  topLabel={state.result?.isNewEntry ? 'New entry' : 'Already collected'}
                   bottomLabel={state.codexTag}
                 />
                 <VStack spacing="xxs">

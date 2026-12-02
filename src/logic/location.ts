@@ -31,11 +31,11 @@ export function locationLabel(state: LocationState): string {
     case 'live':
       return `GPS · ±${Math.max(1, Math.round(state.accuracy))} M`;
     case 'offCampus':
-      return 'OFF CAMPUS · DEMO SPOT';
+      return 'Off campus · demo spot';
     case 'denied':
-      return 'LOCATION OFF · DEMO SPOT';
+      return 'Location off · demo spot';
     case 'unavailable':
-      return 'NO GPS · DEMO SPOT';
+      return 'No GPS · demo spot';
   }
 }
 

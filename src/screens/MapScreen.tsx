@@ -46,7 +46,7 @@ export function MapScreen() {
   return (
     <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <SafeAreaInset edge="top" />
-      <ScreenHeader title={state.title} actionTitle="OPEN CAMERA +" onAction={actions.openCamera} />
+      <ScreenHeader title={state.title} actionTitle="New post" actionIcon="iconAdd" onAction={actions.openCamera} />
       <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ horizontal: 'xl', top: 'xxxl' }}>
         <ZStack
           frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
@@ -67,7 +67,7 @@ export function MapScreen() {
               />
             </Suspense>
           ) : (
-            <MapStatus text={state.modelState.status === 'loading' ? 'LOADING CAMPUS…' : 'CAMPUS MAP UNAVAILABLE'} />
+            <MapStatus text={state.modelState.status === 'loading' ? 'Loading campus…' : 'Campus map unavailable'} />
           )}
           {/* The stroke sits above the scene so the rounded edge stays crisp. */}
           <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} cornerRadius="xxl" stroke={{ width: 'hairline' }} allowsHitTesting={false} />
@@ -96,9 +96,9 @@ export function MapScreen() {
                   footnote={state.card.footnote}
                   glyph={state.card.glyph}
                   photoUrl={state.card.photoUrl}
-                  primaryTitle="VIEW DETAILS"
+                  primaryTitle="View profile"
                   onPrimary={actions.openDetails}
-                  secondaryTitle="DIRECTIONS →"
+                  secondaryTitle="Directions"
                   onSecondary={actions.showDirections}
                 />
               </VStack>

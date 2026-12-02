@@ -35,40 +35,37 @@ export function NearestPlantCard({
 }: NearestPlantCardProps) {
   const art = plantArt(glyph, 40);
   return (
-    <RaisedSurface cornerRadius="l" frame={{ maxWidth: 'infinity' }} onTap={onPrimary} accessibilityLabel={title}>
-      {/* Extra bottom padding leaves room for the buttons' raised shadow. */}
-      <VStack spacing="m" padding={{ horizontal: 'm', top: 'm', bottom: 'l' }} frame={{ maxWidth: 'infinity' }}>
+    <RaisedSurface cornerRadius="l" elevation="raised" frame={{ maxWidth: 'infinity' }} onTap={onPrimary} accessibilityLabel={title}>
+      <VStack spacing="m" padding="m" frame={{ maxWidth: 'infinity' }}>
         <HStack spacing="m" frame={{ maxWidth: 'infinity' }}>
           {photoUrl ? (
             <RemoteImage
               url={photoUrl}
               frame={{ width: 'mapCardPhoto', height: 'mapCardPhoto' }}
-              cornerRadius="s"
-              stroke={{ width: 'hairline' }}
+              cornerRadius="full"
               description={title}
             />
           ) : (
             <ZStack
               frame={{ width: 'mapCardPhoto', height: 'mapCardPhoto' }}
-              background="surface"
-              cornerRadius="s"
-              stroke={{ width: 'hairline' }}
+              background="secondaryBackground"
+              cornerRadius="full"
             >
               <Image name={art.name} scale={art.scale} />
             </ZStack>
           )}
           <VStack alignment="leading" spacing="xxxs" frame={{ maxWidth: 'infinity' }}>
-            <Text style="caption2" tracking="label" color="accent" lineLimit={1}>
+            <Text style="footnote" color="secondary" lineLimit={1}>
               {eyebrow}
             </Text>
-            <Text style="callout" weight="semibold" lineLimit={1}>
+            <Text style="headline" lineLimit={1}>
               {title}
             </Text>
-            <Text style="caption" italic lineLimit={1}>
+            <Text style="subheadline" italic color="secondary" lineLimit={1}>
               {subtitle}
             </Text>
             {footnote && (
-              <Text style="caption2" color="secondary" lineLimit={1}>
+              <Text style="footnote" color="secondary" lineLimit={1}>
                 {footnote}
               </Text>
             )}

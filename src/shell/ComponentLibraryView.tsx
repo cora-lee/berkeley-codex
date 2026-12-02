@@ -261,11 +261,12 @@ function PostCardDemo() {
       <PostCard
         glyph="oak"
         handle="coast_live_oak"
-        subtitle="Quercus agrifolia · Faculty Glade"
+        location="Faculty Glade"
         photo={{ kind: 'asset', name: 'photoCoastLiveOak' }}
-        codexTag="#003"
-        statsLine={`${likes} likes · collected by 41`}
-        captionLine="Spotted by @oski · 2h"
+        likesLine={`${likes} likes`}
+        author="oski"
+        caption="Found at Faculty Glade."
+        postedAgo="2h"
         isLiked={liked}
         isBookmarked={saved}
         onOpen={() => setOpened((n) => n + 1)}

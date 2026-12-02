@@ -9,8 +9,8 @@ export interface FeedPostState {
   codexTag: string;
   scientificName: string;
   glyph: PlantGlyph;
-  statsLine: string;
-  captionLine: string;
+  likesLine: string;
+  caption: string;
 }
 
 export function useFeedViewModel() {
@@ -19,15 +19,14 @@ export function useFeedViewModel() {
   const posts: FeedPostState[] = state.posts.flatMap((post) => {
     const species = state.species.find((s) => s.id === post.speciesId);
     if (!species) return [];
-    const caption = post.caption ? `${post.caption} ` : '';
     return [
       {
         post,
         codexTag: formatCodexTag(species.number),
         scientificName: species.scientificName,
         glyph: species.glyph,
-        statsLine: `${post.likeCount} likes · collected by ${post.collectedByCount}`,
-        captionLine: `${caption}Spotted by @${post.authorHandle} · ${post.postedAgo}`,
+        likesLine: `${post.likeCount.toLocaleString('en-US')} likes`,
+        caption: post.caption ?? `Found at ${post.location}.`,
       },
     ];
   });

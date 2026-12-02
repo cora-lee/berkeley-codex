@@ -21,6 +21,8 @@ const asset = (file: string, width: number, height: number, template = false, in
 export const assets = {
   battery: asset('battery.svg', 26, 12, true),
 
+  iconAdd: asset('icon-add.svg', 24, 24, true),
+  iconGrid: asset('icon-grid.svg', 22, 22, true),
   iconBack: asset('icon-back.svg', 18, 18, true),
   iconBookmark: asset('icon-bookmark.svg', 20, 20, true),
   /** Derived from iconBookmark (same path, filled) — no filled state exists in Figma. */

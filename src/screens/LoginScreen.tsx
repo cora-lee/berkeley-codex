@@ -30,9 +30,9 @@ export function LoginScreen() {
           </Text>
         </VStack>
         <VStack spacing="l" frame={{ maxWidth: 'infinity' }} padding={{ top: 'xxl', bottom: 'xl' }}>
-          <PillButton title="GET STARTED" size="large" fullWidth onTap={actions.getStarted} />
+          <PillButton title="Get started" size="large" fullWidth onTap={actions.getStarted} />
           <Text style="caption" tracking="label" onTap={actions.signIn}>
-            I ALREADY HAVE AN ACCOUNT
+            I already have an account
           </Text>
         </VStack>
         <SafeAreaInset edge="bottom" />

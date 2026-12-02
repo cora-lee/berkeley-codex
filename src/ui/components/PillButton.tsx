@@ -12,25 +12,25 @@ export interface PillButtonProps {
   onTap: () => void;
 }
 
-/** Capsule button. Figma: "Button / [ GET STARTED ]", "Button / OPEN CAMERA +". */
+/** Instagram-style button: blue filled (primary) or light gray (secondary), 8pt corners. */
 export function PillButton({ title, variant = 'primary', size = 'regular', fullWidth = false, onTap }: PillButtonProps) {
   const isPrimary = variant === 'primary';
   return (
     <RaisedSurface
-      cornerRadius="full"
-      background={isPrimary ? 'accent' : 'surface'}
+      cornerRadius="button"
+      background={isPrimary ? 'accent' : 'secondaryBackground'}
       frame={fullWidth ? { maxWidth: 'infinity' } : undefined}
       onTap={onTap}
       accessibilityLabel={title}
     >
       <HStack
         frame={{ maxWidth: 'infinity' }}
-        padding={size === 'large' ? { vertical: 'l', horizontal: 'l' } : { vertical: 's', horizontal: 'l' }}
+        padding={size === 'large' ? { vertical: 'm', horizontal: 'l' } : { vertical: 's', horizontal: 'l' }}
       >
         <Spacer />
         <Text
-          style={size === 'large' ? 'subheadline' : 'caption'}
-          tracking="button"
+          style={size === 'large' ? 'headline' : 'subheadline'}
+          weight="semibold"
           color={isPrimary ? 'onAccent' : 'primary'}
           lineLimit={1}
         >

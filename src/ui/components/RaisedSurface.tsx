@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { VStack, ZStack, type EdgeInsets, type Frame } from '../primitives';
+import { VStack, type EdgeInsets, type Frame } from '../primitives';
 import type { ColorToken, ElevationToken, RadiusToken, SpacingToken, StrokeWidthToken } from '../tokens';
-import { elevations } from '../tokens';
 import { spring } from '../motion';
 
 export interface RaisedSurfaceProps {
@@ -19,17 +18,16 @@ export interface RaisedSurfaceProps {
 }
 
 /**
- * The Codex "sticker" look: outlined surface sitting on a hard offset shadow.
- * When tappable, the face presses down onto its shadow.
+ * Plain surface: hairline outline, optional soft shadow, presses down slightly when tappable.
  * Swift: a `ButtonStyle` / `ViewModifier` (`.raisedSurface(cornerRadius:)`) reading `configuration.isPressed`.
  */
 export function RaisedSurface({
   children,
   cornerRadius,
   background = 'surface',
-  strokeWidth = 'regular',
+  strokeWidth = 'hairline',
   dashed = false,
-  elevation = 'raised',
+  elevation = 'none',
   padding,
   frame,
   clipped = true,
@@ -37,26 +35,21 @@ export function RaisedSurface({
   accessibilityLabel,
 }: RaisedSurfaceProps) {
   return (
-    <ZStack frame={frame} onTap={onTap} accessibilityLabel={accessibilityLabel}>
-      <VStack
-        frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
-        background="primary"
-        cornerRadius={cornerRadius}
-        style={{ y: elevations[elevation] }}
-      />
-      <VStack
-        frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
-        alignment="leading"
-        padding={padding}
-        background={background}
-        cornerRadius={cornerRadius}
-        stroke={{ color: 'accent', width: strokeWidth, dashed }}
-        clipped={clipped}
-        whileTap={onTap ? { y: elevations[elevation] } : undefined}
-        transition={spring('snappy')}
-      >
-        {children}
-      </VStack>
-    </ZStack>
+    <VStack
+      frame={frame}
+      alignment="leading"
+      padding={padding}
+      background={background}
+      cornerRadius={cornerRadius}
+      stroke={background === 'surface' || dashed ? { color: 'separator', width: strokeWidth, dashed } : undefined}
+      shadow={elevation}
+      clipped={clipped}
+      onTap={onTap}
+      accessibilityLabel={accessibilityLabel}
+      whileTap={onTap ? { scale: 0.97, opacity: 0.7 } : undefined}
+      transition={spring('snappy')}
+    >
+      {children}
+    </VStack>
   );
 }
