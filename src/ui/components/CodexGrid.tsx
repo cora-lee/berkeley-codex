@@ -1,19 +1,20 @@
 import { LazyVGrid } from '../primitives';
 import type { CollectionStatus } from '../../models/CodexEntry';
-import type { PlantGlyph } from '../../models/Species';
+import type { AssetName } from '../assets';
 import { CodexEntryTile } from './CodexEntryTile';
 
 export interface CodexGridItem {
   id: string;
-  speciesId: string;
+  /** Species or animal id passed back on tap. */
+  targetId: string;
   numberLabel: string;
   status: CollectionStatus;
-  glyph: PlantGlyph;
+  art: AssetName;
 }
 
 export interface CodexGridProps {
   items: CodexGridItem[];
-  onSelect: (speciesId: string) => void;
+  onSelect: (targetId: string) => void;
 }
 
 /** Six-column catalog grid. Swift: `LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 6), count: 6))`. */
@@ -25,8 +26,8 @@ export function CodexGrid({ items, onSelect }: CodexGridProps) {
           key={item.id}
           numberLabel={item.numberLabel}
           status={item.status}
-          glyph={item.glyph}
-          onTap={() => onSelect(item.speciesId)}
+          art={item.art}
+          onTap={() => onSelect(item.targetId)}
         />
       ))}
     </LazyVGrid>

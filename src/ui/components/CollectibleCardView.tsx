@@ -5,7 +5,7 @@ import { HStack, Image, RemoteImage, Spacer, Text, VStack, ZStack } from '../pri
 import type { CardKind, CollectibleCard } from '../../models/CollectibleCard';
 import type { ColorToken } from '../tokens';
 import { cardMaxTilt, holoFoil, holoFoilOpacity, metrics, radii } from '../tokens';
-import { plantArt } from '../glyphs';
+import { assets } from '../assets';
 import { springs } from '../motion';
 
 const frameColor: Record<CardKind, ColorToken> = {
@@ -75,7 +75,8 @@ export function CollectibleCardView({ card }: CollectibleCardViewProps) {
     { target: ref, eventOptions: { passive: false } },
   );
 
-  const art = plantArt(card.glyph, 60);
+  // Fit the art inside the photo window, leaving room above and below.
+  const artScale = Math.min(card.artWidth / assets[card.art].width, (metrics.collectibleCardPhotoHeight - 40) / assets[card.art].height);
 
   return (
     <div style={{ perspective: 900 }}>
@@ -146,7 +147,10 @@ export function CollectibleCardView({ card }: CollectibleCardViewProps) {
               ) : card.photo?.kind === 'asset' ? (
                 <Image name={card.photo.name} resizable contentMode="fill" />
               ) : (
-                <Image name={art.name} scale={art.scale} />
+                <ZStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}>
+                  <Image name="stitchGround" resizable contentMode="fill" />
+                  <Image name={card.art} scale={artScale} />
+                </ZStack>
               )}
             </ZStack>
 

@@ -283,6 +283,7 @@ export const metrics = {
   postPhotoHeight: 393,
   codexTileHeight: 64,
   /** Collection card shown when a codex entry is tapped (trading card proportions, 5:7). */
+  tabIndicatorHeight: 2,
   collectibleCardWidth: 300,
   collectibleCardHeight: 420,
   collectibleCardPhotoHeight: 170,

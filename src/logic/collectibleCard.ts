@@ -4,6 +4,8 @@ import type { PhotoSource } from '../models/Photo';
 import type { Species } from '../models/Species';
 import type { InvasiveRating } from '../models/PlantGuide';
 import { formatCodexTag } from './codex';
+import type { Animal, AnimalEntry } from '../models/Animal';
+import { plantArt, stitchAnimal } from '../ui/glyphs';
 
 export function cardKind(species: Species, invasive: InvasiveRating | null): CardKind {
   if (invasive) return 'invasive';
@@ -38,8 +40,37 @@ export function makeCollectibleCard(
     kindLabel: cardKindLabel(species, invasive),
     isRare: species.isRare,
     photo,
-    glyph: species.glyph,
+    art: plantArt(species.glyph, 60).name,
+    artWidth: 60,
     fieldNote: species.fieldNote,
     foundLine: found,
   };
+}
+
+function foundLine(foundAt: string | undefined, foundOn: string | undefined): string {
+  return [foundAt, foundOn === 'now' ? 'Today' : foundOn].filter(Boolean).join(' · ');
+}
+
+/** Animals have no community photo set yet, so their card shows the stitch art large. */
+export function makeAnimalCard(animal: Animal, entry: AnimalEntry): CollectibleCard | null {
+  if (!animal.glyph) return null;
+  const kind: CardKind = animal.nativeStatus === 'introduced' ? 'introduced' : 'native';
+  return {
+    id: animal.id,
+    name: animal.commonName,
+    scientificName: animal.scientificName,
+    numberTag: formatAnimalTag(animal.number),
+    kind,
+    kindLabel: kind === 'introduced' ? 'INTRODUCED' : 'CA NATIVE',
+    isRare: animal.isRare,
+    photo: null,
+    art: stitchAnimal[animal.glyph],
+    artWidth: 150,
+    fieldNote: animal.fieldNote,
+    foundLine: foundLine(entry.foundAt, entry.foundOn),
+  };
+}
+
+export function formatAnimalTag(number: number): string {
+  return formatCodexTag(number);
 }

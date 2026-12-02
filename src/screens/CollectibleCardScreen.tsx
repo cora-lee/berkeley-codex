@@ -13,7 +13,7 @@ export function CollectibleCardScreen() {
         <VStack spacing="xl">
           <CollectibleCardView card={state.card} />
           {/* NATIVE: light haptic when the card lands — see NATIVE_TODO.md */}
-          <PillButton title="View profile" variant="secondary" onTap={actions.viewEntry} />
+          {state.canViewProfile && <PillButton title="View profile" variant="secondary" onTap={actions.viewEntry} />}
         </VStack>
       )}
     </CardCover>

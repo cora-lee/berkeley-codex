@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useAppStore } from './AppStore';
 import { makePlantDetailRoute } from './useRootViewModel';
-import { makeCollectibleCard } from '../logic/collectibleCard';
+import { makeAnimalCard, makeCollectibleCard } from '../logic/collectibleCard';
 import { guideFor, heroPhoto, photoSource } from '../logic/plantGuide';
 import type { PhotoSource } from '../models/Photo';
 
@@ -9,9 +9,15 @@ import type { PhotoSource } from '../models/Photo';
 export function useCollectibleCardViewModel() {
   const { state, dispatch } = useAppStore();
   const now = useMemo(() => new Date(), []);
-  const speciesId = state.presentedCardSpeciesId;
+  const ref = state.presentedCard;
+  const speciesId = ref?.kingdom === 'plants' ? ref.id : null;
 
   const card = useMemo(() => {
+    if (ref?.kingdom === 'animals') {
+      const animal = state.animals.find((a) => a.id === ref.id);
+      const entry = state.animalCodex.find((e) => e.animalId === ref.id);
+      return animal && entry ? makeAnimalCard(animal, entry) : null;
+    }
     if (!speciesId) return null;
     const species = state.species.find((s) => s.id === speciesId);
     const entry = state.codex.find((e) => e.speciesId === speciesId);
@@ -22,10 +28,10 @@ export function useCollectibleCardViewModel() {
     const community = heroPhoto(guide, now);
     const photo: PhotoSource | null = own ?? (community ? photoSource(community, 'medium') : null);
     return makeCollectibleCard(species, entry, photo, guide?.invasive?.rating ?? null);
-  }, [speciesId, state.species, state.codex, state.posts, state.user.handle, now]);
+  }, [ref, speciesId, state.animals, state.animalCodex, state.species, state.codex, state.posts, state.user.handle, now]);
 
   return {
-    state: { card, isPresented: card !== null },
+    state: { card, isPresented: card !== null, canViewProfile: speciesId !== null },
     actions: {
       dismiss: () => dispatch({ type: 'dismissCard' }),
       viewEntry: () => {

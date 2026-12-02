@@ -4,9 +4,17 @@ import type { AppTab, Route } from '../models/Navigation';
 import type { Post } from '../models/Post';
 import type { Species } from '../models/Species';
 import type { User } from '../models/User';
+import type { Animal, AnimalEntry, Kingdom } from '../models/Animal';
+import { seedAnimalCodex, seedAnimals } from './animalData';
 import { currentUser, seedCodex, seedPosts, seedSpecies } from './sampleData';
 
 /** Swift: `enum SessionState { case signedOut, signedIn }` */
+/** Which collection card is shown. Swift: `struct CardRef: Hashable`. */
+export interface CardRef {
+  kingdom: Kingdom;
+  id: string;
+}
+
 export type SessionState = 'signedOut' | 'signedIn';
 
 /** The app-wide model. Swift: an `@Observable final class AppModel` injected via `.environment`. */
@@ -16,8 +24,12 @@ export interface AppState {
   selectedTab: AppTab;
   paths: Record<AppTab, Route[]>;
   isCameraPresented: boolean;
-  /** Species whose collection card is shown full screen, or null. */
-  presentedCardSpeciesId: string | null;
+  /** Species or animal whose collection card is shown full screen, or null. */
+  presentedCard: CardRef | null;
+  /** Selected tab inside My Codex. */
+  codexKingdom: Kingdom;
+  animals: Animal[];
+  animalCodex: AnimalEntry[];
   species: Species[];
   codex: CodexEntry[];
   posts: Post[];
@@ -32,7 +44,8 @@ export type AppAction =
   | { type: 'push'; route: Route }
   | { type: 'pop' }
   | { type: 'presentCamera' }
-  | { type: 'presentCard'; speciesId: string }
+  | { type: 'presentCard'; card: CardRef }
+  | { type: 'setKingdom'; kingdom: Kingdom }
   | { type: 'dismissCard' }
   | { type: 'dismissCamera' }
   | { type: 'toggleLike'; postId: string }
@@ -50,7 +63,10 @@ export const initialAppState: AppState = {
   selectedTab: 'feed',
   paths: emptyPaths,
   isCameraPresented: false,
-  presentedCardSpeciesId: null,
+  presentedCard: null,
+  codexKingdom: 'plants',
+  animals: seedAnimals,
+  animalCodex: seedAnimalCodex,
   species: seedSpecies,
   codex: seedCodex,
   posts: seedPosts,
@@ -83,9 +99,11 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, paths: { ...state.paths, [tab]: state.paths[tab].slice(0, -1) } };
     }
     case 'presentCard':
-      return { ...state, presentedCardSpeciesId: action.speciesId };
+      return { ...state, presentedCard: action.card };
+    case 'setKingdom':
+      return { ...state, codexKingdom: action.kingdom };
     case 'dismissCard':
-      return { ...state, presentedCardSpeciesId: null };
+      return { ...state, presentedCard: null };
     case 'presentCamera':
       return { ...state, isCameraPresented: true };
     case 'dismissCamera':

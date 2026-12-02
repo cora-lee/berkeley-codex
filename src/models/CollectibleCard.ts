@@ -1,5 +1,5 @@
 import type { PhotoSource } from './Photo';
-import type { PlantGlyph } from './Species';
+import type { AssetName } from '../ui/assets';
 
 /** Card colour family, like a trading card's type. Swift: `enum CardKind { case native, introduced, invasive }` */
 export type CardKind = 'native' | 'introduced' | 'invasive';
@@ -15,7 +15,9 @@ export interface CollectibleCard {
   kindLabel: string;
   isRare: boolean;
   photo: PhotoSource | null;
-  glyph: PlantGlyph;
+  /** Stitch art shown when there is no photo, drawn at `artWidth` points wide. */
+  art: AssetName;
+  artWidth: number;
   fieldNote: string;
   /** e.g. "Memorial Glade · Oct 12" */
   foundLine: string;

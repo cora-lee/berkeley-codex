@@ -1,0 +1,62 @@
+import type { Animal, AnimalEntry } from '../models/Animal';
+
+/** Animals in the full campus catalog (plants: CATALOG_TOTAL). */
+export const ANIMAL_CATALOG_TOTAL = 62;
+
+/** Animals seen on and around the UC Berkeley campus. Names and status from common field guides. */
+export const seedAnimals: Animal[] = [
+  { id: 'animal-1', number: 1, commonName: 'Raccoon', scientificName: 'Procyon lotor', nativeStatus: 'native', fieldNote: 'Out at dusk along Strawberry Creek. Clever hands, masked face.', glyph: 'raccoon', isRare: false },
+  { id: 'animal-2', number: 2, commonName: 'Eastern Fox Squirrel', scientificName: 'Sciurus niger', nativeStatus: 'introduced', fieldNote: 'The orange-bellied squirrel that runs campus. Brought west in the 1900s.', glyph: 'squirrel', isRare: false },
+  { id: 'animal-3', number: 3, commonName: 'Western Gray Squirrel', scientificName: 'Sciurus griseus', nativeStatus: 'native', fieldNote: 'Silver-gray with a bushy white-edged tail. Shyer than the fox squirrel.', glyph: null, isRare: true },
+  { id: 'animal-4', number: 4, commonName: 'American Crow', scientificName: 'Corvus brachyrhynchos', nativeStatus: 'native', fieldNote: 'Gathers in big evening roosts. Remembers faces.', glyph: 'crow', isRare: false },
+  { id: 'animal-5', number: 5, commonName: "Steller's Jay", scientificName: 'Cyanocitta stelleri', nativeStatus: 'native', fieldNote: 'Crested and deep blue. Loud in the oak woodland.', glyph: null, isRare: false },
+  { id: 'animal-6', number: 6, commonName: 'California Scrub-Jay', scientificName: 'Aphelocoma californica', nativeStatus: 'native', fieldNote: 'Buries acorns, then forgets some, planting new oaks.', glyph: null, isRare: false },
+  { id: 'animal-7', number: 7, commonName: 'Wild Turkey', scientificName: 'Meleagris gallopavo', nativeStatus: 'introduced', fieldNote: 'Released in California for hunting. Now struts across the hills.', glyph: 'turkey', isRare: false },
+  { id: 'animal-8', number: 8, commonName: 'Mallard', scientificName: 'Anas platyrhynchos', nativeStatus: 'native', fieldNote: 'Paddles the slow pools of the creek.', glyph: null, isRare: false },
+  { id: 'animal-9', number: 9, commonName: 'Black-tailed Deer', scientificName: 'Odocoileus hemionus columbianus', nativeStatus: 'native', fieldNote: 'Comes down from the hills at dawn, mostly near the upper campus.', glyph: 'deer', isRare: true },
+  { id: 'animal-10', number: 10, commonName: 'Western Fence Lizard', scientificName: 'Sceloporus occidentalis', nativeStatus: 'native', fieldNote: 'Blue-bellied, doing push-ups on sunny walls.', glyph: null, isRare: false },
+  { id: 'animal-11', number: 11, commonName: "Anna's Hummingbird", scientificName: 'Calypte anna', nativeStatus: 'native', fieldNote: 'Stays all winter. The male flashes a rose-red throat.', glyph: 'hummingbird', isRare: false },
+  { id: 'animal-12', number: 12, commonName: 'Dark-eyed Junco', scientificName: 'Junco hyemalis', nativeStatus: 'native', fieldNote: 'Hops under shrubs, flashing white tail feathers.', glyph: null, isRare: false },
+  { id: 'animal-13', number: 13, commonName: 'Virginia Opossum', scientificName: 'Didelphis virginiana', nativeStatus: 'introduced', fieldNote: 'The only marsupial north of Mexico. Night shift only.', glyph: null, isRare: false },
+  { id: 'animal-14', number: 14, commonName: 'Great Horned Owl', scientificName: 'Bubo virginianus', nativeStatus: 'native', fieldNote: 'Listen for deep hoots in the eucalyptus at night.', glyph: 'owl', isRare: true },
+  { id: 'animal-15', number: 15, commonName: 'Red-tailed Hawk', scientificName: 'Buteo jamaicensis', nativeStatus: 'native', fieldNote: 'Circles over the stadium on warm air.', glyph: null, isRare: false },
+  { id: 'animal-16', number: 16, commonName: 'Coyote', scientificName: 'Canis latrans', nativeStatus: 'native', fieldNote: 'Seen at the edge of the hills, early morning.', glyph: null, isRare: true },
+  { id: 'animal-17', number: 17, commonName: 'Banana Slug', scientificName: 'Ariolimax', nativeStatus: 'native', fieldNote: 'Bright yellow on wet redwood duff.', glyph: null, isRare: false },
+  { id: 'animal-18', number: 18, commonName: 'California Towhee', scientificName: 'Melozone crissalis', nativeStatus: 'native', fieldNote: 'Plain brown, rust under the tail. Scratches leaf litter.', glyph: null, isRare: false },
+  { id: 'animal-19', number: 19, commonName: 'Western Bluebird', scientificName: 'Sialia mexicana', nativeStatus: 'native', fieldNote: 'Blue back, rusty chest. Perches on low branches in open lawns.', glyph: null, isRare: false },
+  { id: 'animal-20', number: 20, commonName: 'Striped Skunk', scientificName: 'Mephitis mephitis', nativeStatus: 'native', fieldNote: 'Digs for grubs in lawns at night. Give it room.', glyph: 'skunk', isRare: false },
+  { id: 'animal-21', number: 21, commonName: 'Mourning Dove', scientificName: 'Zenaida macroura', nativeStatus: 'native', fieldNote: 'Soft cooing call, whistling wings on takeoff.', glyph: null, isRare: false },
+  { id: 'animal-22', number: 22, commonName: 'Pacific Chorus Frog', scientificName: 'Pseudacris regilla', nativeStatus: 'native', fieldNote: 'Loud "ribbit" after rain near the creek.', glyph: null, isRare: false },
+  { id: 'animal-23', number: 23, commonName: 'Bushtit', scientificName: 'Psaltriparus minimus', nativeStatus: 'native', fieldNote: 'Tiny gray birds moving through shrubs in chattering flocks.', glyph: null, isRare: false },
+  { id: 'animal-24', number: 24, commonName: 'Monarch Butterfly', scientificName: 'Danaus plexippus', nativeStatus: 'native', fieldNote: 'Passes through in fall on the way to coastal groves.', glyph: null, isRare: true },
+  { id: 'animal-25', number: 25, commonName: 'Western Screech-Owl', scientificName: 'Megascops kennicottii', nativeStatus: 'native', fieldNote: 'A small owl that trills at night from oak cavities.', glyph: null, isRare: true },
+  { id: 'animal-26', number: 26, commonName: "Cooper's Hawk", scientificName: 'Accipiter cooperii', nativeStatus: 'native', fieldNote: 'Darts between trees chasing songbirds.', glyph: null, isRare: false },
+  { id: 'animal-27', number: 27, commonName: 'Black Phoebe', scientificName: 'Sayornis nigricans', nativeStatus: 'native', fieldNote: 'Flicks its tail by the creek, catching insects.', glyph: null, isRare: false },
+  { id: 'animal-28', number: 28, commonName: 'Acorn Woodpecker', scientificName: 'Melanerpes formicivorus', nativeStatus: 'native', fieldNote: 'Stores acorns in holes drilled into one tree.', glyph: null, isRare: true },
+  { id: 'animal-29', number: 29, commonName: 'Oak Titmouse', scientificName: 'Baeolophus inornatus', nativeStatus: 'native', fieldNote: 'Plain gray with a small crest. Lives in the oaks.', glyph: null, isRare: false },
+  { id: 'animal-30', number: 30, commonName: 'Lesser Goldfinch', scientificName: 'Spinus psaltria', nativeStatus: 'native', fieldNote: 'Small yellow finch on seed heads in late summer.', glyph: null, isRare: false },
+  { id: 'animal-31', number: 31, commonName: 'European Starling', scientificName: 'Sturnus vulgaris', nativeStatus: 'introduced', fieldNote: 'Glossy and noisy. Released in New York in 1890.', glyph: null, isRare: false },
+  { id: 'animal-32', number: 32, commonName: 'House Sparrow', scientificName: 'Passer domesticus', nativeStatus: 'introduced', fieldNote: 'Hangs around cafes and building ledges.', glyph: null, isRare: false },
+  { id: 'animal-33', number: 33, commonName: 'Rock Pigeon', scientificName: 'Columba livia', nativeStatus: 'introduced', fieldNote: 'Every plaza has a flock.', glyph: null, isRare: false },
+  { id: 'animal-34', number: 34, commonName: 'Alligator Lizard', scientificName: 'Elgaria multicarinata', nativeStatus: 'native', fieldNote: 'Long body, slow walk. Hides under logs.', glyph: null, isRare: false },
+  { id: 'animal-35', number: 35, commonName: 'Western Honey Bee', scientificName: 'Apis mellifera', nativeStatus: 'introduced', fieldNote: 'Works the lavender and rosemary beds.', glyph: null, isRare: false },
+  { id: 'animal-36', number: 36, commonName: 'Brush Rabbit', scientificName: 'Sylvilagus bachmani', nativeStatus: 'native', fieldNote: 'Stays near thick brush on the hill edge.', glyph: null, isRare: true },
+];
+
+const found: Record<number, { at: string; on: string }> = {
+  1: { at: 'Strawberry Creek', on: 'Nov 02' },
+  2: { at: 'Memorial Glade', on: 'Sep 12' },
+  4: { at: 'Sather Tower', on: 'Sep 20' },
+  7: { at: 'Grinnell Natural Area', on: 'Oct 05' },
+  9: { at: 'Upper Hearst', on: 'Oct 18' },
+  11: { at: 'Botanical Garden', on: 'Oct 22' },
+  14: { at: 'Eucalyptus Grove', on: 'Nov 10' },
+  20: { at: 'Faculty Glade', on: 'Nov 24' },
+};
+
+export const seedAnimalCodex: AnimalEntry[] = seedAnimals.map((animal) => {
+  const f = found[animal.number];
+  return f
+    ? { id: `aentry-${animal.number}`, animalId: animal.id, status: 'collected', foundAt: f.at, foundOn: f.on }
+    : { id: `aentry-${animal.number}`, animalId: animal.id, status: 'undiscovered' };
+});

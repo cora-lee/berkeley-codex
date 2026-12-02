@@ -1,4 +1,5 @@
 import type { PlantGlyph } from '../models/Species';
+import type { AnimalGlyph } from '../models/Animal';
 import type { AssetName } from './assets';
 import { assets } from './assets';
 import type { ColorToken } from './tokens';
@@ -10,6 +11,17 @@ export const stitchPlant: Record<PlantGlyph, AssetName> = {
   sage: 'stitchPlantSage',
   poppy: 'stitchPlantPoppy',
   oval: 'stitchPlantOval',
+};
+
+export const stitchAnimal: Record<AnimalGlyph, AssetName> = {
+  raccoon: 'stitchAnimalRaccoon',
+  squirrel: 'stitchAnimalSquirrel',
+  crow: 'stitchAnimalCrow',
+  turkey: 'stitchAnimalTurkey',
+  deer: 'stitchAnimalDeer',
+  hummingbird: 'stitchAnimalHummingbird',
+  owl: 'stitchAnimalOwl',
+  skunk: 'stitchAnimalSkunk',
 };
 
 /** Monochrome dither art that exists in Figma. Glyphs without one fall back to their stitch plant. */

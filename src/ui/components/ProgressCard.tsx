@@ -16,10 +16,12 @@ function StatColumn({ value, label }: { value: number; label: string }) {
 
 export interface ProgressCardProps {
   progress: CodexProgress;
+  /** Line under the count, e.g. "23 plants · 8 animals". */
+  caption?: string;
 }
 
 /** Figma: "Progress card". Species collected out of the campus total, plus post / rare counts. */
-export function ProgressCard({ progress }: ProgressCardProps) {
+export function ProgressCard({ progress, caption = 'species collected' }: ProgressCardProps) {
   return (
     <RaisedSurface cornerRadius="l" padding={{ horizontal: 'l', top: 's', bottom: 'l' }} frame={{ maxWidth: 'infinity' }}>
       <VStack alignment="leading" spacing="s" frame={{ maxWidth: 'infinity' }}>
@@ -30,7 +32,7 @@ export function ProgressCard({ progress }: ProgressCardProps) {
               <Text style="callout">/ {progress.totalCount}</Text>
             </HStack>
             <Text style="caption2" tracking="label">
-              species collected
+              {caption}
             </Text>
           </VStack>
           <Spacer />

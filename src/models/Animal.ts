@@ -1,0 +1,31 @@
+import type { NativeStatus } from './Species';
+import type { CollectionStatus } from './CodexEntry';
+
+/** Swift: `enum AnimalGlyph: String` — one stitch illustration each. */
+export type AnimalGlyph = 'raccoon' | 'squirrel' | 'crow' | 'turkey' | 'deer' | 'hummingbird' | 'owl' | 'skunk';
+
+/** An animal in the campus codex. Swift: `struct Animal: Identifiable`. */
+export interface Animal {
+  id: string;
+  /** Codex number within animals, 1-based. Displayed as A001. */
+  number: number;
+  commonName: string;
+  scientificName: string;
+  nativeStatus: NativeStatus;
+  fieldNote: string;
+  /** Null for animals without stitch art yet; they show as "?" until found. */
+  glyph: AnimalGlyph | null;
+  isRare: boolean;
+}
+
+/** Swift: `struct AnimalEntry: Identifiable` */
+export interface AnimalEntry {
+  id: string;
+  animalId: string;
+  status: CollectionStatus;
+  foundAt?: string;
+  foundOn?: string;
+}
+
+/** Swift: `enum Kingdom { case plants, animals }` */
+export type Kingdom = 'plants' | 'animals';

@@ -1,18 +1,18 @@
 import { Image, Text, VStack, ZStack } from '../primitives';
 import type { CollectionStatus } from '../../models/CodexEntry';
-import type { PlantGlyph } from '../../models/Species';
-import { stitchPlant } from '../glyphs';
+import type { AssetName } from '../assets';
 import { spring } from '../motion';
 
 export interface CodexEntryTileProps {
   numberLabel: string;
   status: CollectionStatus;
-  glyph: PlantGlyph;
+  /** Stitch art for a collected entry. */
+  art: AssetName;
   onTap: () => void;
 }
 
-/** Figma: "Entry #001". Collected shows the stitched plant; undiscovered is a dashed "?" tile. */
-export function CodexEntryTile({ numberLabel, status, glyph, onTap }: CodexEntryTileProps) {
+/** Figma: "Entry #001". Collected shows the stitched plant or animal; undiscovered is a dashed "?" tile. */
+export function CodexEntryTile({ numberLabel, status, art, onTap }: CodexEntryTileProps) {
   const isCollected = status === 'collected';
   return (
     <ZStack
@@ -30,7 +30,7 @@ export function CodexEntryTile({ numberLabel, status, glyph, onTap }: CodexEntry
       {isCollected ? (
         <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ bottom: 'xs' }}>
           <VStack frame={{ maxHeight: 'infinity' }} />
-          <Image name={stitchPlant[glyph]} />
+          <Image name={art} />
         </VStack>
       ) : (
         <Text style="title2">?</Text>

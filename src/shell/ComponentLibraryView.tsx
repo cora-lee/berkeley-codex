@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { colorVar } from '../ui/theme';
 import { metrics } from '../ui/tokens';
 import type { AssetName } from '../ui/assets';
+import { stitchPlant } from '../ui/glyphs';
 import type { PlantGlyph } from '../models/Species';
 import type { AnalysisStepState, FocusPoint } from '../models/Camera';
 import type { AppTab } from '../models/Navigation';
@@ -332,7 +333,7 @@ function CodexDemo() {
           <CodexEntryTile
             numberLabel="007"
             status={status}
-            glyph={glyph}
+            art={stitchPlant[glyph]}
             onTap={() => setStatus((s) => (s === 'collected' ? 'undiscovered' : 'collected'))}
           />
         </div>
@@ -346,7 +347,7 @@ function CodexGridDemo() {
   const items = codex.flatMap((entry) => {
     const species = seedSpecies.find((s) => s.id === entry.speciesId);
     return species
-      ? [{ id: entry.id, speciesId: species.id, numberLabel: formatCodexNumber(species.number), status: entry.status, glyph: species.glyph }]
+      ? [{ id: entry.id, targetId: species.id, numberLabel: formatCodexNumber(species.number), status: entry.status, art: stitchPlant[species.glyph] }]
       : [];
   });
   const progress = codexProgress(
