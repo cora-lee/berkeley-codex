@@ -2,7 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from './AppStore';
 import { makePlantDetailRoute } from './useRootViewModel';
 import type { CampusModel, CampusModelState, LocationState, MapCamera, MapPoint } from '../models/CampusMap';
-import type { PlantGlyph } from '../models/Species';
+import type { Kingdom } from '../models/Animal';
+import type { AssetName } from '../ui/assets';
+import { assets } from '../ui/assets';
+import type { ColorToken } from '../ui/tokens';
+import { glyphTint, plantArt, stitchAnimal, stitchPlant, type GlyphArt } from '../ui/glyphs';
+import { seedAnimalSightings } from '../logic/animalData';
 import { decodeCampusModel, distance, focused, formatDistance, initialCamera, zoomed } from '../logic/campusMap';
 import { locationLabel, toMapPoint, watchLocation } from '../logic/location';
 import { formatCodexTag } from '../logic/codex';
@@ -14,9 +19,13 @@ export type MapPinKind = 'collected' | 'mystery';
 
 export interface MapPinItem {
   id: string;
-  speciesId: string;
+  kingdom: Kingdom;
+  /** Species or animal id. */
+  targetId: string;
   kind: MapPinKind;
-  glyph: PlantGlyph;
+  art: AssetName;
+  artScale: number;
+  tint: ColorToken;
   title: string;
   position: MapPoint;
 }
@@ -27,13 +36,21 @@ export interface MapCardContent {
   title: string;
   subtitle: string;
   footnote: string;
-  glyph: PlantGlyph;
+  art: GlyphArt | null;
   /** Real photo, only once the plant is collected. */
   photoUrl: string | null;
+  primaryTitle: string;
 }
 
 /** Pin titles show only when the camera is close enough for them not to pile up. Swift: MapKit hides them the same way. */
 const TITLE_DISTANCE = 650;
+
+/** Animal art is wider than plant art; fit it inside the same pin ring. */
+const ANIMAL_PIN_ART_WIDTH = 30;
+
+function fitScale(name: AssetName, size: number): number {
+  return Math.min(size / assets[name].width, size / assets[name].height);
+}
 
 // The campus model ships with the app. Swift: decoded once from the bundle.
 let campusModelRequest: Promise<CampusModel | null> | null = null;
@@ -90,25 +107,47 @@ export function useMapViewModel() {
     moveCamera(initialCamera(location.position), true);
   }, [location]);
 
-  const pins: MapPinItem[] = useMemo(
-    () =>
-      seedSightings.flatMap((sighting): MapPinItem[] => {
-        const species = state.species.find((s) => s.id === sighting.speciesId);
-        const entry = state.codex.find((e) => e.speciesId === sighting.speciesId);
-        if (!species) return [];
-        return [
-          {
-            id: sighting.id,
-            speciesId: species.id,
-            kind: entry?.status === 'collected' ? 'collected' : 'mystery',
-            glyph: species.glyph,
-            title: species.commonName.toLowerCase(),
-            position: toMapPoint(sighting.coordinate),
-          },
-        ];
-      }),
-    [state.species, state.codex],
-  );
+  const pins: MapPinItem[] = useMemo(() => {
+    const plantPins = seedSightings.flatMap((sighting): MapPinItem[] => {
+      const species = state.species.find((s) => s.id === sighting.speciesId);
+      const entry = state.codex.find((e) => e.speciesId === sighting.speciesId);
+      if (!species) return [];
+      return [
+        {
+          id: sighting.id,
+          kingdom: 'plants',
+          targetId: species.id,
+          kind: entry?.status === 'collected' ? 'collected' : 'mystery',
+          art: stitchPlant[species.glyph],
+          artScale: 1,
+          tint: glyphTint[species.glyph],
+          title: species.commonName.toLowerCase(),
+          position: toMapPoint(sighting.coordinate),
+        },
+      ];
+    });
+    const animalPins = seedAnimalSightings.flatMap((sighting): MapPinItem[] => {
+      const animal = state.animals.find((a) => a.id === sighting.animalId);
+      const entry = state.animalCodex.find((e) => e.animalId === sighting.animalId);
+      if (!animal) return [];
+      const isCollected = entry?.status === 'collected' && animal.glyph !== null;
+      const art = animal.glyph ? stitchAnimal[animal.glyph] : 'stitchGround';
+      return [
+        {
+          id: sighting.id,
+          kingdom: 'animals',
+          targetId: animal.id,
+          kind: isCollected ? 'collected' : 'mystery',
+          art,
+          artScale: fitScale(art, ANIMAL_PIN_ART_WIDTH),
+          tint: 'glyphAnimal',
+          title: animal.commonName.toLowerCase(),
+          position: toMapPoint(sighting.coordinate),
+        },
+      ];
+    });
+    return [...plantPins, ...animalPins];
+  }, [state.species, state.codex, state.animals, state.animalCodex]);
 
   const selectedPin = pins.find((p) => p.id === selectedId) ?? null;
   const nearestPin = pins.reduce<MapPinItem | null>(
@@ -118,11 +157,12 @@ export function useMapViewModel() {
   const featuredPin = selectedPin ?? nearestPin;
 
   function cardContent(pin: MapPinItem, isSelection: boolean): MapCardContent | null {
-    const species = state.species.find((s) => s.id === pin.speciesId);
+    if (pin.kingdom === 'animals') return animalCardContent(pin, isSelection);
+    const species = state.species.find((s) => s.id === pin.targetId);
     const sighting = seedSightings.find((s) => s.id === pin.id);
     if (!species || !sighting) return null;
     const away = formatDistance(distance(pin.position, user));
-    const photo = pin.kind === 'collected' ? heroPhoto(guideFor(pin.speciesId), new Date()) : null;
+    const photo = pin.kind === 'collected' ? heroPhoto(guideFor(pin.targetId), new Date()) : null;
     const lead = !isSelection ? 'Nearest' : pin.kind === 'collected' ? formatCodexTag(species.number) : 'Unknown';
     return {
       pinId: pin.id,
@@ -130,8 +170,28 @@ export function useMapViewModel() {
       title: species.commonName,
       subtitle: species.scientificName,
       footnote: `@${sighting.spottedBy} · ${sighting.place} · ${sighting.spottedAgo}`,
-      glyph: species.glyph,
+      art: plantArt(species.glyph, 40),
       photoUrl: photo ? photoUrl(photo, 'small') : null,
+      primaryTitle: 'View profile',
+    };
+  }
+
+  function animalCardContent(pin: MapPinItem, isSelection: boolean): MapCardContent | null {
+    const animal = state.animals.find((a) => a.id === pin.targetId);
+    const sighting = seedAnimalSightings.find((s) => s.id === pin.id);
+    if (!animal || !sighting) return null;
+    const away = formatDistance(distance(pin.position, user));
+    const isCollected = pin.kind === 'collected';
+    const lead = !isSelection ? 'Nearest' : isCollected ? formatCodexTag(animal.number) : 'Unknown';
+    return {
+      pinId: pin.id,
+      eyebrow: `${lead} · ${away}`,
+      title: animal.commonName,
+      subtitle: animal.scientificName,
+      footnote: `@${sighting.spottedBy} · ${sighting.place} · ${sighting.spottedAgo}`,
+      art: isCollected ? { name: pin.art, scale: fitScale(pin.art, 40) } : null,
+      photoUrl: null,
+      primaryTitle: isCollected ? 'View card' : 'Find it',
     };
   }
 
@@ -168,7 +228,14 @@ export function useMapViewModel() {
         if (featuredPin) moveCamera(focused(camera, featuredPin.position), true);
       },
       openDetails: () => {
-        if (featuredPin) dispatch({ type: 'push', route: makePlantDetailRoute(featuredPin.speciesId) });
+        if (!featuredPin) return;
+        if (featuredPin.kingdom === 'plants') {
+          dispatch({ type: 'push', route: makePlantDetailRoute(featuredPin.targetId) });
+        } else if (featuredPin.kind === 'collected') {
+          dispatch({ type: 'presentCard', card: { kingdom: 'animals', id: featuredPin.targetId } });
+        } else {
+          moveCamera(focused(camera, featuredPin.position), true);
+        }
       },
     },
   };

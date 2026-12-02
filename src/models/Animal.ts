@@ -1,5 +1,6 @@
 import type { NativeStatus } from './Species';
 import type { CollectionStatus } from './CodexEntry';
+import type { GeoCoordinate } from './CampusMap';
 
 /** Swift: `enum AnimalGlyph: String` — one stitch illustration each. */
 export type AnimalGlyph = 'raccoon' | 'squirrel' | 'crow' | 'turkey' | 'deer' | 'hummingbird' | 'owl' | 'skunk';
@@ -29,3 +30,13 @@ export interface AnimalEntry {
 
 /** Swift: `enum Kingdom { case plants, animals }` */
 export type Kingdom = 'plants' | 'animals';
+
+/** Where someone pinned an animal. Swift: `struct AnimalSighting: Identifiable`. */
+export interface AnimalSighting {
+  id: string;
+  animalId: string;
+  place: string;
+  coordinate: GeoCoordinate;
+  spottedBy: string;
+  spottedAgo: string;
+}

@@ -1,4 +1,4 @@
-import type { Animal, AnimalEntry } from '../models/Animal';
+import type { Animal, AnimalEntry, AnimalSighting } from '../models/Animal';
 
 /** Animals in the full campus catalog (plants: CATALOG_TOTAL). */
 export const ANIMAL_CATALOG_TOTAL = 62;
@@ -49,7 +49,7 @@ const found: Record<number, { at: string; on: string }> = {
   4: { at: 'Sather Tower', on: 'Sep 20' },
   7: { at: 'Grinnell Natural Area', on: 'Oct 05' },
   9: { at: 'Upper Hearst', on: 'Oct 18' },
-  11: { at: 'Botanical Garden', on: 'Oct 22' },
+  11: { at: "Women's Faculty Club", on: 'Oct 22' },
   14: { at: 'Eucalyptus Grove', on: 'Nov 10' },
   20: { at: 'Faculty Glade', on: 'Nov 24' },
 };
@@ -60,3 +60,29 @@ export const seedAnimalCodex: AnimalEntry[] = seedAnimals.map((animal) => {
     ? { id: `aentry-${animal.number}`, animalId: animal.id, status: 'collected', foundAt: f.at, foundOn: f.on }
     : { id: `aentry-${animal.number}`, animalId: animal.id, status: 'undiscovered' };
 });
+
+type SightingRow = [animalNumber: number, place: string, latitude: number, longitude: number, spottedBy: string, spottedAgo: string];
+
+const sightingRows: SightingRow[] = [
+  [1, 'Strawberry Creek', 37.87016, -122.26048, 'creekside_jo', '1h'],
+  [2, 'Memorial Glade', 37.87332, -122.25862, 'glade_walker', '5m'],
+  [4, 'Sather Tower', 37.87204, -122.25776, 'bearcub', '30m'],
+  [7, 'Grinnell Natural Area', 37.87098, -122.26352, 'redwood_rae', '2h'],
+  [9, 'Hearst Mining Circle', 37.87472, -122.25602, 'sproul_sam', '1d'],
+  [11, "Women's Faculty Club", 37.87222, -122.25468, 'pollinator_pat', '20m'],
+  [14, 'Eucalyptus Grove', 37.87118, -122.26478, 'fogcatcher', '3h'],
+  [20, 'Faculty Glade', 37.87118, -122.25702, 'acorn_annie', '8h'],
+  [3, 'Haviland Hall', 37.87418, -122.26148, 'mossbot', '40m'],
+  [5, 'Mulford Hall', 37.87248, -122.26382, 'leafpeeper', '2h'],
+  [8, 'Strawberry Creek', 37.87004, -122.26182, 'strawberry_kat', '15m'],
+  [16, 'Edwards Stadium', 37.86932, -122.26382, 'golden_bear', '1d'],
+];
+
+export const seedAnimalSightings: AnimalSighting[] = sightingRows.map(([number, place, latitude, longitude, spottedBy, spottedAgo]) => ({
+  id: `asighting-${number}`,
+  animalId: `animal-${number}`,
+  place,
+  coordinate: { latitude, longitude },
+  spottedBy,
+  spottedAgo,
+}));

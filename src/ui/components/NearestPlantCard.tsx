@@ -1,6 +1,5 @@
 import { HStack, Image, RemoteImage, Text, VStack, ZStack } from '../primitives';
-import type { PlantGlyph } from '../../models/Species';
-import { plantArt } from '../glyphs';
+import type { GlyphArt } from '../glyphs';
 import { PillButton } from './PillButton';
 import { RaisedSurface } from './RaisedSurface';
 
@@ -11,7 +10,8 @@ export interface NearestPlantCardProps {
   subtitle: string;
   /** Who pinned it, e.g. "@bearcub · Memorial Glade · 1h". */
   footnote?: string;
-  glyph: PlantGlyph;
+  /** Stitch or dither art, or null to show "?". */
+  art: GlyphArt | null;
   /** A real photo once the plant is in the user's codex; until then the dither art keeps it a mystery. */
   photoUrl?: string | null;
   primaryTitle: string;
@@ -26,14 +26,13 @@ export function NearestPlantCard({
   title,
   subtitle,
   footnote,
-  glyph,
+  art,
   photoUrl,
   primaryTitle,
   onPrimary,
   secondaryTitle,
   onSecondary,
 }: NearestPlantCardProps) {
-  const art = plantArt(glyph, 40);
   return (
     <RaisedSurface cornerRadius="l" elevation="raised" frame={{ maxWidth: 'infinity' }} onTap={onPrimary} accessibilityLabel={title}>
       <VStack spacing="m" padding="m" frame={{ maxWidth: 'infinity' }}>
@@ -51,7 +50,13 @@ export function NearestPlantCard({
               background="secondaryBackground"
               cornerRadius="full"
             >
-              <Image name={art.name} scale={art.scale} />
+              {art ? (
+                <Image name={art.name} scale={art.scale} />
+              ) : (
+                <Text style="title3" color="secondary">
+                  ?
+                </Text>
+              )}
             </ZStack>
           )}
           <VStack alignment="leading" spacing="xxxs" frame={{ maxWidth: 'infinity' }}>

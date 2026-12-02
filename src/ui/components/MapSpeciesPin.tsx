@@ -1,12 +1,16 @@
 import { Image, Text, VStack, ZStack } from '../primitives';
-import type { PlantGlyph } from '../../models/Species';
-import { glyphTint, stitchPlant } from '../glyphs';
+import type { AssetName } from '../assets';
+import type { ColorToken } from '../tokens';
 import { metrics } from '../tokens';
 import { colorVar } from '../theme';
 import { spring } from '../motion';
 
 export interface MapSpeciesPinProps {
-  glyph: PlantGlyph;
+  /** Stitch art inside the ring, drawn at `artScale`. */
+  art: AssetName;
+  artScale: number;
+  /** Ring and tail colour. */
+  tint: ColorToken;
   title: string;
   /** Hidden when zoomed out so tags don't pile up; the selected pin always shows its tag. */
   showsTitle: boolean;
@@ -15,11 +19,10 @@ export interface MapSpeciesPinProps {
 }
 
 /**
- * A collected plant on the campus map: stitch art in a ring tinted by its glyph, a tail pointing at the spot,
+ * A collected plant or animal on the campus map: stitch art in a ring tinted by its glyph, a tail pointing at the spot,
  * and a name tag. Figma: "pin/toyon". Swift: the content of a MapKit `Annotation`.
  */
-export function MapSpeciesPin({ glyph, title, showsTitle, isSelected, onTap }: MapSpeciesPinProps) {
-  const tint = glyphTint[glyph];
+export function MapSpeciesPin({ art, artScale, tint, title, showsTitle, isSelected, onTap }: MapSpeciesPinProps) {
   return (
     <VStack
       spacing="xxxs"
@@ -37,7 +40,7 @@ export function MapSpeciesPin({ glyph, title, showsTitle, isSelected, onTap }: M
           cornerRadius="full"
           stroke={{ color: tint, width: 'heavy' }}
         >
-          <Image name={stitchPlant[glyph]} />
+          <Image name={art} scale={artScale} />
         </ZStack>
         <PinTail color={tint} />
       </VStack>

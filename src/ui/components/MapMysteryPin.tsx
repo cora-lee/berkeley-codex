@@ -3,6 +3,8 @@ import { spring } from '../motion';
 
 export interface MapMysteryPinProps {
   isSelected: boolean;
+  /** e.g. "Undiscovered plant" */
+  label: string;
   onTap: () => void;
 }
 
@@ -10,13 +12,13 @@ export interface MapMysteryPinProps {
  * A plant seen nearby that is not in the user's codex yet. Figma: "mystery" + "sparkle".
  * Swift: the content of a MapKit `Annotation`.
  */
-export function MapMysteryPin({ isSelected, onTap }: MapMysteryPinProps) {
+export function MapMysteryPin({ isSelected, label, onTap }: MapMysteryPinProps) {
   return (
     <ZStack
       alignment="topTrailing"
       frame={{ width: 'mapPinArt', height: 'mapPinArt' }}
       onTap={onTap}
-      accessibilityLabel="Undiscovered plant"
+      accessibilityLabel={label}
       initial={false}
       animate={{ scale: isSelected ? 1.15 : 1 }}
       transition={spring('bouncy')}

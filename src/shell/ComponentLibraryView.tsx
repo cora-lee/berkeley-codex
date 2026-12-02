@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { colorVar } from '../ui/theme';
 import { metrics } from '../ui/tokens';
 import type { AssetName } from '../ui/assets';
-import { stitchPlant } from '../ui/glyphs';
+import { glyphTint, plantArt, stitchPlant } from '../ui/glyphs';
 import type { PlantGlyph } from '../models/Species';
 import type { AnalysisStepState, FocusPoint } from '../models/Camera';
 import type { AppTab } from '../models/Navigation';
@@ -531,8 +531,8 @@ function MapDemo() {
     >
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 24 }}>
-          <MapSpeciesPin glyph="sage" title="black sage" showsTitle isSelected={selected === 'pin'} onTap={() => setSelected(selected === 'pin' ? null : 'pin')} />
-          <MapMysteryPin isSelected={selected === 'mystery'} onTap={() => setSelected(selected === 'mystery' ? null : 'mystery')} />
+          <MapSpeciesPin art={stitchPlant.sage} artScale={1} tint={glyphTint.sage} title="black sage" showsTitle isSelected={selected === 'pin'} onTap={() => setSelected(selected === 'pin' ? null : 'pin')} />
+          <MapMysteryPin label="Undiscovered plant" isSelected={selected === 'mystery'} onTap={() => setSelected(selected === 'mystery' ? null : 'mystery')} />
           <UserLocationDot />
           <MapZoomControl onZoomIn={() => setZoomTaps((n) => n + 1)} onZoomOut={() => setZoomTaps((n) => n - 1)} />
         </div>
@@ -541,7 +541,7 @@ function MapDemo() {
           title="California Buckeye"
           subtitle="Aesculus californica"
           footnote="@glade_walker · Memorial Glade · 20m"
-          glyph="palm"
+          art={plantArt('palm', 40)}
           primaryTitle="VIEW DETAILS"
           onPrimary={() => undefined}
           secondaryTitle="DIRECTIONS →"

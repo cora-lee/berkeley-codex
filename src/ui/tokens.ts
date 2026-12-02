@@ -48,7 +48,19 @@ export type ColorToken =
   | 'glyphPalm'
   | 'glyphSage'
   | 'glyphPoppy'
-  | 'glyphOval';
+  | 'glyphOval'
+  | 'glyphMaple'
+  | 'glyphBerry'
+  | 'glyphGinkgo'
+  | 'glyphIris'
+  | 'glyphLilac'
+  | 'glyphYarrow'
+  | 'glyphRedbud'
+  | 'glyphManzanita'
+  | 'glyphEucalyptus'
+  | 'glyphFuchsia'
+  // Pin ring for animals.
+  | 'glyphAnimal';
 
 export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
   light: {
@@ -90,6 +102,17 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     glyphSage: '#3FB36B',
     glyphPoppy: '#F0A12B',
     glyphOval: '#B5793F',
+    glyphMaple: '#C0612F',
+    glyphBerry: '#C8323A',
+    glyphGinkgo: '#C9A227',
+    glyphIris: '#6A4CB0',
+    glyphLilac: '#3E6FB8',
+    glyphYarrow: '#A89E78',
+    glyphRedbud: '#C2407A',
+    glyphManzanita: '#9A3A26',
+    glyphEucalyptus: '#5F8288',
+    glyphFuchsia: '#D9483A',
+    glyphAnimal: '#7A5A3A',
   },
   dark: {
     primary: '#FFFFFF',
@@ -129,6 +152,17 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     glyphSage: '#5ACF86',
     glyphPoppy: '#FFB547',
     glyphOval: '#D0935A',
+    glyphMaple: '#DE7E4A',
+    glyphBerry: '#E8574A',
+    glyphGinkgo: '#E2C24A',
+    glyphIris: '#9278DA',
+    glyphLilac: '#6E9BE0',
+    glyphYarrow: '#CFC49A',
+    glyphRedbud: '#E36A9F',
+    glyphManzanita: '#C2563C',
+    glyphEucalyptus: '#86AAB0',
+    glyphFuchsia: '#F06A4A',
+    glyphAnimal: '#B08A64',
   },
 };
 

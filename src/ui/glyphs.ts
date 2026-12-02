@@ -11,6 +11,16 @@ export const stitchPlant: Record<PlantGlyph, AssetName> = {
   sage: 'stitchPlantSage',
   poppy: 'stitchPlantPoppy',
   oval: 'stitchPlantOval',
+  maple: 'stitchPlantMaple',
+  berry: 'stitchPlantBerry',
+  ginkgo: 'stitchPlantGinkgo',
+  iris: 'stitchPlantIris',
+  lilac: 'stitchPlantLilac',
+  yarrow: 'stitchPlantYarrow',
+  redbud: 'stitchPlantRedbud',
+  manzanita: 'stitchPlantManzanita',
+  eucalyptus: 'stitchPlantEucalyptus',
+  fuchsia: 'stitchPlantFuchsia',
 };
 
 export const stitchAnimal: Record<AnimalGlyph, AssetName> = {
@@ -53,4 +63,14 @@ export const glyphTint: Record<PlantGlyph, ColorToken> = {
   sage: 'glyphSage',
   poppy: 'glyphPoppy',
   oval: 'glyphOval',
+  maple: 'glyphMaple',
+  berry: 'glyphBerry',
+  ginkgo: 'glyphGinkgo',
+  iris: 'glyphIris',
+  lilac: 'glyphLilac',
+  yarrow: 'glyphYarrow',
+  redbud: 'glyphRedbud',
+  manzanita: 'glyphManzanita',
+  eucalyptus: 'glyphEucalyptus',
+  fuchsia: 'glyphFuchsia',
 };

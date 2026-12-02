@@ -29,14 +29,18 @@ export function MapScreen() {
         content:
           pin.kind === 'collected' ? (
             <MapSpeciesPin
-              glyph={pin.glyph}
+              art={pin.art}
+              artScale={pin.artScale}
+              tint={pin.tint}
               title={pin.title}
               showsTitle={state.showsPinTitles}
               isSelected={pin.id === state.selectedId}
               onTap={() => actions.selectPin(pin.id)}
             />
           ) : (
-            <MapMysteryPin isSelected={pin.id === state.selectedId} onTap={() => actions.selectPin(pin.id)} />
+            <MapMysteryPin
+              label={pin.kingdom === 'animals' ? 'Undiscovered animal' : 'Undiscovered plant'}
+              isSelected={pin.id === state.selectedId} onTap={() => actions.selectPin(pin.id)} />
           ),
       }),
     ),
@@ -94,9 +98,9 @@ export function MapScreen() {
                   title={state.card.title}
                   subtitle={state.card.subtitle}
                   footnote={state.card.footnote}
-                  glyph={state.card.glyph}
+                  art={state.card.art}
                   photoUrl={state.card.photoUrl}
-                  primaryTitle="View profile"
+                  primaryTitle={state.card.primaryTitle}
                   onPrimary={actions.openDetails}
                   secondaryTitle="Directions"
                   onSecondary={actions.showDirections}
