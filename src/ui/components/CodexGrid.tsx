@@ -1,14 +1,16 @@
 import { LazyVGrid } from '../primitives';
-import type { CollectionStatus } from '../../models/CodexEntry';
+import type { PhotoSource } from '../../models/Photo';
 import type { PlantGlyph } from '../../models/Species';
-import { CodexEntryTile } from './CodexEntryTile';
+import { CollectionCard } from './CollectionCard';
 
 export interface CodexGridItem {
   id: string;
   speciesId: string;
-  numberLabel: string;
-  status: CollectionStatus;
+  name: string;
+  photo: PhotoSource | null;
   glyph: PlantGlyph;
+  isCollected: boolean;
+  isRare: boolean;
 }
 
 export interface CodexGridProps {
@@ -16,16 +18,18 @@ export interface CodexGridProps {
   onSelect: (speciesId: string) => void;
 }
 
-/** Six-column catalog grid. Swift: `LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 6), count: 6))`. */
+/** Three-column card grid. Swift: `LazyVGrid(columns: Array(repeating: .init(.flexible(), spacing: 8), count: 3))`. */
 export function CodexGrid({ items, onSelect }: CodexGridProps) {
   return (
-    <LazyVGrid columns={6} spacing="xs">
+    <LazyVGrid columns={3} spacing="s">
       {items.map((item) => (
-        <CodexEntryTile
+        <CollectionCard
           key={item.id}
-          numberLabel={item.numberLabel}
-          status={item.status}
+          name={item.name}
+          photo={item.photo}
           glyph={item.glyph}
+          isCollected={item.isCollected}
+          isRare={item.isRare}
           onTap={() => onSelect(item.speciesId)}
         />
       ))}

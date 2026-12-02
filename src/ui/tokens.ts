@@ -58,8 +58,8 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     background: '#FFFFFF',
     surface: '#FFFFFF',
     secondaryBackground: '#EFEFEF',
-    // Instagram blue for actions.
-    accent: '#0095F6',
+    // Dark green for actions.
+    accent: '#1E4D2B',
     onAccent: '#FFFFFF',
     separator: '#DBDBDB',
     destructive: '#ED4956',
@@ -98,7 +98,7 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     background: '#000000',
     surface: '#121212',
     secondaryBackground: '#262626',
-    accent: '#0095F6',
+    accent: '#5FA873',
     onAccent: '#FFFFFF',
     separator: '#262626',
     destructive: '#ED4956',
@@ -282,6 +282,8 @@ export const metrics = {
   /** Square at iPhone width (393pt). Swift: `.aspectRatio(1, contentMode: .fill)`. */
   postPhotoHeight: 393,
   codexTileHeight: 64,
+  /** 3:4 collection card in a three-column grid on a 393pt screen. */
+  codexCardHeight: 156,
   /** Collection card shown when a codex entry is tapped (trading card proportions, 5:7). */
   collectibleCardWidth: 300,
   collectibleCardHeight: 420,
