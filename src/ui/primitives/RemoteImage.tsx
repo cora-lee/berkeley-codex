@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { spring } from '../motion';
 import { colorVar } from '../theme';
 import { resolveModifiers, tapProps, useAxis, type ViewModifiers } from './modifiers';
 
@@ -32,7 +34,7 @@ export function RemoteImage({ url, contentMode = 'fill', description = '', aspec
       }}
     >
       {state !== 'failed' && (
-        <img
+        <motion.img
           src={url}
           alt={description}
           loading="lazy"
@@ -46,8 +48,10 @@ export function RemoteImage({ url, contentMode = 'fill', description = '', aspec
             width: '100%',
             height: '100%',
             objectFit: contentMode === 'fit' ? 'contain' : 'cover',
-            opacity: state === 'loaded' ? 1 : 0,
           }}
+          initial={false}
+          animate={{ opacity: state === 'loaded' ? 1 : 0, scale: state === 'loaded' ? 1 : 1.04 }}
+          transition={spring('reveal')}
         />
       )}
     </div>

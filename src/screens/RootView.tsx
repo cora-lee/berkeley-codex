@@ -39,6 +39,12 @@ function destination(route: Route) {
  * }
  * ```
  */
+/** Swift: `TabView` content swaps with `.transition(.opacity.combined(with: .offset(y: 8)))`. Hidden tabs stay mounted. */
+const tabContentVariants = {
+  shown: { opacity: 1, y: 0, display: 'flex', transition: spring('reveal') },
+  hidden: { opacity: 0, y: 8, transition: { duration: 0 }, transitionEnd: { display: 'none' } },
+};
+
 export function RootView() {
   const { state, actions } = useRootViewModel();
   const isTabBarHidden = state.paths[state.selectedTab].length > 0;
@@ -71,7 +77,9 @@ export function RootView() {
                   <VStack
                     key={tab}
                     frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
-                    style={{ display: tab === state.selectedTab ? 'flex' : 'none' }}
+                    initial={false}
+                    variants={tabContentVariants}
+                    animate={tab === state.selectedTab ? 'shown' : 'hidden'}
                   >
                     <NavigationStack root={<Root />} path={state.paths[tab]} destination={destination} onPop={actions.pop} />
                   </VStack>

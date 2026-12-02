@@ -37,12 +37,11 @@ export function CardCover({ isPresented, onDismiss, children }: CardCoverProps) 
           }}
         >
           <motion.div
-            initial={{ scale: 0.4, y: 160, rotateZ: -8, opacity: 0 }}
-            animate={{ scale: 1, y: 0, rotateZ: 0, opacity: 1 }}
-            exit={{ scale: 0.6, y: 120, opacity: 0 }}
-            transition={spring('bouncy')}
+            initial={{ scale: 0.86, y: 48, rotateX: 18, opacity: 0 }}
+            animate={{ scale: 1, y: 0, rotateX: 0, opacity: 1, transition: spring('card') }}
+            exit={{ scale: 0.94, y: 24, opacity: 0, transition: spring('smooth') }}
             onClick={(event) => event.stopPropagation()}
-            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', transformPerspective: 900 }}
           >
             {children}
           </motion.div>

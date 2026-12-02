@@ -8,11 +8,13 @@ export interface CodexEntryTileProps {
   status: CollectionStatus;
   /** Stitch art for a collected entry. */
   art: AssetName;
+  /** Seconds to wait before the tile fades in, for a staggered reveal. */
+  appearDelay?: number;
   onTap: () => void;
 }
 
 /** Figma: "Entry #001". Collected shows the stitched plant or animal; undiscovered is a dashed "?" tile. */
-export function CodexEntryTile({ numberLabel, status, art, onTap }: CodexEntryTileProps) {
+export function CodexEntryTile({ numberLabel, status, art, appearDelay = 0, onTap }: CodexEntryTileProps) {
   const isCollected = status === 'collected';
   return (
     <ZStack
@@ -23,8 +25,9 @@ export function CodexEntryTile({ numberLabel, status, art, onTap }: CodexEntryTi
       clipped
       onTap={onTap}
       accessibilityLabel={isCollected ? `Entry ${numberLabel}` : `Entry ${numberLabel}, undiscovered`}
-      whileTap={{ scale: 0.92 }}
-      transition={spring('snappy')}
+      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1, transition: { ...spring('reveal'), delay: appearDelay } }}
+      whileTap={{ scale: 0.92, transition: spring('snappy') }}
     >
       <Image name={isCollected ? 'stitchGround' : 'unknownTexture'} resizable contentMode="fill" />
       {isCollected ? (

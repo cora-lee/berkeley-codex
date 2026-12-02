@@ -15,6 +15,10 @@ export const springs = {
   presentation: { response: 0.5, dampingFraction: 0.9 },
   /** Playful pops: like heart, new entry badge. */
   bouncy: { response: 0.35, dampingFraction: 0.5 },
+  /** Content arriving: tab content, grid tiles, map card. */
+  reveal: { response: 0.5, dampingFraction: 0.88 },
+  /** Collection card rising into view: a little settle, no wobble. */
+  card: { response: 0.55, dampingFraction: 0.78 },
   /** Slow ambient drift: illustrations returning to rest. */
   gentle: { response: 0.8, dampingFraction: 0.6 },
 } satisfies Record<string, Spring>;

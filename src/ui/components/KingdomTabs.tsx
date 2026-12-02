@@ -17,8 +17,8 @@ export interface KingdomTabsProps {
 }
 
 /**
- * Figma: "CODEX · TABS" — Plants / Animals with a sliding underline, sort on the right.
- * Swift: an `HStack` of buttons with `.matchedGeometryEffect` on the indicator.
+ * Figma: "CODEX · TABS" — Plants / Animals with an underline under the selected one, sort on the right.
+ * Swift: an `HStack` of buttons; the underline uses `.scaleEffect(x:)` with `.animation(.spring)`.
  */
 export function KingdomTabs({ tabs, selected, onSelect, sortTitle, onSort }: KingdomTabsProps) {
   return (
@@ -30,21 +30,20 @@ export function KingdomTabs({ tabs, selected, onSelect, sortTitle, onSort }: Kin
             key={tab.kingdom}
             spacing="xs"
             onTap={() => onSelect(tab.kingdom)}
+            whileTap={{ scale: 0.96 }}
             accessibilityLabel={`${tab.title}, ${tab.count} collected`}
           >
             <Text style="subheadline" weight="semibold" color={isSelected ? 'primary' : 'tertiary'}>
               {tab.title} {tab.count}
             </Text>
-            <VStack frame={{ maxWidth: 'infinity', height: 'tabIndicatorHeight' }}>
-              {isSelected && (
-                <VStack
-                  layoutId="kingdom-tab-indicator"
-                  transition={spring('snappy')}
-                  frame={{ maxWidth: 'infinity', height: 'tabIndicatorHeight' }}
-                  background="primary"
-                />
-              )}
-            </VStack>
+            {/* Each tab owns its underline and grows it in place. A shared layoutId flew in from 0,0 when the tab was off screen. */}
+            <VStack
+              frame={{ maxWidth: 'infinity', height: 'tabIndicatorHeight' }}
+              background="primary"
+              initial={false}
+              animate={{ scaleX: isSelected ? 1 : 0, opacity: isSelected ? 1 : 0 }}
+              transition={spring('smooth')}
+            />
           </VStack>
         );
       })}

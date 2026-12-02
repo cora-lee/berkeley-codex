@@ -1,4 +1,5 @@
 import { HStack, Image, VStack } from '../primitives';
+import { spring } from '../motion';
 import type { AppTab } from '../../models/Navigation';
 import type { AssetName } from '../assets';
 
@@ -36,9 +37,15 @@ export function TabBar({ tabs = ['feed', 'map', 'codex'], selection, onSelect }:
             padding={{ vertical: 'm' }}
             onTap={() => onSelect(tab)}
             accessibilityLabel={tabLabels[tab]}
-            opacity={isSelected ? 1 : 0.45}
           >
-            <Image name={tabIcons[tab]} foreground="primary" />
+            <VStack
+              initial={false}
+              animate={{ opacity: isSelected ? 1 : 0.45, scale: isSelected ? 1 : 0.94 }}
+              whileTap={{ scale: 0.84 }}
+              transition={spring('bouncy')}
+            >
+              <Image name={tabIcons[tab]} foreground="primary" />
+            </VStack>
           </VStack>
         );
       })}

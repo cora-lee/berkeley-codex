@@ -6,6 +6,8 @@ import { colorVar } from '../theme';
 import { spring } from '../motion';
 
 const POP_DISTANCE_FRACTION = 0.35;
+/** iOS parallax: the screen underneath slides a third of the way left while the new one pushes in. */
+const UNDER_SHIFT = '-30%';
 const POP_VELOCITY = 0.5;
 
 interface Identifiable {
@@ -33,7 +35,14 @@ const layer = {
 export function NavigationStack<R extends Identifiable>({ root, path, destination, onPop }: NavigationStackProps<R>) {
   return (
     <div style={{ position: 'relative', flex: '1 1 0', minHeight: 0, alignSelf: 'stretch', overflow: 'hidden' }}>
-      <div style={{ ...layer, zIndex: 0 }}>{root}</div>
+      <motion.div
+        initial={false}
+        animate={{ x: path.length > 0 ? UNDER_SHIFT : '0%' }}
+        transition={spring('navigation')}
+        style={{ ...layer, zIndex: 0 }}
+      >
+        {root}
+      </motion.div>
       <AnimatePresence initial={false}>
         {path.map((route, index) => (
           <PushedScreen key={route.id} depth={index + 1} isTop={index === path.length - 1} onPop={onPop}>
@@ -76,9 +85,16 @@ function PushedScreen({ children, depth, isTop, onPop }: { children: ReactNode; 
       transition={spring('navigation')}
       style={{ ...layer, x, zIndex: depth, boxShadow: `-1px 0 0 ${colorVar('separator')}` }}
     >
-      <div {...bind()} style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', minHeight: 0, touchAction: 'pan-y' }}>
-        {children}
-      </div>
+      <motion.div
+        initial={false}
+        animate={{ x: isTop ? '0%' : UNDER_SHIFT }}
+        transition={spring('navigation')}
+        style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', minHeight: 0 }}
+      >
+        <div {...bind()} style={{ display: 'flex', flexDirection: 'column', flex: '1 1 0', minHeight: 0, touchAction: 'pan-y' }}>
+          {children}
+        </div>
+      </motion.div>
     </motion.div>
   );
 }
