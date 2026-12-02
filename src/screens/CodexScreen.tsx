@@ -24,7 +24,7 @@ export function CodexScreen() {
         <VStack alignment="leading" padding={{ horizontal: 'xl', top: 's' }}>
           <TopBarSpacer />
           <VStack padding={{ leading: 'xxs' }}>
-            <ProfileHeader glyph={state.user.avatarGlyph} handle={state.user.handle} subtitle={state.joinedLine} />
+            <ProfileHeader glyph={state.user.avatarGlyph} photo={state.user.avatarPhoto} handle={state.user.handle} subtitle={state.joinedLine} />
           </VStack>
           <VStack frame={{ maxWidth: 'infinity' }} padding={{ top: 'xl' }}>
             <ProgressCard progress={state.progress} />

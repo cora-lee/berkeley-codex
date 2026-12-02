@@ -170,6 +170,7 @@ export const currentUser: User = {
   joined: 'Sep 2026',
   hometown: 'Berkeley, CA',
   avatarGlyph: 'oak',
+  avatarPhoto: 'avatarUser',
 };
 
 export const USER_POST_COUNT = 7;

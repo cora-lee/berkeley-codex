@@ -20,6 +20,8 @@ const asset = (file: string, width: number, height: number, template = false, in
 
 export const assets = {
   battery: asset('battery.svg', 26, 12, true),
+  /** The user's own profile photo (supplied by the user). */
+  avatarUser: asset('avatar-user.jpg', 256, 256),
 
   iconAdd: asset('icon-add.svg', 24, 24, true),
   iconCamera: asset('icon-camera.svg', 20, 20, true),
