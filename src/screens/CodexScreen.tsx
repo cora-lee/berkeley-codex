@@ -36,7 +36,7 @@ export function CodexScreen() {
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
-      <TopBar title={state.title} actionTitle="New post" actionIcon="iconAdd" onAction={actions.openCamera} />
+      <TopBar title={state.title} actionTitle="Camera" actionIcon="iconCamera" onAction={actions.openCamera} />
     </ZStack>
   );
 }

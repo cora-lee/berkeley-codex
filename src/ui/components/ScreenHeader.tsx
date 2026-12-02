@@ -1,4 +1,5 @@
-import { HStack, Spacer, Text } from '../primitives';
+import { HStack, Image, Spacer, Text } from '../primitives';
+import { spring } from '../motion';
 import { PillButton } from './PillButton';
 import { IconButton } from './IconButton';
 import type { AssetName } from '../assets';
@@ -27,7 +28,23 @@ export function ScreenHeader({ title, onBack, actionTitle, onAction, actionIcon 
       )}
       <Spacer />
       {actionIcon && onAction ? (
-        <IconButton icon={actionIcon} accessibilityLabel={actionTitle ?? 'Action'} onTap={onAction} />
+        <HStack
+          spacing="xs"
+          padding={{ horizontal: 'm', vertical: 's' }}
+          background="accent"
+          cornerRadius="full"
+          onTap={onAction}
+          accessibilityLabel={actionTitle ?? 'Action'}
+          whileTap={{ scale: 0.94 }}
+          transition={spring('snappy')}
+        >
+          <Image name={actionIcon} foreground="onAccent" />
+          {actionTitle && (
+            <Text style="subheadline" weight="semibold" color="onAccent">
+              {actionTitle}
+            </Text>
+          )}
+        </HStack>
       ) : (
         actionTitle && onAction && <PillButton title={actionTitle} variant="secondary" onTap={onAction} />
       )}

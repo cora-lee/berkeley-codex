@@ -46,7 +46,7 @@ export function MapScreen() {
   return (
     <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <SafeAreaInset edge="top" />
-      <ScreenHeader title={state.title} actionTitle="New post" actionIcon="iconAdd" onAction={actions.openCamera} />
+      <ScreenHeader title={state.title} actionTitle="Camera" actionIcon="iconCamera" onAction={actions.openCamera} />
       <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ horizontal: 'xl', top: 'xxxl' }}>
         <ZStack
           frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
