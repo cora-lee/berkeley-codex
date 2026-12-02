@@ -7,7 +7,7 @@ import type { AnalysisStepState, FocusPoint } from '../models/Camera';
 import type { AppTab } from '../models/Navigation';
 import type { CollectionStatus } from '../models/CodexEntry';
 import { analysisSteps, easeAnalysis, ANALYSIS_DURATION_MS } from '../logic/identification';
-import { codexProgress, formatCodexTag, formatNativeStatus } from '../logic/codex';
+import { codexProgress, formatCodexNumber, formatCodexTag, formatNativeStatus } from '../logic/codex';
 import { CATALOG_TOTAL, seedCodex, seedSpecies } from '../logic/sampleData';
 import { PillButton } from '../ui/components/PillButton';
 import { Chip } from '../ui/components/Chip';
@@ -288,15 +288,7 @@ function ProfileDemo() {
       controls={<Slider label="collected" value={collected} onChange={setCollected} />}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%' }}>
-        <ProfileHeader
-          glyph="oak"
-          handle="oski"
-          stats={[
-            { id: "collected", value: `${count}/${CATALOG_TOTAL}`, label: "collected" },
-            { id: "posts", value: "7", label: "posts" },
-            { id: "rare", value: "3", label: "rare" },
-          ]}
-        />
+        <ProfileHeader glyph="oak" handle="oski" subtitle="Joined Sep 2026 · Berkeley, CA" />
         <ProgressCard
           progress={{ collectedCount: count, totalCount: CATALOG_TOTAL, postCount: 7, rareCount: 3, fraction: count / CATALOG_TOTAL }}
         />
@@ -354,7 +346,7 @@ function CodexGridDemo() {
   const items = codex.flatMap((entry) => {
     const species = seedSpecies.find((s) => s.id === entry.speciesId);
     return species
-      ? [{ id: entry.id, speciesId: species.id, name: species.commonName, photo: null, glyph: species.glyph, isCollected: entry.status === 'collected', isRare: species.isRare }]
+      ? [{ id: entry.id, speciesId: species.id, numberLabel: formatCodexNumber(species.number), status: entry.status, glyph: species.glyph }]
       : [];
   });
   const progress = codexProgress(
