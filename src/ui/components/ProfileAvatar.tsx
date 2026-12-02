@@ -1,17 +1,16 @@
 import { Image, RemoteImage, ZStack } from '../primitives';
-import type { PlantGlyph } from '../../models/Species';
-import { plantArt } from '../glyphs';
+import type { GlyphArt } from '../glyphs';
 
 export interface ProfileAvatarProps {
   photoUrl: string | null;
-  glyph: PlantGlyph;
+  /** Stitch art shown until a photo loads. */
+  art: GlyphArt | null;
   /** Coloured ring, like an Instagram story ring. Shown once the plant is collected. */
   hasRing: boolean;
 }
 
 /** Large round profile photo. Swift: `AsyncImage(…).clipShape(Circle()).overlay(Circle().stroke(…))`. */
-export function ProfileAvatar({ photoUrl, glyph, hasRing }: ProfileAvatarProps) {
-  const art = plantArt(glyph, 40);
+export function ProfileAvatar({ photoUrl, art, hasRing }: ProfileAvatarProps) {
   return (
     <ZStack
       frame={{ width: 'avatarProfile', height: 'avatarProfile' }}
@@ -22,9 +21,9 @@ export function ProfileAvatar({ photoUrl, glyph, hasRing }: ProfileAvatarProps) 
       <ZStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} cornerRadius="full" background="secondaryBackground" clipped>
         {photoUrl ? (
           <RemoteImage url={photoUrl} frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} />
-        ) : (
+        ) : art ? (
           <Image name={art.name} scale={art.scale} />
-        )}
+        ) : null}
       </ZStack>
     </ZStack>
   );

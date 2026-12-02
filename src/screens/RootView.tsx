@@ -12,6 +12,7 @@ import { FeedScreen } from './FeedScreen';
 import { MapScreen } from './MapScreen';
 import { CodexScreen } from './CodexScreen';
 import { CameraScreen } from './CameraScreen';
+import { AnimalDetailScreen } from './AnimalDetailScreen';
 import { PlantDetailScreen } from './PlantDetailScreen';
 import { CollectibleCardScreen } from './CollectibleCardScreen';
 
@@ -27,6 +28,8 @@ function destination(route: Route) {
   switch (route.kind) {
     case 'plantDetail':
       return <PlantDetailScreen speciesId={route.speciesId} />;
+    case 'animalDetail':
+      return <AnimalDetailScreen animalId={route.animalId} />;
   }
 }
 

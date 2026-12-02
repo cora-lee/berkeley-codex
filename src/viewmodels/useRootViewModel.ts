@@ -8,6 +8,11 @@ export function makePlantDetailRoute(speciesId: string): Route {
   return { id: `route-${routeCounter}`, kind: 'plantDetail', speciesId };
 }
 
+export function makeAnimalDetailRoute(animalId: string): Route {
+  routeCounter += 1;
+  return { id: `route-${routeCounter}`, kind: 'animalDetail', animalId };
+}
+
 export function useRootViewModel() {
   const { state, dispatch } = useAppStore();
   return {

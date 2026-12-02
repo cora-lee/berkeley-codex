@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useAppStore } from './AppStore';
-import { makePlantDetailRoute } from './useRootViewModel';
+import { makeAnimalDetailRoute, makePlantDetailRoute } from './useRootViewModel';
 import { makeAnimalCard, makeCollectibleCard } from '../logic/collectibleCard';
 import { guideFor, heroPhoto, photoSource } from '../logic/plantGuide';
 import type { PhotoSource } from '../models/Photo';
@@ -32,13 +32,13 @@ export function useCollectibleCardViewModel() {
   }, [ref, speciesId, state.animals, state.animalCodex, state.species, state.codex, state.posts, state.user.handle, now]);
 
   return {
-    state: { card, isPresented: card !== null, canViewProfile: speciesId !== null },
+    state: { card, isPresented: card !== null, canViewProfile: ref !== null },
     actions: {
       dismiss: () => dispatch({ type: 'dismissCard' }),
       viewEntry: () => {
-        if (!speciesId) return;
+        if (!ref) return;
         dispatch({ type: 'dismissCard' });
-        dispatch({ type: 'push', route: makePlantDetailRoute(speciesId) });
+        dispatch({ type: 'push', route: ref.kingdom === 'plants' ? makePlantDetailRoute(ref.id) : makeAnimalDetailRoute(ref.id) });
       },
     },
   };

@@ -6,6 +6,7 @@ import { PlantStatusCard } from '../ui/components/PlantStatusCard';
 import { ProfileAvatar } from '../ui/components/ProfileAvatar';
 import { HighlightCircle } from '../ui/components/HighlightCircle';
 import { PhotoGrid } from '../ui/components/PhotoGrid';
+import { plantArt } from '../ui/glyphs';
 import { usePlantDetailViewModel } from '../viewmodels/usePlantDetailViewModel';
 
 /**
@@ -27,7 +28,7 @@ export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
             <>
               <VStack alignment="leading" spacing="m" padding={{ horizontal: 'l' }} frame={{ maxWidth: 'infinity' }}>
                 <HStack frame={{ maxWidth: 'infinity' }}>
-                  <ProfileAvatar photoUrl={state.avatarUrl} glyph={species.glyph} hasRing={state.isCollected} />
+                  <ProfileAvatar photoUrl={state.avatarUrl} art={plantArt(species.glyph, 40)} hasRing={state.isCollected} />
                   <Spacer />
                   {state.stats.map((stat) => (
                     <VStack key={stat.id} spacing="none" frame={{ width: 'profileStatWidth' }}>

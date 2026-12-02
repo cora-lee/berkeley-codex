@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from './AppStore';
-import { makePlantDetailRoute } from './useRootViewModel';
+import { makeAnimalDetailRoute, makePlantDetailRoute } from './useRootViewModel';
 import type { CampusModel, CampusModelState, LocationState, MapCamera, MapPoint } from '../models/CampusMap';
 import type { Kingdom } from '../models/Animal';
 import type { AssetName } from '../ui/assets';
@@ -8,6 +8,7 @@ import { assets } from '../ui/assets';
 import type { ColorToken } from '../ui/tokens';
 import { glyphTint, plantArt, stitchAnimal, stitchPlant, type GlyphArt } from '../ui/glyphs';
 import { seedAnimalSightings } from '../logic/animalData';
+import { animalPhotos } from '../logic/animalPhotoData';
 import { decodeCampusModel, distance, focused, formatDistance, initialCamera, zoomed } from '../logic/campusMap';
 import { locationLabel, toMapPoint, watchLocation } from '../logic/location';
 import { formatCodexTag } from '../logic/codex';
@@ -190,8 +191,8 @@ export function useMapViewModel() {
       subtitle: animal.scientificName,
       footnote: `@${sighting.spottedBy} · ${sighting.place} · ${sighting.spottedAgo}`,
       art: isCollected ? { name: pin.art, scale: fitScale(pin.art, 40) } : null,
-      photoUrl: null,
-      primaryTitle: isCollected ? 'View card' : 'Find it',
+      photoUrl: animalPhotos(animal.id)[0]?.smallUrl ?? null,
+      primaryTitle: 'View profile',
     };
   }
 
@@ -231,10 +232,8 @@ export function useMapViewModel() {
         if (!featuredPin) return;
         if (featuredPin.kingdom === 'plants') {
           dispatch({ type: 'push', route: makePlantDetailRoute(featuredPin.targetId) });
-        } else if (featuredPin.kind === 'collected') {
-          dispatch({ type: 'presentCard', card: { kingdom: 'animals', id: featuredPin.targetId } });
         } else {
-          moveCamera(focused(camera, featuredPin.position), true);
+          dispatch({ type: 'push', route: makeAnimalDetailRoute(featuredPin.targetId) });
         }
       },
     },
