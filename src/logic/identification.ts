@@ -2,7 +2,7 @@ import type { AnalysisStep } from '../models/Camera';
 
 export const CAMPUS_SPECIES_COUNT = 148;
 
-const STEP_LABELS = ['Leaf detected', 'Shape — palmate, 5 leaflets', 'Margin — finely serrate', 'Comparing to codex entries…'];
+const STEP_LABELS = ['Leaf detected', 'Shape: palmate, 5 leaflets', 'Margin: finely serrate', 'Comparing to codex entries…'];
 
 /** Total simulated analysis time in ms. Native: replaced by the on-device classifier. */
 export const ANALYSIS_DURATION_MS = 3200;
