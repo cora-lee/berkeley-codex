@@ -16,6 +16,8 @@ export interface AppState {
   selectedTab: AppTab;
   paths: Record<AppTab, Route[]>;
   isCameraPresented: boolean;
+  /** Species whose collection card is shown full screen, or null. */
+  presentedCardSpeciesId: string | null;
   species: Species[];
   codex: CodexEntry[];
   posts: Post[];
@@ -30,6 +32,8 @@ export type AppAction =
   | { type: 'push'; route: Route }
   | { type: 'pop' }
   | { type: 'presentCamera' }
+  | { type: 'presentCard'; speciesId: string }
+  | { type: 'dismissCard' }
   | { type: 'dismissCamera' }
   | { type: 'toggleLike'; postId: string }
   | { type: 'toggleBookmark'; postId: string }
@@ -46,6 +50,7 @@ export const initialAppState: AppState = {
   selectedTab: 'feed',
   paths: emptyPaths,
   isCameraPresented: false,
+  presentedCardSpeciesId: null,
   species: seedSpecies,
   codex: seedCodex,
   posts: seedPosts,
@@ -77,6 +82,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const tab = state.selectedTab;
       return { ...state, paths: { ...state.paths, [tab]: state.paths[tab].slice(0, -1) } };
     }
+    case 'presentCard':
+      return { ...state, presentedCardSpeciesId: action.speciesId };
+    case 'dismissCard':
+      return { ...state, presentedCardSpeciesId: null };
     case 'presentCamera':
       return { ...state, isCameraPresented: true };
     case 'dismissCamera':

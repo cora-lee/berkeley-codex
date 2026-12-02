@@ -14,6 +14,7 @@ import { MapScreen } from './MapScreen';
 import { CodexScreen } from './CodexScreen';
 import { CameraScreen } from './CameraScreen';
 import { PlantDetailScreen } from './PlantDetailScreen';
+import { CollectibleCardScreen } from './CollectibleCardScreen';
 
 const tabs: AppTab[] = ['feed', 'map', 'codex'];
 
@@ -94,6 +95,7 @@ export function RootView() {
           </motion.div>
         )}
       </AnimatePresence>
+      <CollectibleCardScreen />
       <FullScreenCover isPresented={state.isCameraPresented}>
         <CameraScreen />
       </FullScreenCover>

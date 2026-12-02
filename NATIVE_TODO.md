@@ -15,6 +15,8 @@ Everything the React prototype deliberately does not fake. Each item has a `NATI
 
 - **Care reports** — `CareReportCard` on the camera result lets a student flag a dry, wilting or damaged plant. The prototype only stores the report in `AppState.careReports` and shows a sent state. Native: upload the photo, GPS fix and conditions to the backend, which files a work request with UC Berkeley Facilities Services (Grounds) and later updates `CareReportStatus` (received, resolved). Add a haptic on send.
 
+- **Collection card** — `CollectibleCardScreen` pops a trading card over the app when a collected codex entry is tapped. Native: `.rotation3DEffect` tilt from a `DragGesture` (or CoreMotion device tilt), foil as a gradient overlay, and a light haptic as the card lands.
+
 ## System UI
 - **Status bar / home indicator** — drawn by `DeviceFrame` for the prototype only.
 - **Context menu** on post "…" button (`PostHeader`) — Share / Report / Hide. Native: `.contextMenu` or `Menu`.

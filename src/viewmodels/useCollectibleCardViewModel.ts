@@ -1,0 +1,38 @@
+import { useMemo } from 'react';
+import { useAppStore } from './AppStore';
+import { makePlantDetailRoute } from './useRootViewModel';
+import { makeCollectibleCard } from '../logic/collectibleCard';
+import { guideFor, heroPhoto, photoSource } from '../logic/plantGuide';
+import type { PhotoSource } from '../models/Photo';
+
+/** The full screen collection card. Swift: `@Observable final class CollectibleCardViewModel`. */
+export function useCollectibleCardViewModel() {
+  const { state, dispatch } = useAppStore();
+  const now = useMemo(() => new Date(), []);
+  const speciesId = state.presentedCardSpeciesId;
+
+  const card = useMemo(() => {
+    if (!speciesId) return null;
+    const species = state.species.find((s) => s.id === speciesId);
+    const entry = state.codex.find((e) => e.speciesId === speciesId);
+    if (!species || !entry) return null;
+    const guide = guideFor(speciesId);
+    // No camera roll in the prototype: the user's own post if there is one, else the best community photo.
+    const own = state.posts.find((p) => p.authorHandle === state.user.handle && p.speciesId === speciesId)?.photo ?? null;
+    const community = heroPhoto(guide, now);
+    const photo: PhotoSource | null = own ?? (community ? photoSource(community, 'medium') : null);
+    return makeCollectibleCard(species, entry, photo, guide?.invasive?.rating ?? null);
+  }, [speciesId, state.species, state.codex, state.posts, state.user.handle, now]);
+
+  return {
+    state: { card, isPresented: card !== null },
+    actions: {
+      dismiss: () => dispatch({ type: 'dismissCard' }),
+      viewEntry: () => {
+        if (!speciesId) return;
+        dispatch({ type: 'dismissCard' });
+        dispatch({ type: 'push', route: makePlantDetailRoute(speciesId) });
+      },
+    },
+  };
+}

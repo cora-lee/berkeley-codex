@@ -27,6 +27,8 @@ export type ColorToken =
   | 'overlayText'
   /** Dark wash behind text that sits on a photo. */
   | 'scrim'
+  /** Behind a full screen collection card. */
+  | 'cardScrim'
   | 'clear'
   // Campus map (3D scene and its annotations).
   | 'mapGround'
@@ -69,6 +71,7 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     careBackground: '#FDF1DC',
     overlayText: '#FFFFFF',
     scrim: 'rgba(0, 0, 0, 0.45)',
+    cardScrim: 'rgba(0, 20, 40, 0.72)',
     clear: 'transparent',
     mapGround: '#E6E9D8',
     mapLawn: '#C8D6AA',
@@ -107,6 +110,7 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     careBackground: '#33240F',
     overlayText: '#FFFFFF',
     scrim: 'rgba(0, 0, 0, 0.45)',
+    cardScrim: 'rgba(0, 0, 0, 0.78)',
     clear: 'transparent',
     mapGround: '#1E221C',
     mapLawn: '#2B3824',
@@ -273,9 +277,10 @@ export const metrics = {
 
   postPhotoHeight: 260,
   codexTileHeight: 64,
-  /** 3:4 collection card in a three-column grid on a 393pt screen. */
-  codexCardHeight: 156,
-  profileStatWidth: 76,
+  /** Collection card shown when a codex entry is tapped (trading card proportions, 5:7). */
+  collectibleCardWidth: 300,
+  collectibleCardHeight: 420,
+  collectibleCardPhotoHeight: 170,
   progressBarHeight: 6,
   specimenPlateHeight: 350,
   viewfinderHeight: 520,
@@ -320,3 +325,12 @@ export const metrics = {
 } as const;
 
 export type MetricToken = keyof typeof metrics;
+
+/**
+ * Holographic foil on collection cards: rainbow stops laid over the card with an overlay blend.
+ * Swift: `LinearGradient(colors: holoFoil.map(Color.init(hex:)), …).blendMode(.overlay)`.
+ */
+export const holoFoil = ['#FF5F6D', '#FFC371', '#F9F871', '#7CFFCB', '#5EC8FF', '#B388FF', '#FF5F6D'];
+export const holoFoilOpacity = 0.5;
+/** Max tilt of the card under the finger, degrees. Swift: `.rotation3DEffect(.degrees(x), axis: …)`. */
+export const cardMaxTilt = 14;
