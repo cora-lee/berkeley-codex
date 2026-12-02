@@ -8,17 +8,19 @@ interface ScrollViewProps extends ViewModifiers {
   showsIndicators?: boolean;
   /** Swift: `.onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y > 0 }` — true once content has scrolled. */
   onScrolledChange?: (isScrolled: boolean) => void;
+  /** Size to the content (up to `frame.maxHeight`) instead of filling the parent. Swift: `.scrollBounceBehavior(.basedOnSize)` inside a `.frame(maxHeight:)`. */
+  fitsContent?: boolean;
 }
 
 /** SwiftUI `ScrollView(.vertical)`. Pair with `LazyVStack`-style content (a VStack). */
-export function ScrollView({ children, showsIndicators = false, onScrolledChange, ...modifiers }: ScrollViewProps) {
+export function ScrollView({ children, showsIndicators = false, onScrolledChange, fitsContent = false, ...modifiers }: ScrollViewProps) {
   const parentAxis = useAxis();
   return (
     <div
       className={showsIndicators ? undefined : 'scroll-hidden'}
       onScroll={onScrolledChange ? (e) => onScrolledChange(e.currentTarget.scrollTop > 0) : undefined}
       style={{
-        flex: '1 1 0',
+        flex: fitsContent ? '0 1 auto' : '1 1 0',
         minHeight: 0,
         alignSelf: 'stretch',
         overflowY: 'auto',

@@ -320,6 +320,8 @@ export const metrics = {
   tabIndicatorHeight: 2,
   /** Round stitch-art emblem on a collection card's photo. */
   cardEmblemSize: 60,
+  /** Tallest the expanded info sheet's content gets before it scrolls. */
+  infoSheetContentMaxHeight: 440,
   collectibleCardWidth: 300,
   collectibleCardHeight: 420,
   collectibleCardPhotoHeight: 170,

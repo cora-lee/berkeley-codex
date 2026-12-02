@@ -6,7 +6,7 @@ export type PlantStatusTone = 'invasive' | 'native' | 'introduced';
 
 export interface PlantStatusCardProps {
   tone: PlantStatusTone;
-  /** e.g. "INVASIVE · CAL-IPC HIGH" */
+  /** e.g. "Invasive · Cal-IPC high" */
   title: string;
   body: string;
   /** What to do about it, shown in bold under the body. */
@@ -40,7 +40,7 @@ export function PlantStatusCard({ tone, title, body, action, source }: PlantStat
         </Text>
       </VStack>
       <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }}>
-        <Text style="caption2" tracking="label" weight="regular" color={colors.tint}>
+        <Text style="subheadline" weight="semibold" color={colors.tint}>
           {title}
         </Text>
         <Text style="footnote">{body}</Text>

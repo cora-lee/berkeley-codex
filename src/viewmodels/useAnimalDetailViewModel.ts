@@ -6,7 +6,8 @@ import { formatCodexTag } from '../logic/codex';
 import { stitchAnimal, type GlyphArt } from '../ui/glyphs';
 import { assets } from '../ui/assets';
 import type { Season } from '../models/PlantGuide';
-import type { GridPhotoContent, HighlightContent, ProfileStatContent } from './usePlantDetailViewModel';
+import type { DetailRowData } from '../models/DetailRow';
+import type { StatusContent, GridPhotoContent, HighlightContent, ProfileStatContent } from './usePlantDetailViewModel';
 
 const AVATAR_ART_SIZE = 40;
 
@@ -55,8 +56,35 @@ export function useAnimalDetailViewModel(animalId: string) {
     { id: 'pins', value: String(pinCount), label: 'pins' },
   ];
 
+  const status: StatusContent | null = !animal
+    ? null
+    : animal.nativeStatus === 'introduced'
+      ? {
+          tone: 'introduced',
+          title: 'Introduced to California',
+          body: 'Brought here by people and now living wild on and around campus.',
+        }
+      : {
+          tone: 'native',
+          title: 'California native',
+          body: 'Lives wild in California. Campus oaks, creek and lawns are part of its home range.',
+        };
+
+  const details: DetailRowData[] = animal
+    ? [
+        { id: 'native', label: 'Native', value: animal.nativeStatus === 'introduced' ? 'No, introduced' : 'Yes, California native' },
+        { id: 'rare', label: 'On campus', value: animal.isRare ? 'Rarely seen' : 'Seen often' },
+        { id: 'pins', label: 'Pins', value: pinCount > 0 ? `${pinCount} pinned on the map` : 'No pins yet' },
+        { id: 'found', label: 'You found it', value: isCollected && entry ? [entry.foundAt, entry.foundOn].filter(Boolean).join(' · ') : 'Not yet' },
+      ]
+    : [];
+
   return {
     state: {
+      status,
+      details,
+      infoSubtitle: animal ? `${animal.isRare ? 'Rarely seen' : 'Seen often'} on campus · ${pinCount} ${pinCount === 1 ? 'pin' : 'pins'}` : '',
+      photoSource: 'Photos: iNaturalist observers near Berkeley, Creative Commons',
       animal,
       isCollected,
       handle: animal ? handleFor(animal.commonName) : '',

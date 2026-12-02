@@ -5,6 +5,8 @@ import { PillButton } from '../ui/components/PillButton';
 import { ProfileAvatar } from '../ui/components/ProfileAvatar';
 import { HighlightCircle } from '../ui/components/HighlightCircle';
 import { PhotoGrid } from '../ui/components/PhotoGrid';
+import { InfoSheet } from '../ui/components/InfoSheet';
+import { DetailTable } from '../ui/components/DetailTable';
 import { useAnimalDetailViewModel } from '../viewmodels/useAnimalDetailViewModel';
 
 /**
@@ -14,6 +16,7 @@ import { useAnimalDetailViewModel } from '../viewmodels/useAnimalDetailViewModel
 export function AnimalDetailScreen({ animalId }: { animalId: string }) {
   const { state, actions } = useAnimalDetailViewModel(animalId);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isInfoExpanded, setIsInfoExpanded] = useState(false);
   const { animal } = state;
   const toneColor = state.statusTone === 'native' ? 'botanical' : 'secondary';
 
@@ -73,6 +76,37 @@ export function AnimalDetailScreen({ animalId }: { animalId: string }) {
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
+      {animal && state.status && (
+        <>
+          <ZStack alignment="bottom" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
+            <InfoSheet
+              tone={state.status.tone}
+              title={state.status.title}
+              subtitle={state.infoSubtitle}
+              isExpanded={isInfoExpanded}
+              onToggle={() => setIsInfoExpanded((v) => !v)}
+            >
+              <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }}>
+                <Text style="subheadline">{state.status.body}</Text>
+                {state.status.action && (
+                  <Text style="subheadline" weight="semibold">
+                    {state.status.action}
+                  </Text>
+                )}
+                {state.status.source && (
+                  <Text style="caption" color="secondary">
+                    {state.status.source}
+                  </Text>
+                )}
+              </VStack>
+              <DetailTable rows={state.details} />
+              <Text style="caption" color="secondary">
+                {state.photoSource}
+              </Text>
+            </InfoSheet>
+          </ZStack>
+        </>
+      )}
       <TopBar isScrolled={isScrolled} onBack={actions.back} title={state.handle} />
     </ZStack>
   );

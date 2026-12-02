@@ -13,6 +13,8 @@ import {
   seasonLabel,
 } from '../logic/plantGuide';
 import { seedSightings } from '../logic/sampleData';
+import { formatNativeStatus } from '../logic/codex';
+import type { DetailRowData } from '../models/DetailRow';
 import type { PlantStatusTone } from '../ui/components/PlantStatusCard';
 
 export interface StatusContent {
@@ -70,15 +72,41 @@ export function usePlantDetailViewModel(speciesId: string) {
   const invasive = invasiveStatuses[speciesId] ?? null;
   const photos = photosByDate(guide);
 
-  const status: StatusContent | null = invasive
-    ? {
-        tone: 'invasive',
-        title: invasiveLabel(invasive.rating),
-        body: invasive.impact,
-        action: invasive.action,
-        source: 'California Invasive Plant Council (Cal-IPC)',
-      }
-    : null;
+  const status: StatusContent | null = !species
+    ? null
+    : invasive
+      ? {
+          tone: 'invasive',
+          title: invasiveLabel(invasive.rating),
+          body: invasive.impact,
+          action: invasive.action,
+          source: 'Source: California Invasive Plant Council (Cal-IPC) Inventory',
+        }
+      : species.nativeStatus === 'introduced'
+        ? {
+            tone: 'introduced',
+            title: 'Introduced, not invasive',
+            body: 'Brought here from elsewhere and planted. Cal-IPC does not list it as invasive in California.',
+          }
+        : {
+            tone: 'native',
+            title: species.nativeStatus === 'endemic' ? 'California endemic' : 'California native',
+            body:
+              species.nativeStatus === 'endemic'
+                ? 'Grows wild only in California. A good plant to protect and to plant.'
+                : 'Grows wild in California. A good plant to protect and to plant.',
+          };
+
+  const details: DetailRowData[] = species
+    ? [
+        { id: 'family', label: 'Family', value: species.family },
+        { id: 'native', label: 'Native', value: formatNativeStatus(species.nativeStatus) },
+        { id: 'invasive', label: 'Invasive', value: invasive ? `Yes, Cal-IPC ${invasive.rating}` : 'No, not listed' },
+        { id: 'blooms', label: 'Blooms', value: species.blooms },
+        { id: 'pins', label: 'On campus', value: pinCount > 0 ? `${pinCount} pinned on the map` : 'No pins yet' },
+        { id: 'found', label: 'You found it', value: isCollected && entry ? [entry.foundAt, entry.foundOn].filter(Boolean).join(' · ') : 'Not yet' },
+      ]
+    : [];
 
   const statusLine = !species
     ? ''
@@ -119,6 +147,10 @@ export function usePlantDetailViewModel(speciesId: string) {
       statusLine,
       statusTone: (invasive ? 'invasive' : species?.nativeStatus === 'introduced' ? 'introduced' : 'native') as PlantStatusTone,
       status,
+      details,
+      infoSubtitle: species ? `${species.family} · Blooms ${species.blooms}` : '',
+      summary: guide?.summary ?? null,
+      summarySource: 'Wikipedia via iNaturalist · CC BY-SA',
       highlights,
       grid,
       primaryTitle: isCollected ? 'Collected' : 'Find it',

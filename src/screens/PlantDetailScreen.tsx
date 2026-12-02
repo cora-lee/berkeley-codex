@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Divider, HStack, Image, ScrollView, Spacer, Text, VStack, ZStack } from '../ui/primitives';
 import { TopBar, TopBarSpacer } from '../ui/components/TopBar';
 import { PillButton } from '../ui/components/PillButton';
-import { PlantStatusCard } from '../ui/components/PlantStatusCard';
 import { ProfileAvatar } from '../ui/components/ProfileAvatar';
 import { HighlightCircle } from '../ui/components/HighlightCircle';
 import { PhotoGrid } from '../ui/components/PhotoGrid';
+import { InfoSheet } from '../ui/components/InfoSheet';
+import { DetailTable } from '../ui/components/DetailTable';
 import { plantArt } from '../ui/glyphs';
 import { usePlantDetailViewModel } from '../viewmodels/usePlantDetailViewModel';
 
@@ -16,6 +17,7 @@ import { usePlantDetailViewModel } from '../viewmodels/usePlantDetailViewModel';
 export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
   const { state, actions } = usePlantDetailViewModel(speciesId);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isInfoExpanded, setIsInfoExpanded] = useState(false);
   const { species } = state;
   const toneColor = state.statusTone === 'invasive' ? 'invasive' : state.statusTone === 'native' ? 'botanical' : 'secondary';
 
@@ -56,8 +58,6 @@ export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
                   onTap={actions.openCamera}
                 />
 
-                {state.status && <PlantStatusCard {...state.status} />}
-
                 <HStack spacing="l">
                   {state.highlights.map((h) => (
                     <HighlightCircle key={h.id} label={h.label} photoUrl={h.photoUrl} />
@@ -90,6 +90,43 @@ export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
+      {species && state.isRevealed && state.status && (
+        <>
+          <ZStack alignment="bottom" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
+            <InfoSheet
+              tone={state.status.tone}
+              title={state.status.title}
+              subtitle={state.infoSubtitle}
+              isExpanded={isInfoExpanded}
+              onToggle={() => setIsInfoExpanded((v) => !v)}
+            >
+              <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }}>
+                <Text style="subheadline">{state.status.body}</Text>
+                {state.status.action && (
+                  <Text style="subheadline" weight="semibold">
+                    {state.status.action}
+                  </Text>
+                )}
+                {state.status.source && (
+                  <Text style="caption" color="secondary">
+                    {state.status.source}
+                  </Text>
+                )}
+              </VStack>
+              <DetailTable rows={state.details} />
+              {state.summary && (
+                <VStack alignment="leading" spacing="xs" frame={{ maxWidth: 'infinity' }}>
+                  <Text style="headline">About</Text>
+                  <Text style="subheadline">{state.summary}</Text>
+                  <Text style="caption" color="secondary">
+                    {state.summarySource}
+                  </Text>
+                </VStack>
+              )}
+            </InfoSheet>
+          </ZStack>
+        </>
+      )}
       <TopBar isScrolled={isScrolled} onBack={actions.back} title={state.handle} />
     </ZStack>
   );

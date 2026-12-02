@@ -104,11 +104,11 @@ export function photosBySeason(guide: PlantGuide | null): Record<Season, Communi
 export function invasiveLabel(rating: InvasiveRating): string {
   switch (rating) {
     case 'high':
-      return 'INVASIVE · CAL-IPC HIGH';
+      return 'Invasive · Cal-IPC high';
     case 'moderate':
-      return 'INVASIVE · CAL-IPC MODERATE';
+      return 'Invasive · Cal-IPC moderate';
     case 'limited':
-      return 'INVASIVE · CAL-IPC LIMITED';
+      return 'Invasive · Cal-IPC limited';
   }
 }
 

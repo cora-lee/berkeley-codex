@@ -12,11 +12,11 @@ export function formatCodexTag(number: number): string {
 export function formatNativeStatus(status: NativeStatus): string {
   switch (status) {
     case 'endemic':
-      return 'Yes — CA endemic';
+      return 'Yes, California endemic';
     case 'native':
-      return 'Yes — CA native';
+      return 'Yes, California native';
     case 'introduced':
-      return 'No — introduced';
+      return 'No, introduced';
   }
 }
 

@@ -18,6 +18,7 @@ Everything the React prototype deliberately does not fake. Each item has a `NATI
 - **Collection card** — `CollectibleCardScreen` pops a trading card over the app when a collected codex entry is tapped. Native: `.rotation3DEffect` tilt from a `DragGesture` (or CoreMotion device tilt), foil as a gradient overlay, and a light haptic as the card lands.
 
 ## System UI
+- **Info sheet on plant / animal profiles** — `InfoSheet` floats at the bottom and expands in place on tap. Native: a persistent `.sheet` with `.presentationDetents([.height(collapsed), .large])`, `.presentationBackgroundInteraction(.enabled(upThrough: .height(collapsed)))`, `.interactiveDismissDisabled()`, so it can also be dragged between sizes.
 - **Status bar / home indicator** — drawn by `DeviceFrame` for the prototype only.
 - **Context menu** on post "…" button (`PostHeader`) — Share / Report / Hide. Native: `.contextMenu` or `Menu`.
 - **Share sheet** on post share button (`PostActionBar`). Native: `ShareLink`.
