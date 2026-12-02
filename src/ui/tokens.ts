@@ -273,6 +273,9 @@ export const metrics = {
 
   postPhotoHeight: 260,
   codexTileHeight: 64,
+  /** 3:4 collection card in a three-column grid on a 393pt screen. */
+  codexCardHeight: 156,
+  profileStatWidth: 76,
   progressBarHeight: 6,
   specimenPlateHeight: 350,
   viewfinderHeight: 520,
