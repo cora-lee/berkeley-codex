@@ -70,6 +70,8 @@ export function Text({
         WebkitLineClamp: lineLimit && lineLimit > 1 ? lineLimit : undefined,
         WebkitBoxOrient: lineLimit && lineLimit > 1 ? 'vertical' : undefined,
         minWidth: 0,
+        // Truncating text never grows past the width its stack offers (SwiftUI's proposed width).
+        maxWidth: lineLimit ? '100%' : undefined,
         userSelect: 'none',
         ...resolveModifiers(modifiers, parentAxis),
       } as MotionStyle}

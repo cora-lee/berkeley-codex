@@ -36,7 +36,7 @@ export function photoUrl(photo: CommunityPhoto, size: PhotoSize): string {
   return `https://inaturalist-open-data.s3.amazonaws.com/photos/${photo.photoId}/${size}.jpg`;
 }
 
-/** "© Alan Siegel · CC BY-NC · iNaturalist" — required attribution for every remote photo. */
+/** "© Alan Siegel · CC BY-NC · iNaturalist", required attribution for every remote photo. */
 export function photoCredit(photo: CommunityPhoto): string {
   return `© ${photo.observerName} · ${licenseLabel(photo.license)} · iNaturalist`;
 }
