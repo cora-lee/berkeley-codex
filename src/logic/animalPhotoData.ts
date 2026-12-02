@@ -1,7 +1,7 @@
 
 // Research-grade iNaturalist observations within 25 km of campus, most-faved first, Creative Commons only.
 // Pulled once from the iNaturalist API (Dec 2026). Swift: bundled JSON decoded into `[AnimalPhoto]`.
-type Row = [photoId: number, ext: 'jpg' | 'jpeg', observer: string, license: 'CC BY' | 'CC BY-NC', month: string];
+type Row = [photoId: number, ext: 'jpg' | 'jpeg' | 'png', observer: string, license: 'CC BY' | 'CC BY-NC', month: string];
 
 const rows: Record<string, Row[]> = {
   'animal-1': [
@@ -109,7 +109,6 @@ const rows: Record<string, Row[]> = {
     [520966647, 'jpg', "Torin Johnson", 'CC BY-NC', '2025-06'],
     [2935886, 'jpg', "Tony Iwane", 'CC BY-NC', '2016-01'],
     [127922584, 'jpg', "Rosemary Howley", 'CC BY-NC', '2021-05'],
-    [2792446, 'jpg', "Liam O'Brien", 'CC BY-NC', '2015-12'],
     [126717610, 'jpeg', "Zoë Ferraris", 'CC BY-NC', '2021-05'],
     [350585604, 'jpeg', "Zoë Ferraris", 'CC BY-NC', '2024-02'],
     [761307201, 'jpg', "Ben", 'CC BY-NC', '2026-11'],
@@ -142,7 +141,6 @@ const rows: Record<string, Row[]> = {
     [117315866, 'jpeg', "Dario Taraborelli", 'CC BY-NC', '2021-03'],
     [599945280, 'jpg', "Dario Taraborelli", 'CC BY-NC', '2025-12'],
     [55847594, 'jpg', "Claude Lyneis", 'CC BY-NC', '2019-11'],
-    [2441602, 'jpg', "Liam O'Brien", 'CC BY-NC', '2015-09'],
     [260099769, 'jpeg', "Ethan", 'CC BY-NC', '2023-03'],
     [178268487, 'jpg', "Donna Pomeroy", 'CC BY-NC', '2022-02'],
     [2717049, 'jpg', "Liam O'Brien", 'CC BY-NC', '2015-11'],
@@ -185,7 +183,7 @@ const rows: Record<string, Row[]> = {
     [234119008, 'jpeg', "Heather C Liston", 'CC BY-NC', '2022-09'],
     [338603886, 'jpg', "Sally Anderson", 'CC BY-NC', '2023-11'],
     [169467797, 'jpg', "gdeantoni", 'CC BY-NC', '2021-11'],
-    [166052861, 'jpg', "bombusvos", 'CC BY-NC', '2021-10'],
+    [166052861, 'png', "bombusvos", 'CC BY-NC', '2021-10'],
     [234119456, 'jpg', "Heather C Liston", 'CC BY-NC', '2020-06'],
   ],
   'animal-20': [
