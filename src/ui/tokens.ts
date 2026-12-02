@@ -318,6 +318,8 @@ export const metrics = {
   codexTileHeight: 64,
   /** Collection card shown when a codex entry is tapped (trading card proportions, 5:7). */
   tabIndicatorHeight: 2,
+  /** Round stitch-art emblem on a collection card's photo. */
+  cardEmblemSize: 60,
   collectibleCardWidth: 300,
   collectibleCardHeight: 420,
   collectibleCardPhotoHeight: 170,

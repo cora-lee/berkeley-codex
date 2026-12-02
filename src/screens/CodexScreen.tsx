@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ScrollView, VStack, ZStack } from '../ui/primitives';
 import { TopBar, TopBarSpacer } from '../ui/components/TopBar';
 import { ProfileHeader } from '../ui/components/ProfileHeader';
@@ -9,10 +10,11 @@ import { useCodexViewModel } from '../viewmodels/useCodexViewModel';
 /** Figma: "PROFILE" — the user's codex. */
 export function CodexScreen() {
   const { state, actions } = useCodexViewModel();
+  const [isScrolled, setIsScrolled] = useState(false);
 
   return (
     <ZStack alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
-      <ScrollView>
+      <ScrollView onScrolledChange={setIsScrolled}>
         <VStack alignment="leading" padding={{ horizontal: 'xl', top: 's' }}>
           <TopBarSpacer />
           <VStack padding={{ leading: 'xxs' }}>
@@ -34,7 +36,7 @@ export function CodexScreen() {
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
-      <TopBar title={state.title} actionTitle="Camera" actionIcon="iconCamera" onAction={actions.openCamera} />
+      <TopBar isScrolled={isScrolled} title={state.title} actionTitle="Camera" actionIcon="iconCamera" onAction={actions.openCamera} />
     </ZStack>
   );
 }

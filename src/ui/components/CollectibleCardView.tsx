@@ -75,8 +75,10 @@ export function CollectibleCardView({ card }: CollectibleCardViewProps) {
     { target: ref, eventOptions: { passive: false } },
   );
 
-  // Fit the art inside the photo window, leaving room above and below.
+  // Without a photo the art fills the window; with one it sits in the round emblem.
   const artScale = Math.min(card.artWidth / assets[card.art].width, (metrics.collectibleCardPhotoHeight - 40) / assets[card.art].height);
+  const emblemInset = metrics.cardEmblemSize * 0.72;
+  const emblemScale = Math.min(emblemInset / assets[card.art].width, emblemInset / assets[card.art].height);
 
   return (
     <div style={{ perspective: 900 }}>
@@ -133,6 +135,7 @@ export function CollectibleCardView({ card }: CollectibleCardViewProps) {
             </Text>
 
             <ZStack
+              alignment="bottomTrailing"
               frame={{
                 maxWidth: 'infinity',
                 height: 'collectibleCardPhotoHeight',
@@ -146,6 +149,20 @@ export function CollectibleCardView({ card }: CollectibleCardViewProps) {
                 <RemoteImage url={card.photo.url} frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} description={card.name} />
               ) : card.photo?.kind === 'asset' ? (
                 <Image name={card.photo.name} resizable contentMode="fill" />
+              ) : null}
+              {card.photo ? (
+                <VStack padding="s">
+                  <ZStack
+                    frame={{ width: 'cardEmblemSize', height: 'cardEmblemSize' }}
+                    background="surface"
+                    cornerRadius="full"
+                    stroke={{ color: frameColor[card.kind], width: 'emphasis' }}
+                    shadow="low"
+                    clipped
+                  >
+                    <Image name={card.art} scale={emblemScale} />
+                  </ZStack>
+                </VStack>
               ) : (
                 <ZStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}>
                   <Image name="stitchGround" resizable contentMode="fill" />

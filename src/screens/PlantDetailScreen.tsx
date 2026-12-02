@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Divider, HStack, Image, ScrollView, Spacer, Text, VStack, ZStack } from '../ui/primitives';
 import { TopBar, TopBarSpacer } from '../ui/components/TopBar';
 import { PillButton } from '../ui/components/PillButton';
@@ -13,12 +14,13 @@ import { usePlantDetailViewModel } from '../viewmodels/usePlantDetailViewModel';
  */
 export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
   const { state, actions } = usePlantDetailViewModel(speciesId);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { species } = state;
   const toneColor = state.statusTone === 'invasive' ? 'invasive' : state.statusTone === 'native' ? 'botanical' : 'secondary';
 
   return (
     <ZStack alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
-      <ScrollView>
+      <ScrollView onScrolledChange={setIsScrolled}>
         <VStack alignment="leading" spacing="none">
           <TopBarSpacer />
           {species && state.isRevealed ? (
@@ -87,7 +89,7 @@ export function PlantDetailScreen({ speciesId }: { speciesId: string }) {
           <VStack frame={{ height: 'tabBarClearance' }} />
         </VStack>
       </ScrollView>
-      <TopBar onBack={actions.back} title={state.handle} />
+      <TopBar isScrolled={isScrolled} onBack={actions.back} title={state.handle} />
     </ZStack>
   );
 }

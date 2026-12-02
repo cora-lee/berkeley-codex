@@ -51,8 +51,8 @@ function foundLine(foundAt: string | undefined, foundOn: string | undefined): st
   return [foundAt, foundOn === 'now' ? 'Today' : foundOn].filter(Boolean).join(' · ');
 }
 
-/** Animals have no community photo set yet, so their card shows the stitch art large. */
-export function makeAnimalCard(animal: Animal, entry: AnimalEntry): CollectibleCard | null {
+/** Animal card: the photo in the window, the stitch art as its emblem. */
+export function makeAnimalCard(animal: Animal, entry: AnimalEntry, photo: PhotoSource | null): CollectibleCard | null {
   if (!animal.glyph) return null;
   const kind: CardKind = animal.nativeStatus === 'introduced' ? 'introduced' : 'native';
   return {
@@ -63,7 +63,7 @@ export function makeAnimalCard(animal: Animal, entry: AnimalEntry): CollectibleC
     kind,
     kindLabel: kind === 'introduced' ? 'INTRODUCED' : 'CA NATIVE',
     isRare: animal.isRare,
-    photo: null,
+    photo,
     art: stitchAnimal[animal.glyph],
     artWidth: 150,
     fieldNote: animal.fieldNote,
