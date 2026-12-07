@@ -1,3 +1,4 @@
+import type { MutableRefObject } from 'react';
 import { motion } from 'framer-motion';
 import { Image, Spacer, Text, VStack, ZStack } from '../primitives';
 import type { FocusPoint } from '../../models/Camera';
@@ -7,6 +8,9 @@ import { useMeasuredSize } from '../geometry';
 import { Chip } from './Chip';
 
 export interface CameraViewfinderProps {
+  /** The live camera feed attaches here. */
+  videoRef: MutableRefObject<HTMLVideoElement | null>;
+  isLive: boolean;
   hint: string;
   exposureLabel: string;
   focusPoint: FocusPoint;
@@ -15,9 +19,10 @@ export interface CameraViewfinderProps {
 
 /**
  * Live camera preview with corner brackets and a tap-to-focus ring.
- * NATIVE: AVCaptureVideoPreviewLayer — the prototype shows a still photo. See NATIVE_TODO.md.
+ * Web: the browser camera via getUserMedia; a still photo until it starts or if it is unavailable.
+ * NATIVE: AVCaptureVideoPreviewLayer. See NATIVE_TODO.md.
  */
-export function CameraViewfinder({ hint, exposureLabel, focusPoint, onFocus }: CameraViewfinderProps) {
+export function CameraViewfinder({ videoRef, isLive, hint, exposureLabel, focusPoint, onFocus }: CameraViewfinderProps) {
   const { ref, size } = useMeasuredSize<HTMLDivElement>();
   const ringOffset = {
     x: (focusPoint.x - 0.5) * size.width,
@@ -39,7 +44,16 @@ export function CameraViewfinder({ hint, exposureLabel, focusPoint, onFocus }: C
         stroke={{ width: 'hairline' }}
         clipped
       >
-        <Image name="photoViewfinder" resizable contentMode="fill" />
+        {!isLive && <Image name="photoViewfinder" resizable contentMode="fill" />}
+        {/* Always mounted so the stream can attach as soon as permission is granted. */}
+        <video
+          ref={videoRef}
+          playsInline
+          muted
+          autoPlay
+          aria-label="Camera preview"
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: isLive ? 'block' : 'none' }}
+        />
         <Image name="vignetteDither" resizable contentMode="fill" allowsHitTesting={false} />
         <Image name="brackets" resizable contentMode="fill" allowsHitTesting={false} />
         <motion.div

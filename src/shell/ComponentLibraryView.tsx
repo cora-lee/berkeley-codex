@@ -398,7 +398,7 @@ function CameraDemo() {
       controls={<Readout>shots: {shots} · flash: {flash ? 'on' : 'off'}</Readout>}
     >
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <CameraViewfinder hint="CENTER THE LEAF IN FRAME" exposureLabel="ISO 200  ·  1/250  ·  ƒ1.8" focusPoint={focus} onFocus={setFocus} />
+        <CameraViewfinder videoRef={{ current: null }} isLive={false} hint="CENTER THE LEAF IN FRAME" exposureLabel="ISO 200  ·  1/250  ·  ƒ1.8" focusPoint={focus} onFocus={setFocus} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '0 24px' }}>
           <div style={{ paddingTop: 12 }}>
             <CameraControlButton icon="iconGallery" label="LIBRARY" onTap={() => setShots((n) => n + 1)} />
@@ -444,7 +444,7 @@ function ScanDemo() {
       }
     >
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <ScanPreview progress={progress} isLeafDetected={steps[0]?.state === 'done'} />
+        <ScanPreview photoUrl={null} progress={progress} isLeafDetected={steps[0]?.state === 'done'} />
         <ProgressBar value={progress} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {steps.map((step, i) => (

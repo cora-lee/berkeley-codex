@@ -25,11 +25,14 @@ export function useCollectibleCardViewModel() {
     if (!species || !entry) return null;
     const guide = guideFor(speciesId);
     // No camera roll in the prototype: the user's own post if there is one, else the best community photo.
-    const own = state.posts.find((p) => p.authorHandle === state.user.handle && p.speciesId === speciesId)?.photo ?? null;
+    const captured = state.capturedPhotos[speciesId];
+    const own: PhotoSource | null = captured
+      ? { kind: 'remote', url: captured, credit: 'Your photo' }
+      : (state.posts.find((p) => p.authorHandle === state.user.handle && p.speciesId === speciesId)?.photo ?? null);
     const community = heroPhoto(guide, now);
     const photo: PhotoSource | null = own ?? (community ? photoSource(community, 'medium') : cardPhotoFor(speciesId));
     return makeCollectibleCard(species, entry, photo, guide?.invasive?.rating ?? null);
-  }, [ref, speciesId, state.animals, state.animalCodex, state.species, state.codex, state.posts, state.user.handle, now]);
+  }, [ref, speciesId, state.animals, state.animalCodex, state.species, state.capturedPhotos, state.codex, state.posts, state.user.handle, now]);
 
   return {
     state: { card, isPresented: card !== null, canViewProfile: ref !== null },

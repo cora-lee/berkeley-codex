@@ -26,6 +26,8 @@ export interface AppState {
   isCameraPresented: boolean;
   /** Species or animal whose collection card is shown full screen, or null. */
   presentedCard: CardRef | null;
+  /** Photos the user took, by species id, as data URLs. Swift: saved to the app's photo store. */
+  capturedPhotos: Record<string, string>;
   /** Selected tab inside My Codex. */
   codexKingdom: Kingdom;
   animals: Animal[];
@@ -50,7 +52,7 @@ export type AppAction =
   | { type: 'dismissCamera' }
   | { type: 'toggleLike'; postId: string }
   | { type: 'toggleBookmark'; postId: string }
-  | { type: 'collect'; speciesId: string; foundAt: string }
+  | { type: 'collect'; speciesId: string; foundAt: string; photoUrl?: string }
   | { type: 'revealInCodex'; route: Route }
   | { type: 'setSort'; sort: CodexSort }
   | { type: 'reportCare'; report: CareReport };
@@ -64,6 +66,7 @@ export const initialAppState: AppState = {
   paths: emptyPaths,
   isCameraPresented: false,
   presentedCard: null,
+  capturedPhotos: {},
   codexKingdom: 'plants',
   animals: seedAnimals,
   animalCodex: seedAnimalCodex,
@@ -130,6 +133,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
             ? { ...entry, status: 'collected', foundAt: action.foundAt, foundOn: 'now' }
             : entry,
         ),
+        capturedPhotos: action.photoUrl ? { ...state.capturedPhotos, [action.speciesId]: action.photoUrl } : state.capturedPhotos,
       };
     case 'revealInCodex':
       // Dismiss the camera, jump to the Codex tab and show the entry on top of its root.

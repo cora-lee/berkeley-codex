@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Image, VStack, ZStack } from '../primitives';
+import { Image, RemoteImage, VStack, ZStack } from '../primitives';
 import { metrics, radii, strokeWidths } from '../tokens';
 import { colorVar } from '../theme';
 import { spring } from '../motion';
@@ -9,10 +9,12 @@ export interface ScanPreviewProps {
   /** 0…1 — drives the scan line position. */
   progress: number;
   isLeafDetected: boolean;
+  /** The photo just taken, or null for the sample photo. */
+  photoUrl: string | null;
 }
 
 /** Captured photo with a dithered scan sweeping down and the leaf detection box. Figma: "Captured photo". */
-export function ScanPreview({ progress, isLeafDetected }: ScanPreviewProps) {
+export function ScanPreview({ progress, isLeafDetected, photoUrl }: ScanPreviewProps) {
   const scanY = progress * metrics.capturedPhotoHeight;
   return (
     <ZStack
@@ -22,7 +24,11 @@ export function ScanPreview({ progress, isLeafDetected }: ScanPreviewProps) {
       stroke={{ width: 'hairline' }}
       clipped
     >
-      <Image name="photoViewfinder" resizable contentMode="fill" />
+      {photoUrl ? (
+        <RemoteImage url={photoUrl} description="Your photo" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} />
+      ) : (
+        <Image name="photoViewfinder" resizable contentMode="fill" />
+      )}
 
       <motion.div
         initial={false}
@@ -62,7 +68,7 @@ export function ScanPreview({ progress, isLeafDetected }: ScanPreviewProps) {
               }}
             >
               <VStack alignment="leading" style={{ y: -metrics.detectionChipOffset }}>
-                <Chip title="LEAF · DETECTED" variant="filled" size="mini" />
+                <Chip title="Subject found" variant="filled" size="mini" />
               </VStack>
             </motion.div>
           )}

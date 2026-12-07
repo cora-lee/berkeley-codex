@@ -15,10 +15,27 @@ import { CareReportCard } from '../ui/components/CareReportCard';
 import { colorVar } from '../ui/theme';
 import { spring } from '../ui/motion';
 import { useCameraViewModel } from '../viewmodels/useCameraViewModel';
+import { useRef } from 'react';
+import { readImageFile, useCameraStream } from '../platform/camera';
 
 /** Figma: "CAMERA", "CAMERA 2", "CAMERA 3". Presented as a full screen cover. */
 export function CameraScreen() {
   const { state, actions } = useCameraViewModel();
+  const camera = useCameraStream();
+  // Hidden file inputs: the photo library, and the system camera when the live feed is unavailable.
+  const libraryInput = useRef<HTMLInputElement | null>(null);
+  const cameraInput = useRef<HTMLInputElement | null>(null);
+  const onPicked = async (input: HTMLInputElement | null) => {
+    const file = input?.files?.[0];
+    if (!input || !file) return;
+    input.value = '';
+    actions.analyzePhoto(await readImageFile(file));
+  };
+  const shoot = () => {
+    const frame = camera.captureFrame();
+    if (frame) actions.analyzePhoto(frame);
+    else cameraInput.current?.click();
+  };
   const header = <ScreenHeader actionTitle="Close" onAction={actions.close} />;
 
   return (
@@ -38,7 +55,9 @@ export function CameraScreen() {
               {header}
               <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'l', top: 'm' }}>
                 <CameraViewfinder
-                  hint={state.hint}
+                  videoRef={camera.videoRef}
+                  isLive={camera.status === 'live'}
+                  hint={camera.status === 'unavailable' ? 'Camera off · tap the shutter or Library' : state.hint}
                   exposureLabel={state.exposureLabel}
                   focusPoint={state.focusPoint}
                   onFocus={actions.focus}
@@ -47,11 +66,11 @@ export function CameraScreen() {
               <Spacer />
               <HStack alignment="top" frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'huge', bottom: 'xl' }}>
                 <VStack padding={{ top: 'm' }}>
-                  <CameraControlButton icon="iconGallery" label="Library" onTap={actions.pickFromLibrary} />
+                  <CameraControlButton icon="iconGallery" label="Library" onTap={() => libraryInput.current?.click()} />
                 </VStack>
                 <Spacer />
                 {/* NATIVE: haptic — UIImpactFeedbackGenerator(style: .medium) on shutter */}
-                <ShutterButton onTap={actions.capture} />
+                <ShutterButton onTap={shoot} />
                 <Spacer />
                 <VStack padding={{ top: 'm' }}>
                   <CameraControlButton icon="iconFlash" label="Flash" isActive={state.isFlashOn} onTap={actions.toggleFlash} />
@@ -66,7 +85,7 @@ export function CameraScreen() {
               <SafeAreaInset edge="top" />
               {header}
               <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'l', top: 'm' }}>
-                <ScanPreview progress={state.progress} isLeafDetected={state.steps[0]?.state === 'done'} />
+                <ScanPreview progress={state.progress} isLeafDetected={state.steps[0]?.state === 'done'} photoUrl={state.photoUrl} />
               </VStack>
               <VStack alignment="leading" frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'xxl', top: 'xxl' }}>
                 <Text style="title">Analyzing photo</Text>
@@ -129,8 +148,8 @@ export function CameraScreen() {
                     onCancel={actions.cancelCareReport}
                   />
                   <PillButton title={state.primaryActionTitle} size="large" fullWidth onTap={actions.confirmResult} />
-                  <Text style="caption" tracking="label" onTap={actions.retake}>
-                    RETAKE
+                  <Text style="subheadline" weight="semibold" color="secondary" onTap={actions.retake}>
+                    Retake
                   </Text>
                 </VStack>
                 <SafeAreaInset edge="bottom" />
@@ -139,6 +158,10 @@ export function CameraScreen() {
           )}
         </motion.div>
       </AnimatePresence>
+
+      {/* NATIVE: PHPickerViewController / UIImagePickerController. */}
+      <input ref={libraryInput} type="file" accept="image/*" hidden onChange={() => void onPicked(libraryInput.current)} />
+      <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={() => void onPicked(cameraInput.current)} />
 
       {state.phase === 'result' && (
         <VStack frame={{ maxWidth: 'infinity' }}>

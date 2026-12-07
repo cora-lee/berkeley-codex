@@ -22,6 +22,8 @@ export function useCameraViewModel() {
   const [result, setResult] = useState<IdentificationResult | null>(null);
   const [careStep, setCareStep] = useState<CareReportStep>('idle');
   const [careSelection, setCareSelection] = useState<CareCondition[]>([]);
+  /** The photo just taken or picked. Swift: `UIImage?`. */
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
 
   // Simulated on-device identification. Swift: a `Task` awaiting the classifier, publishing progress.
   useEffect(() => {
@@ -65,7 +67,8 @@ export function useCameraViewModel() {
 
   const sentReport = app.careReports[app.careReports.length - 1];
 
-  const startAnalysis = () => {
+  const startAnalysis = (photo: string | null) => {
+    setPhotoUrl(photo);
     setProgress(0);
     setResult(null);
     resetCare();
@@ -75,6 +78,7 @@ export function useCameraViewModel() {
   return {
     state: {
       phase,
+      photoUrl,
       isFlashOn,
       focusPoint,
       progress,
@@ -102,13 +106,13 @@ export function useCameraViewModel() {
       close: () => dispatch({ type: 'dismissCamera' }),
       toggleFlash: () => setFlashOn((on) => !on),
       focus: (point: FocusPoint) => setFocusPoint(point),
-      capture: startAnalysis,
-      /** NATIVE: PHPickerViewController. The prototype reuses the sample capture. */
-      pickFromLibrary: startAnalysis,
+      /** The screen grabs the frame (or the picked file) and hands it over. */
+      analyzePhoto: (photo: string) => startAnalysis(photo),
       retake: () => {
         setPhase('viewfinder');
         setProgress(0);
         setResult(null);
+        setPhotoUrl(null);
         resetCare();
       },
       startCareReport: () => setCareStep('choosing'),
@@ -126,7 +130,7 @@ export function useCameraViewModel() {
       },
       confirmResult: () => {
         if (!result) return;
-        if (result.isNewEntry) dispatch({ type: 'collect', speciesId: result.speciesId, foundAt: result.foundAt });
+        if (result.isNewEntry) dispatch({ type: 'collect', speciesId: result.speciesId, foundAt: result.foundAt, photoUrl: photoUrl ?? undefined });
         dispatch({ type: 'revealInCodex', route: makePlantDetailRoute(result.speciesId) });
       },
     },
