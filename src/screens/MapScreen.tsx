@@ -1,15 +1,25 @@
 import { AnimatePresence } from 'framer-motion';
 import { spring } from '../ui/motion';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useRef } from 'react';
+import { readImageFiles } from '../platform/camera';
 import { SafeAreaInset, Text, VStack, ZStack } from '../ui/primitives';
+import { metrics, spacing } from '../ui/tokens';
 import { ScreenHeader } from '../ui/components/ScreenHeader';
-import type { MapAnnotation } from '../ui/components/CampusMapScene';
+import type { MapAnnotation } from '../ui/components/useMapCamera';
+import { CampusMapCanvas } from '../ui/components/CampusMapCanvas';
 import { MapSpeciesPin } from '../ui/components/MapSpeciesPin';
 import { MapMysteryPin } from '../ui/components/MapMysteryPin';
+import { MapClusterPin } from '../ui/components/MapClusterPin';
 import { UserLocationDot } from '../ui/components/UserLocationDot';
 import { MapZoomControl } from '../ui/components/MapZoomControl';
 import { NearestPlantCard } from '../ui/components/NearestPlantCard';
 import { Chip } from '../ui/components/Chip';
+import { PillButton } from '../ui/components/PillButton';
+import { MapReportPin } from '../ui/components/MapReportPin';
+import { SiteReportCard } from '../ui/components/SiteReportCard';
+import { SiteIssueCard } from '../ui/components/SiteIssueCard';
+import { MapHazardLabel } from '../ui/components/MapHazardLabel';
+import { WeatherAlertBanner } from '../ui/components/WeatherAlertBanner';
 import { useMapViewModel } from '../viewmodels/useMapViewModel';
 
 /**
@@ -21,8 +31,25 @@ const CampusMapScene = lazy(() => import('../ui/components/CampusMapScene').then
 
 export function MapScreen() {
   const { state, actions } = useMapViewModel();
+  // Hidden file input for report photos. On iPhone it offers Take Photo or Photo Library.
+  const photoInput = useRef<HTMLInputElement | null>(null);
+  const onPhotosPicked = async () => {
+    const input = photoInput.current;
+    const files = Array.from(input?.files ?? []);
+    if (!input || files.length === 0) return;
+    input.value = '';
+    const photos = await readImageFiles(files);
+    actions.addReportPhotos(photos.map((photo) => photo.url));
+  };
 
   const annotations: MapAnnotation[] = [
+    // Hazard names first, so pins draw over them.
+    ...state.hazardLabels.map((label): MapAnnotation => ({
+      id: label.id,
+      position: label.position,
+      anchor: 'center',
+      content: <MapHazardLabel text={label.text} tone={label.tone} />,
+    })),
     ...state.pins.map((pin): MapAnnotation => ({
       id: pin.id,
       position: pin.position,
@@ -36,24 +63,72 @@ export function MapScreen() {
             title={pin.title}
             showsTitle={state.showsPinTitles}
             isSelected={pin.id === state.selectedId}
+            hasOpenRequest={pin.hasOpenRequest}
             onTap={() => actions.selectPin(pin.id)}
           />
         ) : (
           <MapMysteryPin
             label={pin.kingdom === 'animals' ? 'Undiscovered animal' : 'Undiscovered plant'}
             isSelected={pin.id === state.selectedId}
+            hasOpenRequest={pin.hasOpenRequest}
             onTap={() => actions.selectPin(pin.id)}
           />
         ),
     })),
+    ...state.clusters.map((cluster): MapAnnotation => ({
+      id: cluster.id,
+      position: cluster.position,
+      anchor: 'center',
+      content: (
+        <MapClusterPin
+          count={cluster.count}
+          tints={cluster.tints}
+          label={cluster.accessibilityLabel}
+          onTap={() => actions.openCluster(cluster.id)}
+        />
+      ),
+    })),
+    ...state.reportPins.map((pin): MapAnnotation => ({
+      id: pin.id,
+      position: pin.position,
+      anchor: 'center',
+      content: (
+        <MapReportPin
+          label={pin.label}
+          state={pin.state}
+          isSelected={pin.id === state.selectedId}
+          onTap={() => actions.selectReportPin(pin.id)}
+        />
+      ),
+    })),
+    ...(state.reportSpotPin
+      ? [{ id: 'reportSpot', position: state.reportSpotPin, anchor: 'center', content: <MapReportPin label="Report spot" /> } satisfies MapAnnotation]
+      : []),
     { id: 'user', position: state.user, anchor: 'center', content: <UserLocationDot /> },
   ];
+
+  // Building names keep clear of the controls along the top and the card along the bottom.
+  const labelInsets = {
+    top: spacing.l + metrics.zoomControlHeight,
+    bottom: state.report
+      ? state.report.step === 'placing'
+        ? metrics.mapCardClearance
+        : metrics.mapReportClearance
+      : state.issue
+        ? metrics.mapIssueClearance
+        : state.card
+          ? metrics.mapCardClearance
+          : metrics.mapReportButtonClearance,
+  };
 
   return (
     <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <SafeAreaInset edge="top" />
       <ScreenHeader title={state.title} actionTitle="Camera" actionIcon="iconCamera" onAction={actions.openCamera} />
-      <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ horizontal: 'xl', top: 'xxxl' }}>
+      <VStack spacing="m" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ horizontal: 'xl', top: state.alert ? 'm' : 'xxxl' }}>
+        {state.alert && (
+          <WeatherAlertBanner tone={state.alert.response} title={state.alert.title} body={state.alert.body} source={state.alert.source} />
+        )}
         <ZStack
           frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
           background="mapGround"
@@ -62,16 +137,40 @@ export function MapScreen() {
           clipped
         >
           {state.modelState.status === 'ready' ? (
-            <Suspense fallback={<MapStatus text="LOADING CAMPUS…" />}>
-              <CampusMapScene
-                model={state.modelState.model}
-                camera={state.camera}
-                isCameraAnimated={state.isCameraAnimated}
-                annotations={annotations}
-                onCameraChange={actions.setCamera}
-                onBackgroundTap={actions.clearSelection}
-              />
-            </Suspense>
+            state.mapStyle === 'dotMatrix' || state.mapStyle === 'crossStitch' || state.mapStyle === 'illustrated' ? (
+              state.mapStyle !== 'illustrated' && !state.raster ? (
+                <MapStatus text="Stitching campus…" />
+              ) : (
+                <CampusMapCanvas
+                  model={state.modelState.model}
+                  raster={state.raster}
+                  rendering={state.mapStyle}
+                  camera={state.camera}
+                  isCameraAnimated={state.isCameraAnimated}
+                  annotations={annotations}
+                  labels={state.labels}
+                  labelInsets={labelInsets}
+                  hazardAreas={state.hazardAreas}
+                  onCameraChange={actions.setCamera}
+                  onBackgroundTap={actions.clearSelection}
+                />
+              )
+            ) : (
+              <Suspense fallback={<MapStatus text="LOADING CAMPUS…" />}>
+                <CampusMapScene
+                  model={state.modelState.model}
+                  rendering={state.mapStyle === 'pixel3D' ? 'pixel' : state.mapStyle === 'inkDither' ? 'inkDither' : 'realistic'}
+                  camera={state.camera}
+                  isCameraAnimated={state.isCameraAnimated}
+                  annotations={annotations}
+                  labels={state.labels}
+                  labelInsets={labelInsets}
+                  hazardAreas={state.hazardAreas}
+                  onCameraChange={actions.setCamera}
+                  onBackgroundTap={actions.clearSelection}
+                />
+              </Suspense>
+            )
           ) : (
             <MapStatus text={state.modelState.status === 'loading' ? 'Loading campus…' : 'Campus map unavailable'} />
           )}
@@ -83,9 +182,9 @@ export function MapScreen() {
             allowsHitTesting={false}
           />
           <ZStack alignment="topLeading" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
-            <VStack padding={{ top: 'l', leading: 'm' }}>
-              {/* NATIVE: MapUserLocationButton() — see NATIVE_TODO.md */}
-              <Chip title={state.locationLabel} variant={state.isLocationLive ? 'filled' : 'outline'} onTap={actions.recenterOnUser} />
+            <VStack alignment="leading" spacing="xs" padding={{ top: 'l', leading: 'm' }}>
+              {/* EXPLORATION: map style switcher. Remove once a style is chosen. */}
+              <Chip title={state.mapStyleLabel} size="mini" onTap={actions.cycleMapStyle} />
             </VStack>
           </ZStack>
           <ZStack alignment="topTrailing" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
@@ -93,8 +192,49 @@ export function MapScreen() {
               <MapZoomControl onZoomIn={actions.zoomIn} onZoomOut={actions.zoomOut} />
             </VStack>
           </ZStack>
+          {state.showsPlacementPin && (
+            // The map's centre is the camera target, so the pin marks exactly the spot that will be sent.
+            // Swift: an overlay centred on the `Map`, reading `MapCameraUpdateContext.region.center` on `.onMapCameraChange`.
+            <ZStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
+              <MapReportPin label="Report spot" />
+            </ZStack>
+          )}
           <ZStack alignment="bottom" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
             <AnimatePresence mode="wait" initial={false}>
+              {state.report && (
+                <VStack
+                  key="report"
+                  frame={{ maxWidth: 'infinity' }}
+                  padding={{ horizontal: 'm', bottom: 'xl' }}
+                  initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1, transition: spring('reveal') }}
+                  exit={{ opacity: 0, y: 10, scale: 0.98, transition: spring('snappy') }}
+                >
+                  <SiteReportCard
+                    step={state.report.step}
+                    placeTitle={state.report.placeTitle}
+                    locationNote={state.report.locationNote}
+                    isSpotPinned={state.report.isSpotPinned}
+                    canChangeSpot={state.report.canChangeSpot}
+                    problems={state.report.problems}
+                    recipient={state.report.recipient}
+                    canSend={state.report.canSend}
+                    photoUrls={state.report.photoUrls}
+                    canAddPhoto={state.report.canAddPhoto}
+                    sentSummary={state.report.sentSummary}
+                    onToggle={actions.toggleReportProblem}
+                    onChangeSpot={actions.changeReportSpot}
+                    onConfirmSpot={actions.confirmReportSpot}
+                    onCancelSpot={actions.cancelReportSpot}
+                    onUseMyLocation={actions.useMyLocationForReport}
+                    onAddPhoto={() => photoInput.current?.click()}
+                    onRemovePhoto={actions.removeReportPhoto}
+                    onSend={actions.sendReport}
+                    onCancel={actions.closeReport}
+                    onDone={actions.closeReport}
+                  />
+                </VStack>
+              )}
               {state.card && (
                 <VStack
                   key={state.card.pinId}
@@ -115,7 +255,45 @@ export function MapScreen() {
                     onPrimary={actions.openDetails}
                     secondaryTitle="Directions"
                     onSecondary={actions.showDirections}
+                    isSecondaryEnabled={state.card.canGetDirections}
+                    alertNote={state.card.alertNote}
+                    openRequest={state.card.openRequest}
+                    onViewRequest={actions.viewOpenRequest}
+                    onRequestMaintenance={actions.requestMaintenanceForSelection}
                   />
+                </VStack>
+              )}
+              {state.issue && (
+                <VStack
+                  key={state.issue.reportId}
+                  frame={{ maxWidth: 'infinity' }}
+                  padding={{ horizontal: 'm', bottom: 'xl' }}
+                  initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1, transition: spring('reveal') }}
+                  exit={{ opacity: 0, y: 10, scale: 0.98, transition: spring('snappy') }}
+                >
+                  <SiteIssueCard
+                    eyebrow={state.issue.eyebrow}
+                    title={state.issue.title}
+                    subtitle={state.issue.subtitle}
+                    footnote={state.issue.footnote}
+                    photoUrl={state.issue.photoUrl}
+                    answer={state.issue.answer}
+                    checksNote={state.issue.checksNote}
+                    onAnswer={actions.answerIssue}
+                  />
+                </VStack>
+              )}
+              {state.showsReportButton && (
+                <VStack
+                  key="reportButton"
+                  frame={{ maxWidth: 'infinity' }}
+                  padding={{ horizontal: 'm', bottom: 'xl' }}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0, transition: spring('reveal') }}
+                  exit={{ opacity: 0, y: 10, transition: spring('snappy') }}
+                >
+                  <PillButton title="Request maintenance" size="large" fullWidth onTap={actions.startReport} />
                 </VStack>
               )}
             </AnimatePresence>
@@ -123,6 +301,8 @@ export function MapScreen() {
         </ZStack>
       </VStack>
       <VStack frame={{ height: 'tabBarClearance' }} />
+      {/* NATIVE: PhotosPicker / camera for report photos — see NATIVE_TODO.md. */}
+      <input ref={photoInput} type="file" accept="image/*" multiple hidden onChange={() => void onPhotosPicked()} />
     </VStack>
   );
 }

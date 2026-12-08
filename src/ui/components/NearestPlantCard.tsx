@@ -1,4 +1,4 @@
-import { HStack, Image, RemoteImage, Text, VStack, ZStack } from '../primitives';
+import { Divider, HStack, Image, RemoteImage, Spacer, Text, VStack, ZStack } from '../primitives';
 import type { GlyphArt } from '../glyphs';
 import { PillButton } from './PillButton';
 import { RaisedSurface } from './RaisedSurface';
@@ -18,6 +18,16 @@ export interface NearestPlantCardProps {
   onPrimary: () => void;
   secondaryTitle: string;
   onSecondary: () => void;
+  /** False greys out the secondary button, e.g. Directions under a weather alert. */
+  isSecondaryEnabled?: boolean;
+  /** Why the secondary button is off, e.g. "Flash Flood Warning. Directions are off until it ends.", or null. */
+  alertNote?: string | null;
+  /** An open maintenance request on this plant or animal, e.g. "Dry soil · Wilting · 1d ago", or null if there's none. */
+  openRequest?: string | null;
+  /** Opens "Is it still there?" for the open request. */
+  onViewRequest?: () => void;
+  /** Starts a maintenance request about this plant or animal. Without it the row is hidden. */
+  onRequestMaintenance?: () => void;
 }
 
 /** Floating card over the map. Figma: "Nearest card". */
@@ -32,6 +42,11 @@ export function NearestPlantCard({
   onPrimary,
   secondaryTitle,
   onSecondary,
+  isSecondaryEnabled = true,
+  alertNote = null,
+  openRequest = null,
+  onViewRequest,
+  onRequestMaintenance,
 }: NearestPlantCardProps) {
   return (
     <RaisedSurface cornerRadius="l" elevation="raised" frame={{ maxWidth: 'infinity' }} onTap={onPrimary} accessibilityLabel={title}>
@@ -79,8 +94,43 @@ export function NearestPlantCard({
         <HStack spacing="s" frame={{ maxWidth: 'infinity' }}>
           <PillButton title={primaryTitle} fullWidth onTap={onPrimary} />
           {/* Equal widths, like an HStack of two `.frame(maxWidth: .infinity)` buttons. */}
-          <PillButton title={secondaryTitle} variant="secondary" fullWidth onTap={onSecondary} />
+          <PillButton title={secondaryTitle} variant="secondary" fullWidth isEnabled={isSecondaryEnabled} onTap={onSecondary} />
         </HStack>
+        {alertNote && (
+          <Text style="footnote" color="alertSevere" frame={{ maxWidth: 'infinity' }}>
+            {alertNote}
+          </Text>
+        )}
+        {onRequestMaintenance && (
+          <>
+            <Divider />
+            {openRequest && onViewRequest ? (
+              <HStack spacing="s" frame={{ maxWidth: 'infinity' }}>
+                <VStack alignment="leading" spacing="xxxs" frame={{ maxWidth: 'infinity' }}>
+                  <Text style="caption2" tracking="label" color="care">
+                    Maintenance requested
+                  </Text>
+                  <Text style="footnote" color="secondary" lineLimit={1}>
+                    {openRequest}
+                  </Text>
+                </VStack>
+                <Text style="subheadline" weight="semibold" color="accent" onTap={onViewRequest} accessibilityLabel="Is it still there?">
+                  Still there?
+                </Text>
+              </HStack>
+            ) : (
+              <HStack spacing="s" frame={{ maxWidth: 'infinity' }}>
+                <Text style="footnote" color="secondary" lineLimit={1}>
+                  Something wrong here?
+                </Text>
+                <Spacer />
+                <Text style="subheadline" weight="semibold" color="accent" onTap={onRequestMaintenance}>
+                  Request maintenance
+                </Text>
+              </HStack>
+            )}
+          </>
+        )}
       </VStack>
     </RaisedSurface>
   );

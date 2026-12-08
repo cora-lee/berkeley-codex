@@ -1,36 +1,64 @@
 import { HStack, Text, VStack } from '../primitives';
-import type { PhotoSource } from '../../models/Photo';
-import type { PlantGlyph } from '../../models/Species';
+import type { PhotoSource, PhotoTag, PhotoTagStyle } from '../../models/Photo';
+import type { GlyphArt } from '../glyphs';
+import type { ColorToken } from '../tokens';
 import { PostHeader } from './PostHeader';
 import { PostPhoto } from './PostPhoto';
 import { PostActionBar } from './PostActionBar';
+import type { PhotoTagItem } from './PhotoTagLayer';
 
 export interface PostCardProps {
-  glyph: PlantGlyph;
+  /** Avatar art for the plant or animal; null shows "?". */
+  avatar: GlyphArt | null;
+  /** The plant's glyph tint, or the animal tint. */
+  tint: ColorToken;
   handle: string;
   location: string;
   photo: PhotoSource;
+  /** The plant's or animal's common name, shown on the photo. */
+  subjectName: string;
+  tags: PhotoTagItem[];
+  tagStyle: PhotoTagStyle;
   likesLine: string;
+  /** Handle of the person who took the photo, shown as "@handle" under the post. */
   author: string;
-  caption: string;
+  /** Text after the author's handle. Null when they wrote nothing: the handle shows on its own. */
+  caption: string | null;
+  /** Field-guide lines in secondary text, e.g. "Red berries · just starting". */
+  fieldLines: string[];
   postedAgo: string;
   isLiked: boolean;
   isBookmarked: boolean;
   onOpen: () => void;
+  onOpenTag: (tag: PhotoTag) => void;
   onLike: () => void;
   onDoubleTapLike: () => void;
   onBookmark: () => void;
+  /** Non-null while a graphic photo is covered. See `PostPhoto`. */
+  coverMessage: string | null;
+  onRevealPhoto: () => void;
 }
 
-/** An Instagram-style post: header, edge-to-edge square photo, actions, likes, caption. */
+/** An Instagram-style post: header, edge-to-edge square photo, actions, likes, caption, field lines. */
 export function PostCard(props: PostCardProps) {
   const noop = () => {};
   return (
     <VStack alignment="leading" spacing="none" frame={{ maxWidth: 'infinity' }}>
       <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', vertical: 's' }}>
-        <PostHeader glyph={props.glyph} handle={props.handle} subtitle={props.location} onOpen={props.onOpen} onMore={noop} />
+        <PostHeader avatar={props.avatar} handle={props.handle} subtitle={props.location} onOpen={props.onOpen} onMore={noop} />
       </VStack>
-      <PostPhoto photo={props.photo} onOpen={props.onOpen} onDoubleTap={props.onDoubleTapLike} />
+      <PostPhoto
+        photo={props.photo}
+        subjectName={props.subjectName}
+        subjectTint={props.tint}
+        tags={props.tags}
+        tagStyle={props.tagStyle}
+        onOpen={props.onOpen}
+        onOpenTag={props.onOpenTag}
+        onDoubleTap={props.onDoubleTapLike}
+        coverMessage={props.coverMessage}
+        onReveal={props.onRevealPhoto}
+      />
       <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', top: 's', bottom: 'l' }}>
         <PostActionBar
           isLiked={props.isLiked}
@@ -45,12 +73,24 @@ export function PostCard(props: PostCardProps) {
         </Text>
         <HStack spacing="xxs" alignment="firstTextBaseline">
           <Text style="subheadline">
-            <b>{props.author}</b> {props.caption}
+            <b>@{props.author}</b>
+            {props.caption !== null && ` ${props.caption}`}
           </Text>
         </HStack>
+        {props.fieldLines.map((line) => (
+          <Text key={line} style="subheadline" color="secondary">
+            {line}
+          </Text>
+        ))}
         <Text style="caption" color="secondary">
           {props.postedAgo}
         </Text>
+        {/* Creative Commons attribution, which must stay visible; kept off the photo. */}
+        {props.photo.kind === 'remote' && (
+          <Text style="caption2" color="tertiary" lineLimit={1} frame={{ maxWidth: 'infinity' }}>
+            {props.photo.credit}
+          </Text>
+        )}
       </VStack>
     </VStack>
   );

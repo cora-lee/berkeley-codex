@@ -15,12 +15,19 @@ import { CameraScreen } from './CameraScreen';
 import { AnimalDetailScreen } from './AnimalDetailScreen';
 import { PlantDetailScreen } from './PlantDetailScreen';
 import { CollectibleCardScreen } from './CollectibleCardScreen';
+import { ProfilePhotoScreen } from './ProfilePhotoScreen';
+import { EventsScreen } from './EventsScreen';
+import { EventDetailScreen } from './EventDetailScreen';
+import { SunsetDetailScreen } from './SunsetDetailScreen';
+import { EventComposerScreen } from './EventComposerScreen';
+import { PhotoPostScreen } from './PhotoPostScreen';
 
-const tabs: AppTab[] = ['feed', 'map', 'codex'];
+const tabs: AppTab[] = ['feed', 'map', 'events', 'codex'];
 
 const tabRoots: Record<AppTab, () => JSX.Element> = {
   feed: FeedScreen,
   map: MapScreen,
+  events: EventsScreen,
   codex: CodexScreen,
 };
 
@@ -30,6 +37,12 @@ function destination(route: Route) {
       return <PlantDetailScreen speciesId={route.speciesId} />;
     case 'animalDetail':
       return <AnimalDetailScreen animalId={route.animalId} />;
+    case 'eventDetail':
+      return <EventDetailScreen eventId={route.eventId} />;
+    case 'sunsetDetail':
+      return <SunsetDetailScreen />;
+    case 'photoPost':
+      return <PhotoPostScreen profile={route.profile} photoId={route.photoId} />;
   }
 }
 
@@ -105,8 +118,13 @@ export function RootView() {
         )}
       </AnimatePresence>
       <CollectibleCardScreen />
+      <ProfilePhotoScreen />
       <FullScreenCover isPresented={state.isCameraPresented}>
         <CameraScreen />
+      </FullScreenCover>
+      {/* NATIVE: `.sheet(item:)` with `.presentationDetents([.large])` — see NATIVE_TODO.md */}
+      <FullScreenCover isPresented={state.isEventComposerPresented}>
+        <EventComposerScreen />
       </FullScreenCover>
     </ZStack>
   );

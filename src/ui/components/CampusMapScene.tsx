@@ -1,117 +1,137 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { animate, useMotionValue, type MotionValue } from 'framer-motion';
-import { useGesture } from '@use-gesture/react';
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import type { CampusModel, CampusPath, MapCamera, MapPoint } from '../../models/CampusMap';
-import type { ColorToken } from '../tokens';
-import { spring } from '../motion';
-import { clampCamera, panned } from '../../logic/campusMap';
+import type { CampusLabel, CampusModel, CampusPath, MapCamera, MapPoint } from '../../models/CampusMap';
+import { colors, mapHazardEdgeOpacity, mapHazardFillOpacity, metrics, type ColorToken } from '../tokens';
+import type { HazardTone, MapHazardOverlay } from '../../models/WeatherAlert';
+import { hazardOutline } from '../../logic/weatherAlert';
+import { FIELD_OF_VIEW, metersPerPoint } from '../../logic/campusMap';
+import { scatterTrees, segments } from '../../logic/campusRaster';
+import { placeAnnotation, useMapCamera, type MapAnnotation } from './useMapCamera';
+import { MapAnnotationLayer } from './MapAnnotationLayer';
+import { annotationRect, MapLabelLayer, NO_LABEL_INSETS, updateMapLabels, type MapLabelInsets } from './MapLabelLayer';
+import type { ScreenRect } from '../../logic/campusLabels';
 
-/** Swift: `Annotation(coordinate:anchor:) { content }` inside `Map { }`. */
-export interface MapAnnotation {
-  id: string;
-  position: MapPoint;
-  /** Which point of the content sits on the coordinate. */
-  anchor: 'bottom' | 'center';
-  content: ReactNode;
-}
+export type { MapAnnotation } from './useMapCamera';
+
+/**
+ * How the 3D scene is shaded.
+ * - `realistic`: smooth lighting and soft shadows.
+ * - `pixel`: EXPLORATION. Low-resolution render scaled up with hard pixels, three-step toon shading, hard shadows.
+ * - `inkDither`: EXPLORATION. The light-mode scene reduced to ink dots on paper with an ordered (Bayer) dither,
+ *   inverted in dark mode like the app's other dither art.
+ */
+export type CampusSceneRendering = 'realistic' | 'pixel' | 'inkDither';
 
 export interface CampusMapSceneProps {
   model: CampusModel;
+  rendering: CampusSceneRendering;
   camera: MapCamera;
   /** When true the camera springs to `camera`; otherwise it jumps (gesture updates). */
   isCameraAnimated: boolean;
   annotations: MapAnnotation[];
+  /** Building names, highest priority first. */
+  labels: CampusLabel[];
+  /** Map edges covered by floating controls; names stay clear of them. */
+  labelInsets?: MapLabelInsets;
+  /** Areas to avoid under a weather alert, shaded over the ground. */
+  hazardAreas?: MapHazardOverlay[];
   onCameraChange: (camera: MapCamera) => void;
   onBackgroundTap: () => void;
 }
 
-const FIELD_OF_VIEW = 36;
+const NO_HAZARDS: MapHazardOverlay[] = [];
 
 /**
  * Extruded OpenStreetMap campus rendered with three.js.
  *
  * NATIVE: MapKit `Map(position:)` with `.mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))`
- * gives real 3D buildings, gestures and annotations for free — see NATIVE_TODO.md. Annotation layout here is the one
- * place that positions views by coordinate, because that is exactly what MapKit annotations do.
+ * gives real 3D buildings, gestures and annotations for free — see NATIVE_TODO.md. The pixel and dither renderings
+ * would need a custom Metal layer (or a `.layerEffect` shader over a `MapSnapshotter` image) natively.
  */
 export function CampusMapScene({
   model,
+  rendering,
   camera,
   isCameraAnimated,
   annotations,
+  labels,
+  labelInsets = NO_LABEL_INSETS,
+  hazardAreas = NO_HAZARDS,
   onCameraChange,
   onBackgroundTap,
 }: CampusMapSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
-  const annotationRefs = useRef(new Map<string, HTMLDivElement>());
+  const annotationNodes = useRef(new Map<string, HTMLDivElement>());
   const annotationsRef = useRef(annotations);
   annotationsRef.current = annotations;
-  const metersPerPointRef = useRef(1);
+  const labelNodes = useRef(new Map<string, HTMLDivElement>());
+  const labelsRef = useRef(labels);
+  labelsRef.current = labels;
+  const labelInsetsRef = useRef(labelInsets);
+  labelInsetsRef.current = labelInsets;
+  const hazardAreasRef = useRef(hazardAreas);
+  hazardAreasRef.current = hazardAreas;
+  const hazardLayer = useRef<HazardLayer | null>(null);
+  // Areas change rarely; rebuild them only when the set does, not on every render.
+  const hazardKey = hazardAreas.map((area) => `${area.id}:${area.tone}`).join('|');
 
-  // Camera fields as motion values, so programmatic changes spring and gestures stay direct.
-  const centerX = useMotionValue(camera.center.x);
-  const centerY = useMotionValue(camera.center.y);
-  const distance = useMotionValue(camera.distance);
-  const heading = useMotionValue(camera.heading);
-  const pitch = useMotionValue(camera.pitch);
+  const { values, metersPerPointRef } = useMapCamera({ camera, isCameraAnimated, containerRef, canvasHostRef, onCameraChange, onBackgroundTap });
+  const { centerX, centerY, distance, heading, pitch } = values;
 
-  useEffect(() => {
-    const targets: [MotionValue<number>, number][] = [
-      [centerX, camera.center.x],
-      [centerY, camera.center.y],
-      [distance, camera.distance],
-      [heading, nearestAngle(heading.get(), camera.heading)],
-      [pitch, camera.pitch],
-    ];
-    if (!isCameraAnimated) {
-      targets.forEach(([value, target]) => value.jump(target));
-      return;
-    }
-    const controls = targets.map(([value, target]) => animate(value, target, spring('smooth')));
-    return () => controls.forEach((c) => c.stop());
-  }, [camera, isCameraAnimated, centerX, centerY, distance, heading, pitch]);
-
-  // Build the scene once per model and run the render loop.
+  // Build the scene once per model and rendering, and run the render loop.
   useEffect(() => {
     const host = canvasHostRef.current;
     const container = containerRef.current;
     if (!host || !container) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const pixelScale = rendering === 'pixel' ? metrics.mapPixel3DScale : rendering === 'inkDither' ? metrics.mapInkDitherScale : null;
+    const renderer = new THREE.WebGLRenderer({ antialias: pixelScale === null, alpha: false });
+    renderer.setPixelRatio(pixelScale === null ? Math.min(window.devicePixelRatio, 2) : 1 / pixelScale);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = pixelScale === null ? THREE.PCFSoftShadowMap : THREE.BasicShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
+    renderer.domElement.style.imageRendering = pixelScale === null ? 'auto' : 'pixelated';
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
     const view = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 6000);
-    const palette = buildPalette();
+    const palette = buildPalette(rendering === 'pixel' ? 'toon' : 'standard');
     const built = buildCampus(scene, model, palette.materials);
+    const hazards = createHazardLayer(scene);
+    hazards.sync(hazardAreasRef.current);
+    hazardLayer.current = hazards;
+    const dither = rendering === 'inkDither' ? createDitherPass() : null;
 
+    // The dither works from the light palette and swaps ink and paper in dark mode, like the app's other dither art.
+    const readToken = (token: ColorToken) => getComputedStyle(container).getPropertyValue(`--color-${token}`).trim() || '#888888';
+    const sceneColor = (token: PaletteToken) => (dither ? colors.light[token] : readToken(token));
     let schemeKey = '';
     const applyColors = () => {
-      const read = (token: ColorToken) => getComputedStyle(container).getPropertyValue(`--color-${token}`).trim() || '#888888';
-      const key = paletteTokens.map(read).join('|');
+      const hazardColor = (token: HazardColorToken) => (dither ? colors.light[token] : readToken(token));
+      const key = [...paletteTokens.map(sceneColor), ...hazardColorTokens.map(hazardColor), readToken('primary'), readToken('background')].join('|');
       if (key === schemeKey) return;
       schemeKey = key;
-      for (const token of paletteTokens) palette.colors[token].set(read(token));
+      hazards.setColors(hazardColor('mapHazardSevere'), hazardColor('mapHazardCaution'));
+      for (const token of paletteTokens) palette.colors[token].set(sceneColor(token));
       scene.background = palette.colors.mapGround;
       scene.fog = new THREE.Fog(palette.colors.mapGround.getHex(), 900, 2600);
+      dither?.setInk(readToken('primary'), readToken('background'));
     };
     applyColors();
 
+    const bufferSize = new THREE.Vector2();
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = host;
       if (!w || !h) return;
       renderer.setSize(w, h, false);
       view.aspect = w / h;
       view.updateProjectionMatrix();
+      renderer.getDrawingBufferSize(bufferSize);
+      dither?.setSize(bufferSize.x, bufferSize.y);
     };
     resize();
     const observer = new ResizeObserver(resize);
@@ -135,83 +155,61 @@ export function CampusMapScene({
       // The camera sits behind the center along the heading, raised by the pitch.
       view.position.set(target.x - Math.sin(h) * Math.sin(p) * d, Math.cos(p) * d, target.z + Math.cos(h) * Math.sin(p) * d);
       view.lookAt(target);
-      metersPerPointRef.current = (2 * d * Math.tan((FIELD_OF_VIEW * Math.PI) / 360)) / height;
+      metersPerPointRef.current = metersPerPoint(d, height);
       built.sun.position.set(target.x - 380, 620, target.z + 160);
       built.sun.target.position.copy(target);
 
-      renderer.render(scene, view);
+      if (dither) dither.render(renderer, scene, view);
+      else renderer.render(scene, view);
 
+      const obstacles: ScreenRect[] = [];
       for (const annotation of annotationsRef.current) {
-        const node = annotationRefs.current.get(annotation.id);
+        const node = annotationNodes.current.get(annotation.id);
         if (!node) continue;
         projected.set(annotation.position.x, 0, -annotation.position.y).project(view);
-        const visible = projected.z < 1 && Math.abs(projected.x) < 1.3 && Math.abs(projected.y) < 1.3;
-        const sx = ((projected.x + 1) / 2) * width;
-        const sy = ((1 - projected.y) / 2) * height;
-        node.style.visibility = visible ? 'visible' : 'hidden';
-        node.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, ${annotation.anchor === 'bottom' ? '-100%' : '-50%'})`;
-        // Nearer annotations draw on top.
-        node.style.zIndex = String(Math.round((1 - projected.z) * 100000));
+        const isVisible = projected.z < 1 && Math.abs(projected.x) < 1.3 && Math.abs(projected.y) < 1.3;
+        const x = ((projected.x + 1) / 2) * width;
+        const y = ((1 - projected.y) / 2) * height;
+        if (isVisible) obstacles.push(annotationRect(node, x, y, annotation.anchor));
+        placeAnnotation(node, x, y, annotation.anchor, isVisible, projected.z);
       }
+
+      // Names sit on the roof. Buildings further back look smaller, so their footprint is judged at their own depth.
+      updateMapLabels({
+        labels: labelsRef.current,
+        nodes: labelNodes.current,
+        project: (label) => {
+          projected.set(label.position.x, label.elevation, -label.position.y);
+          const depth = projected.distanceTo(view.position);
+          projected.project(view);
+          if (projected.z >= 1) return null;
+          return { x: ((projected.x + 1) / 2) * width, y: ((1 - projected.y) / 2) * height, scale: d / depth };
+        },
+        obstacles,
+        width,
+        height,
+        insets: labelInsetsRef.current,
+        metersPerPoint: metersPerPointRef.current,
+      });
     };
     tick();
 
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      hazards.dispose();
+      hazardLayer.current = null;
       built.dispose();
       palette.dispose();
+      dither?.dispose();
       renderer.dispose();
       host.removeChild(renderer.domElement);
     };
-  }, [model, centerX, centerY, distance, heading, pitch]);
+  }, [model, rendering, centerX, centerY, distance, heading, pitch, metersPerPointRef]);
 
-  const current = (): MapCamera => ({
-    center: { x: centerX.get(), y: centerY.get() },
-    distance: distance.get(),
-    heading: heading.get(),
-    pitch: pitch.get(),
-  });
-
-  useGesture(
-    {
-      onDrag: ({ delta: [dx, dy], pinching, tap, event, last, shiftKey }) => {
-        if (tap) {
-          if (event.target === canvasHostRef.current?.firstChild) onBackgroundTap();
-          return;
-        }
-        if (pinching || last) return;
-        // Shift-drag on desktop stands in for the two-finger rotate / tilt of the native map.
-        if (shiftKey) {
-          onCameraChange(clampCamera({ ...current(), heading: heading.get() - dx * 0.4, pitch: pitch.get() + dy * 0.25 }));
-          return;
-        }
-        onCameraChange(panned(current(), dx, dy, metersPerPointRef.current));
-      },
-      onPinch: ({ da: [d, a], first, memo }) => {
-        const start = first || !memo ? { camera: current(), d, a } : (memo as { camera: MapCamera; d: number; a: number });
-        onCameraChange(
-          clampCamera({
-            ...start.camera,
-            distance: (start.camera.distance * start.d) / Math.max(d, 1),
-            heading: start.camera.heading - (a - start.a),
-          }),
-        );
-        return start;
-      },
-      onWheel: ({ delta: [, dy], ctrlKey }) => {
-        onCameraChange(clampCamera({ ...current(), distance: distance.get() * Math.exp(dy * (ctrlKey ? 0.01 : 0.0015)) }));
-      },
-    },
-    {
-      target: containerRef,
-      eventOptions: { passive: false },
-      // No pointer capture, so a tap on an annotation still lands on the annotation.
-      drag: { filterTaps: true, pointer: { touch: true, capture: false } },
-      wheel: { preventDefault: true },
-      pinch: { preventDefault: true },
-    },
-  );
+  useEffect(() => {
+    hazardLayer.current?.sync(hazardAreasRef.current);
+  }, [hazardKey]);
 
   return (
     <div
@@ -219,26 +217,11 @@ export function CampusMapScene({
       style={{ position: 'relative', flex: '1 1 0', alignSelf: 'stretch', minHeight: 0, overflow: 'hidden', touchAction: 'none' }}
     >
       <div ref={canvasHostRef} style={{ width: '100%', height: '100%' }} />
-      {annotations.map((annotation) => (
-        <div
-          key={annotation.id}
-          ref={(node) => {
-            if (node) annotationRefs.current.set(annotation.id, node);
-            else annotationRefs.current.delete(annotation.id);
-          }}
-          style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden', willChange: 'transform' }}
-        >
-          {annotation.content}
-        </div>
-      ))}
+      {/* Dither crowds a halo, so its names sit on a solid tag. */}
+      <MapLabelLayer labels={labels} backdrop={rendering === 'inkDither' ? 'plate' : 'halo'} nodesRef={labelNodes} />
+      <MapAnnotationLayer annotations={annotations} nodesRef={annotationNodes} />
     </div>
   );
-}
-
-/** Keeps heading animations on the short way round. */
-function nearestAngle(from: number, to: number): number {
-  const delta = ((((to - from) % 360) + 540) % 360) - 180;
-  return from + delta;
 }
 
 // ─── Scene construction ──────────────────────────────────────────────────────
@@ -256,10 +239,23 @@ const paletteTokens = [
 
 type PaletteToken = (typeof paletteTokens)[number];
 
-function buildPalette() {
+/** Three flat light bands, sampled without filtering: the "cel" look of the pixel rendering. */
+function toonBands(): THREE.DataTexture {
+  const bands = new THREE.DataTexture(new Uint8Array([110, 185, 255]), 3, 1, THREE.RedFormat);
+  bands.minFilter = THREE.NearestFilter;
+  bands.magFilter = THREE.NearestFilter;
+  bands.needsUpdate = true;
+  return bands;
+}
+
+function buildPalette(shading: 'standard' | 'toon') {
   const colors = Object.fromEntries(paletteTokens.map((t) => [t, new THREE.Color()])) as Record<PaletteToken, THREE.Color>;
-  const standard = (token: PaletteToken, extra: THREE.MeshStandardMaterialParameters = {}) => {
-    const material = new THREE.MeshStandardMaterial({ roughness: 1, ...extra });
+  const gradientMap = shading === 'toon' ? toonBands() : null;
+  const make = (token: PaletteToken, extra: THREE.MeshStandardMaterialParameters = {}) => {
+    const { roughness: _roughness, flatShading: _flat, ...shared } = extra;
+    const material = gradientMap
+      ? new THREE.MeshToonMaterial({ ...shared, gradientMap })
+      : new THREE.MeshStandardMaterial({ roughness: 1, ...extra });
     // Share the palette Color object, so recoloring `colors` re-themes the whole scene.
     material.color = colors[token];
     return material;
@@ -271,22 +267,25 @@ function buildPalette() {
     side: THREE.DoubleSide,
   });
   const materials = {
-    ground: standard('mapGround'),
-    lawn: standard('mapLawn', offset(1)),
-    woods: standard('mapWoods', offset(1)),
-    road: standard('mapRoad', offset(3)),
-    service: standard('mapRoad', offset(3)),
-    walkway: standard('mapWalkway', offset(4)),
-    steps: standard('mapWalkway', offset(4)),
-    water: standard('mapWater', offset(2)),
-    roof: standard('mapRoof', { roughness: 0.85 }),
-    wall: standard('mapWall'),
-    tree: standard('mapWoods', { flatShading: true }),
+    ground: make('mapGround'),
+    lawn: make('mapLawn', offset(1)),
+    woods: make('mapWoods', offset(1)),
+    road: make('mapRoad', offset(3)),
+    service: make('mapRoad', offset(3)),
+    walkway: make('mapWalkway', offset(4)),
+    steps: make('mapWalkway', offset(4)),
+    water: make('mapWater', offset(2)),
+    roof: make('mapRoof', { roughness: 0.85 }),
+    wall: make('mapWall'),
+    tree: make('mapWoods', { flatShading: true }),
   };
   return {
     colors,
     materials,
-    dispose: () => Object.values(materials).forEach((m) => m.dispose()),
+    dispose: () => {
+      Object.values(materials).forEach((m) => m.dispose());
+      gradientMap?.dispose();
+    },
   };
 }
 
@@ -340,11 +339,12 @@ function buildCampus(scene: THREE.Scene, model: CampusModel, materials: Material
     add(geometry, [materials.roof, materials.wall], (m) => {
       m.castShadow = true;
       m.receiveShadow = true;
+      m.layers.enable(OUTLINE_LAYER);
     });
   }
 
   // Trees: low-poly crowns scattered through wooded spaces and lawn edges, placed deterministically.
-  const treePositions = model.spaces.flatMap((space) => scatter(space.outline, space.kind === 'woods' ? 900 : 4200, space.id));
+  const treePositions = model.spaces.flatMap((space) => scatterTrees(space, space.kind === 'woods' ? 900 : 4200));
   const crown = new THREE.IcosahedronGeometry(1, 0);
   geometries.push(crown);
   const trees = new THREE.InstancedMesh(crown, materials.tree, treePositions.length);
@@ -365,21 +365,81 @@ function buildCampus(scene: THREE.Scene, model: CampusModel, materials: Material
   };
 }
 
+// ─── Weather-alert areas ─────────────────────────────────────────────────────
+
+const hazardColorTokens = ['mapHazardSevere', 'mapHazardCaution'] as const satisfies readonly ColorToken[];
+type HazardColorToken = (typeof hazardColorTokens)[number];
+
+/** Just above the paths, so the shading lies over them rather than under. */
+const HAZARD_HEIGHT = 0.3;
+
+interface HazardLayer {
+  sync: (areas: MapHazardOverlay[]) => void;
+  setColors: (severe: string, caution: string) => void;
+  dispose: () => void;
+}
+
+/** Translucent fills with a solid edge, kept in their own group so they can change without rebuilding the campus. */
+function createHazardLayer(scene: THREE.Scene): HazardLayer {
+  const group = new THREE.Group();
+  scene.add(group);
+  const fill = (tone: HazardTone) =>
+    new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: mapHazardFillOpacity,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -6,
+      polygonOffsetUnits: -6,
+      name: tone,
+    });
+  const edge = () => new THREE.LineBasicMaterial({ transparent: true, opacity: mapHazardEdgeOpacity, depthWrite: false });
+  const fills: Record<HazardTone, THREE.MeshBasicMaterial> = { severe: fill('severe'), caution: fill('caution') };
+  const edges: Record<HazardTone, THREE.LineBasicMaterial> = { severe: edge(), caution: edge() };
+  let geometries: THREE.BufferGeometry[] = [];
+
+  const clear = () => {
+    group.clear();
+    geometries.forEach((g) => g.dispose());
+    geometries = [];
+  };
+
+  return {
+    sync: (areas) => {
+      clear();
+      for (const area of areas) {
+        const outline = hazardOutline(area.shape);
+        const surface = flatShape(outline);
+        const rim = new THREE.BufferGeometry().setFromPoints(outline.map((p) => new THREE.Vector3(p.x, HAZARD_HEIGHT, -p.y)));
+        geometries.push(surface, rim);
+        const mesh = new THREE.Mesh(surface, fills[area.tone]);
+        mesh.position.y = HAZARD_HEIGHT;
+        mesh.renderOrder = 1;
+        const line = new THREE.LineLoop(rim, edges[area.tone]);
+        line.renderOrder = 2;
+        group.add(mesh, line);
+      }
+    },
+    setColors: (severe, caution) => {
+      fills.severe.color.set(severe);
+      edges.severe.color.set(severe);
+      fills.caution.color.set(caution);
+      edges.caution.color.set(caution);
+    },
+    dispose: () => {
+      clear();
+      scene.remove(group);
+      [...Object.values(fills), ...Object.values(edges)].forEach((m) => m.dispose());
+    },
+  };
+}
+
 /** Polygon lying on the ground. World x = east, world z = −north. */
 function flatShape(outline: MapPoint[]): THREE.BufferGeometry {
   const geometry = new THREE.ShapeGeometry(new THREE.Shape(outline.map((p) => new THREE.Vector2(p.x, p.y))));
   geometry.rotateX(-Math.PI / 2);
   return geometry;
-}
-
-/** Consecutive point pairs: segments of a polyline, or edges of a closed polygon. */
-function segments(points: MapPoint[], closed: boolean): [MapPoint, MapPoint][] {
-  const pairs: [MapPoint, MapPoint][] = [];
-  points.forEach((point, i) => {
-    const next = points[i + 1] ?? (closed ? points[0] : undefined);
-    if (next) pairs.push([point, next]);
-  });
-  return pairs;
 }
 
 /** Flat strips along polylines (paths, the creek). */
@@ -411,37 +471,141 @@ function ribbon(lines: MapPoint[][], width: number, y: number): THREE.BufferGeom
   return geometry;
 }
 
-interface TreeSpot extends MapPoint {
-  size: number;
-}
+// ─── Ink dither pass ─────────────────────────────────────────────────────────
 
-/** Deterministic points inside a polygon, one per `areaPerTree` square meters. */
-function scatter(outline: MapPoint[], areaPerTree: number, seed: string): TreeSpot[] {
-  const xs = outline.map((p) => p.x);
-  const ys = outline.map((p) => p.y);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-  const count = Math.min(40, Math.floor(polygonArea(outline) / areaPerTree));
-  let state = [...seed].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-  const random = () => ((state = (state * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const spots: TreeSpot[] = [];
-  for (let attempt = 0; spots.length < count && attempt < count * 8; attempt++) {
-    const point = { x: minX + random() * (maxX - minX), y: minY + random() * (maxY - minY) };
-    if (contains(outline, point)) spots.push({ ...point, size: 4 + random() * 4 });
-  }
-  return spots;
-}
+// Only three ink tones, so whole surfaces read as one flat pattern instead of a gradient of textures.
+// Ground, paths and roofs stay bare paper; outlines carry the building shapes.
+/** Luma below this (sunlit walls, shadows on the ground) gets the light tone. Ground and roofs sit around 0.74–0.88. */
+const DITHER_LIGHT_LUMA = 0.7;
+/** Luma below this (walls facing away, deep shadow) gets the mid tone. */
+const DITHER_MID_LUMA = 0.55;
+/** Ink coverage of each tone, in sixteenths of the 4×4 Bayer cell: a sparse even stipple, never a solid crosshatch. */
+const DITHER_TONES = { vegetation: 2 / 16, light: 3 / 16, mid: 5 / 16 };
+/** Green tint (G minus the larger of R and B) that marks lawns and woods, which are as bright as roofs. */
+const DITHER_VEGETATION_TINT = 0.025;
+/** Relative depth kink in the buildings-only pass that draws an outline: silhouettes and roof edges. */
+const DITHER_EDGE_THRESHOLD = 0.012;
+/** Scene layer holding just the buildings, rendered on their own so paths and lawns never draw outlines. */
+const OUTLINE_LAYER = 1;
 
-function polygonArea(points: MapPoint[]): number {
-  const sum = segments(points, true).reduce((total, [a, b]) => total + a.x * b.y - b.x * a.y, 0);
-  return Math.abs(sum / 2);
-}
+/**
+ * Renders the scene off screen, then redraws it as ink on paper: a few flat stipple tones through a 4×4 Bayer
+ * matrix, plus outlines found in the depth buffer of a second, buildings-only render.
+ */
+function createDitherPass() {
+  const nearest = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
+  const target = new THREE.WebGLRenderTarget(1, 1, nearest);
+  const outlineTarget = new THREE.WebGLRenderTarget(1, 1, { ...nearest, depthTexture: new THREE.DepthTexture(1, 1) });
+  const ink = new THREE.Color();
+  const paper = new THREE.Color();
+  const texel = new THREE.Vector2(1, 1);
+  const cameraNear = { value: 1 };
+  const cameraFar = { value: 1000 };
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      tScene: { value: target.texture },
+      tDepth: { value: outlineTarget.depthTexture },
+      texel: { value: texel },
+      cameraNear,
+      cameraFar,
+      ink: { value: ink },
+      paper: { value: paper },
+      lightLuma: { value: DITHER_LIGHT_LUMA },
+      midLuma: { value: DITHER_MID_LUMA },
+      tones: { value: new THREE.Vector3(DITHER_TONES.vegetation, DITHER_TONES.light, DITHER_TONES.mid) },
+      vegetationTint: { value: DITHER_VEGETATION_TINT },
+      edgeThreshold: { value: DITHER_EDGE_THRESHOLD },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      #include <packing>
+      uniform sampler2D tScene;
+      uniform sampler2D tDepth;
+      uniform vec2 texel;
+      uniform float cameraNear;
+      uniform float cameraFar;
+      uniform vec3 ink;
+      uniform vec3 paper;
+      uniform float lightLuma;
+      uniform float midLuma;
+      uniform vec3 tones;
+      uniform float vegetationTint;
+      uniform float edgeThreshold;
+      varying vec2 vUv;
+      float bayer(vec2 p) {
+        int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+        ivec2 i = ivec2(mod(p, 4.0));
+        return (float(m[i.x + i.y * 4]) + 0.5) / 16.0;
+      }
+      // 1/distance is linear across any flat surface on screen, so its Laplacian is zero on planes
+      // and spikes only at silhouettes and creases.
+      float inverseDepth(vec2 uv) {
+        float viewZ = perspectiveDepthToViewZ(texture2D(tDepth, uv).x, cameraNear, cameraFar);
+        return 1.0 / max(-viewZ, cameraNear);
+      }
+      void main() {
+        float c = inverseDepth(vUv);
+        float kink = 4.0 * c
+          - inverseDepth(vUv + vec2(texel.x, 0.0)) - inverseDepth(vUv - vec2(texel.x, 0.0))
+          - inverseDepth(vUv + vec2(0.0, texel.y)) - inverseDepth(vUv - vec2(0.0, texel.y));
+        // Only the nearer side of an edge inks, so lines stay one dot wide and hug the building.
+        if (kink / c > edgeThreshold) {
+          gl_FragColor = vec4(ink, 1.0);
+          #include <colorspace_fragment>
+          return;
+        }
 
-function contains(points: MapPoint[], p: MapPoint): boolean {
-  return segments(points, true).reduce((inside, [a, b]) => {
-    const crosses = a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x;
-    return crosses ? !inside : inside;
-  }, false);
+        vec3 shade = pow(texture2D(tScene, vUv).rgb, vec3(1.0 / 2.2));
+        float luma = dot(shade, vec3(0.299, 0.587, 0.114));
+        float amount = 0.0;
+        if (shade.g - max(shade.r, shade.b) > vegetationTint) amount = tones.x;
+        if (luma < lightLuma) amount = max(amount, tones.y);
+        if (luma < midLuma) amount = tones.z;
+        gl_FragColor = vec4(mix(paper, ink, step(bayer(gl_FragCoord.xy), amount)), 1.0);
+        #include <colorspace_fragment>
+      }
+    `,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  const quadScene = new THREE.Scene();
+  quadScene.add(quad);
+  const quadCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  return {
+    setInk: (inkColor: string, paperColor: string) => {
+      ink.set(inkColor);
+      paper.set(paperColor);
+    },
+    setSize: (width: number, height: number) => {
+      target.setSize(width, height);
+      outlineTarget.setSize(width, height);
+      texel.set(1 / width, 1 / height);
+    },
+    render: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) => {
+      cameraNear.value = camera.near;
+      cameraFar.value = camera.far;
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      // Lights stay on the default layer, so this pass skips lighting and shadows: it only needs depth.
+      camera.layers.set(OUTLINE_LAYER);
+      renderer.setRenderTarget(outlineTarget);
+      renderer.render(scene, camera);
+      camera.layers.set(0);
+      renderer.setRenderTarget(null);
+      renderer.render(quadScene, quadCamera);
+    },
+    dispose: () => {
+      target.dispose();
+      outlineTarget.depthTexture?.dispose();
+      outlineTarget.dispose();
+      material.dispose();
+      quad.geometry.dispose();
+    },
+  };
 }

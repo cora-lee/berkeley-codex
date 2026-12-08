@@ -9,6 +9,8 @@ export const springs = {
   snappy: { response: 0.25, dampingFraction: 0.7 },
   /** Default UI movement: tab pill, chips. */
   smooth: { response: 0.4, dampingFraction: 0.85 },
+  /** Paging between photos: settles quickly without overshoot, like `TabView` paging. */
+  pager: { response: 0.35, dampingFraction: 0.9 },
   /** Navigation push / pop. */
   navigation: { response: 0.45, dampingFraction: 0.92 },
   /** Sheet / full screen cover presentation. */

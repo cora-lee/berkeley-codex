@@ -3,7 +3,7 @@ import type { CollectionStatus } from './CodexEntry';
 import type { GeoCoordinate } from './CampusMap';
 
 /** Swift: `enum AnimalGlyph: String` — one stitch illustration each. */
-export type AnimalGlyph = 'raccoon' | 'squirrel' | 'crow' | 'turkey' | 'deer' | 'hummingbird' | 'owl' | 'skunk';
+export type AnimalGlyph = 'raccoon' | 'squirrel' | 'crow' | 'turkey' | 'deer' | 'hummingbird' | 'owl' | 'skunk' | 'bear';
 
 /** An animal in the campus codex. Swift: `struct Animal: Identifiable`. */
 export interface Animal {

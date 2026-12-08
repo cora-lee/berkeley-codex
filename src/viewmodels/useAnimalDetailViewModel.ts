@@ -1,6 +1,7 @@
 import { useAppStore } from './AppStore';
+import { makePhotoPostRoute } from './useRootViewModel';
 import { SEASONS, seasonLabel } from '../logic/plantGuide';
-import { animalPhotos } from '../logic/animalPhotoData';
+import { animalPhotos, coverableAnimalPhotos } from '../logic/animalPhotoData';
 import { seedAnimalSightings } from '../logic/animalData';
 import { formatCodexTag } from '../logic/codex';
 import { stitchAnimal, type GlyphArt } from '../ui/glyphs';
@@ -8,6 +9,9 @@ import { assets } from '../ui/assets';
 import type { Season } from '../models/PlantGuide';
 import type { DetailRowData } from '../models/DetailRow';
 import type { StatusContent, GridPhotoContent, HighlightContent, ProfileStatContent } from './usePlantDetailViewModel';
+import type { CalendarPhotoContent } from './usePhotoCalendarViewModel';
+import { calendarDay } from '../logic/demoTimeline';
+import { monthOf } from '../logic/seasonality';
 
 const AVATAR_ART_SIZE = 40;
 
@@ -34,6 +38,8 @@ export function useAnimalDetailViewModel(animalId: string) {
   const entry = state.animalCodex.find((e) => e.animalId === animalId);
   const isCollected = entry?.status === 'collected';
   const photos = animalPhotos(animalId);
+  // Avatar and season circles stand for the animal on their own, so they never use a covered photo.
+  const coverPhotos = coverableAnimalPhotos(animalId);
   const pinCount = seedAnimalSightings.filter((s) => s.animalId === animalId).length;
 
   const art: GlyphArt | null = animal?.glyph
@@ -44,11 +50,21 @@ export function useAnimalDetailViewModel(animalId: string) {
     : null;
 
   const highlights: HighlightContent[] = SEASONS.map((season) => {
-    const photo = photos.find((p) => seasonOfMonth(p.month) === season);
+    const photo = coverPhotos.find((p) => seasonOfMonth(p.month) === season);
     return { id: season, label: seasonLabel(season), photoUrl: photo ? photo.smallUrl : null };
   });
 
-  const grid: GridPhotoContent[] = photos.map((p) => ({ id: p.id, photoUrl: p.smallUrl, credit: p.credit }));
+  const grid: GridPhotoContent[] = photos.map((p) => ({
+    id: p.id,
+    photoUrl: p.smallUrl,
+    credit: p.credit,
+    isObscured: p.contentNotice !== 'none',
+  }));
+
+  // Animal photos only record the month ("2024-10"), which is all the calendar needs. Newest first.
+  const calendarPhotos: CalendarPhotoContent[] = [...photos]
+    .sort((a, b) => b.month.localeCompare(a.month))
+    .map((p) => ({ id: p.id, photoUrl: p.smallUrl, credit: p.credit, isObscured: p.contentNotice !== 'none', month: monthOf(p.month) }));
 
   const stats: ProfileStatContent[] = [
     { id: 'posts', value: String(photos.length), label: 'posts' },
@@ -89,17 +105,31 @@ export function useAnimalDetailViewModel(animalId: string) {
       isCollected,
       handle: animal ? handleFor(animal.commonName) : '',
       numberTag: animal ? formatCodexTag(animal.number) : '',
-      avatarUrl: photos[0]?.smallUrl ?? null,
+      avatarUrl: coverPhotos[0]?.smallUrl ?? null,
       art,
       stats,
       statusLine: animal?.nativeStatus === 'introduced' ? 'Introduced to California' : 'California native',
       statusTone: (animal?.nativeStatus === 'introduced' ? 'introduced' : 'native') as 'introduced' | 'native',
       highlights,
       grid,
-      primaryTitle: isCollected ? 'View card' : 'Find it',
+      calendarPhotos,
+      /** The presented month, ringed on the calendar tab. */
+      currentMonth: calendarDay(state.demoTimeline.dayOfYear).month,
+      // Where it's been seen lives in the profile's map tab now, so the button is the card or the camera.
+      primaryTitle: isCollected && animal?.glyph ? 'View card' : 'Open camera',
     },
     actions: {
       back: () => dispatch({ type: 'pop' }),
+      openPhoto: (photoId: string) =>
+        dispatch({ type: 'push', route: makePhotoPostRoute({ kind: 'animal', animalId }, photoId) }),
+      enlargeAvatar: () => {
+        const photo = coverPhotos[0];
+        if (!photo || !animal) return;
+        dispatch({
+          type: 'presentProfilePhoto',
+          photo: { url: photo.mediumUrl, placeholderUrl: photo.smallUrl, description: animal.commonName },
+        });
+      },
       primary: () =>
         isCollected && animal?.glyph
           ? dispatch({ type: 'presentCard', card: { kingdom: 'animals', id: animalId } })

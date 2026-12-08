@@ -41,6 +41,8 @@ export const seedAnimals: Animal[] = [
   { id: 'animal-34', number: 34, commonName: 'Alligator Lizard', scientificName: 'Elgaria multicarinata', nativeStatus: 'native', fieldNote: 'Long body, slow walk. Hides under logs.', glyph: null, isRare: false },
   { id: 'animal-35', number: 35, commonName: 'Western Honey Bee', scientificName: 'Apis mellifera', nativeStatus: 'introduced', fieldNote: 'Works the lavender and rosemary beds.', glyph: null, isRare: false },
   { id: 'animal-36', number: 36, commonName: 'Brush Rabbit', scientificName: 'Sylvilagus bachmani', nativeStatus: 'native', fieldNote: 'Stays near thick brush on the hill edge.', glyph: null, isRare: true },
+  // Cal's mascot, filed with the wildlife. Named for the California grizzly on the state flag, gone from the wild since the 1920s.
+  { id: 'animal-37', number: 37, commonName: 'Oski', scientificName: 'Ursus arctos californicus (mascot)', nativeStatus: 'endemic', fieldNote: 'Cal’s golden bear since 1941. Big grin, gold sweater. Turns up at games, rallies and Sproul Plaza.', glyph: 'bear', isRare: true },
 ];
 
 const found: Record<number, { at: string; on: string }> = {
@@ -52,6 +54,7 @@ const found: Record<number, { at: string; on: string }> = {
   11: { at: "Women's Faculty Club", on: 'Oct 22' },
   14: { at: 'Eucalyptus Grove', on: 'Nov 10' },
   20: { at: 'Faculty Glade', on: 'Nov 24' },
+  37: { at: 'Sproul Plaza', on: 'Sep 05' },
 };
 
 export const seedAnimalCodex: AnimalEntry[] = seedAnimals.map((animal) => {
@@ -76,10 +79,35 @@ const sightingRows: SightingRow[] = [
   [5, 'Mulford Hall', 37.87248, -122.26382, 'leafpeeper', '2h'],
   [8, 'Strawberry Creek', 37.87004, -122.26182, 'strawberry_kat', '15m'],
   [16, 'Edwards Stadium', 37.86932, -122.26382, 'golden_bear', '1d'],
+  // Earlier sightings of the same animals, so a profile can show where each one has moved.
+  [1, 'Valley Life Sciences', 37.871376, -122.261114, 'glade_walker', '6h'],
+  [1, 'Faculty Glade', 37.870689, -122.257154, 'leafpeeper', '1d'],
+  [2, 'Faculty Glade', 37.87191, -122.256664, 'cal_botany', '3h'],
+  [2, 'Sather Tower', 37.871656, -122.257916, 'bearcub', '1d'],
+  [4, 'Sproul Plaza', 37.870273, -122.259293, 'sproul_sam', '4h'],
+  [4, 'Memorial Glade', 37.872859, -122.260454, 'glade_walker', '2d'],
+  [7, 'Eucalyptus Grove', 37.870969, -122.264528, 'fogcatcher', '1d'],
+  [7, 'Edwards Stadium', 37.869594, -122.264016, 'cal_botany', '3d'],
+  [9, 'Haviland Hall', 37.874406, -122.261023, 'mossbot', '3d'],
+  [9, "Women's Faculty Club", 37.871665, -122.255401, 'creekside_jo', '1w'],
+  [11, 'Faculty Glade', 37.87143, -122.256414, 'acorn_annie', '2h'],
+  [11, "Women's Faculty Club", 37.872353, -122.254821, 'fogcatcher', '1d'],
+  [14, 'Mulford Hall', 37.872145, -122.26578, 'redwood_rae', '1d'],
+  [14, 'Eucalyptus Grove', 37.87153, -122.264323, 'creekside_jo', '4d'],
+  [20, 'Memorial Glade', 37.87285, -122.258519, 'mossbot', '2d'],
+  [20, 'Faculty Glade', 37.870689, -122.257154, 'glade_walker', '5d'],
+  [3, 'Valley Life Sciences', 37.871376, -122.261114, 'golden_bear', '5h'],
+  [5, 'Eucalyptus Grove', 37.871304, -122.263663, 'sather_steps', '1d'],
+  [8, 'Strawberry Creek', 37.870381, -122.261774, 'sather_steps', '3h'],
+  [16, 'Edwards Stadium', 37.869034, -122.264607, 'leafpeeper', '4d'],
+  [37, 'Sproul Plaza', 37.870273, -122.259293, 'bearcub', '25m'],
+  [37, 'Sather Tower', 37.87204, -122.25776, 'golden_bear', '1d'],
+  [37, 'Memorial Glade', 37.87332, -122.25862, 'glade_walker', '4d'],
 ];
 
-export const seedAnimalSightings: AnimalSighting[] = sightingRows.map(([number, place, latitude, longitude, spottedBy, spottedAgo]) => ({
-  id: `asighting-${number}`,
+/** Every animal sighting, several per animal. The Map tab shows only each animal's latest (`latestPerAnimal`). */
+export const seedAnimalSightings: AnimalSighting[] = sightingRows.map(([number, place, latitude, longitude, spottedBy, spottedAgo], index) => ({
+  id: `asighting-${index + 1}`,
   animalId: `animal-${number}`,
   place,
   coordinate: { latitude, longitude },

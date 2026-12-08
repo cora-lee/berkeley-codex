@@ -1,5 +1,5 @@
 import { useAppStore } from './AppStore';
-import type { AppTab, Route } from '../models/Navigation';
+import type { AppTab, PostProfile, Route } from '../models/Navigation';
 
 let routeCounter = 0;
 
@@ -13,6 +13,21 @@ export function makeAnimalDetailRoute(animalId: string): Route {
   return { id: `route-${routeCounter}`, kind: 'animalDetail', animalId };
 }
 
+export function makeEventDetailRoute(eventId: string): Route {
+  routeCounter += 1;
+  return { id: `route-${routeCounter}`, kind: 'eventDetail', eventId };
+}
+
+export function makeSunsetDetailRoute(): Route {
+  routeCounter += 1;
+  return { id: `route-${routeCounter}`, kind: 'sunsetDetail' };
+}
+
+export function makePhotoPostRoute(profile: PostProfile, photoId: string): Route {
+  routeCounter += 1;
+  return { id: `route-${routeCounter}`, kind: 'photoPost', profile, photoId };
+}
+
 export function useRootViewModel() {
   const { state, dispatch } = useAppStore();
   return {
@@ -21,6 +36,7 @@ export function useRootViewModel() {
       selectedTab: state.selectedTab,
       paths: state.paths,
       isCameraPresented: state.isCameraPresented,
+      isEventComposerPresented: state.eventComposerDate !== null,
     },
     actions: {
       selectTab: (tab: AppTab) => dispatch({ type: 'selectTab', tab }),

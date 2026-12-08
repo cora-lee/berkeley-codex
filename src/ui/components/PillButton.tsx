@@ -9,18 +9,20 @@ export interface PillButtonProps {
   variant?: PillButtonVariant;
   size?: PillButtonSize;
   fullWidth?: boolean;
+  /** False greys the title and ignores taps. Swift: `.disabled(!isEnabled)`. */
+  isEnabled?: boolean;
   onTap: () => void;
 }
 
 /** Instagram-style button: blue filled (primary) or light gray (secondary), 8pt corners. */
-export function PillButton({ title, variant = 'primary', size = 'regular', fullWidth = false, onTap }: PillButtonProps) {
+export function PillButton({ title, variant = 'primary', size = 'regular', fullWidth = false, isEnabled = true, onTap }: PillButtonProps) {
   const isPrimary = variant === 'primary';
   return (
     <RaisedSurface
       cornerRadius="button"
       background={isPrimary ? 'accent' : 'secondaryBackground'}
       frame={fullWidth ? { maxWidth: 'infinity' } : undefined}
-      onTap={onTap}
+      onTap={isEnabled ? onTap : undefined}
       accessibilityLabel={title}
     >
       <HStack
@@ -31,7 +33,7 @@ export function PillButton({ title, variant = 'primary', size = 'regular', fullW
         <Text
           style={size === 'large' ? 'headline' : 'subheadline'}
           weight="semibold"
-          color={isPrimary ? 'onAccent' : 'primary'}
+          color={!isEnabled ? 'tertiary' : isPrimary ? 'onAccent' : 'primary'}
           lineLimit={1}
         >
           {title}

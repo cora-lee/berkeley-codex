@@ -1,5 +1,9 @@
 import { useMemo } from 'react';
+import { calendarDay, demoFeed, FEED_LIMIT } from '../logic/demoTimeline';
+import { monthOf } from '../logic/seasonality';
+import type { CalendarPhotoContent } from './usePhotoCalendarViewModel';
 import { useAppStore } from './AppStore';
+import { makePhotoPostRoute } from './useRootViewModel';
 import {
   SEASONS,
   guideFor,
@@ -16,6 +20,7 @@ import { seedSightings } from '../logic/sampleData';
 import { formatNativeStatus } from '../logic/codex';
 import type { DetailRowData } from '../models/DetailRow';
 import type { PlantStatusTone } from '../ui/components/PlantStatusCard';
+import type { PillButtonVariant } from '../ui/components/PillButton';
 
 export interface StatusContent {
   tone: PlantStatusTone;
@@ -42,6 +47,8 @@ export interface GridPhotoContent {
   photoUrl: string;
   /** Read by VoiceOver and shown as the long-press credit. */
   credit: string;
+  /** Graphic (predation, a dead or injured animal): the tile stays blurred. */
+  isObscured: boolean;
 }
 
 const GRID_LIMIT = 30;
@@ -60,7 +67,10 @@ export function usePlantDetailViewModel(speciesId: string) {
   const species = state.species.find((s) => s.id === speciesId);
   const entry = state.codex.find((e) => e.speciesId === speciesId);
   const isCollected = entry?.status === 'collected';
-  const speciesPosts = state.posts.filter((p) => p.speciesId === speciesId);
+  // Posts in the feed on the presented date, so every plant someone posted there shows its profile.
+  const speciesPosts = demoFeed(state.posts, state.demoTimeline.dayOfYear, FEED_LIMIT)
+    .map(({ post }) => post)
+    .filter((p) => p.subjectId === speciesId);
   const collectorCount = speciesPosts[0]?.collectedByCount;
   const pinCount = seedSightings.filter((s) => s.speciesId === speciesId).length;
   // Undiscovered species stay hidden unless someone has already posted or pinned them.
@@ -124,14 +134,38 @@ export function usePlantDetailViewModel(speciesId: string) {
     return { id: season, label: seasonLabel(season), photoUrl: photo ? photoUrl(photo, 'small') : null };
   });
 
-  const grid: GridPhotoContent[] = photos.slice(0, GRID_LIMIT).map((photo) => ({
-    id: photo.id,
-    photoUrl: photoUrl(photo, 'small'),
-    credit: photoCredit(photo),
-  }));
+  // The user's own photos lead the grid, newest first, ahead of the community's.
+  const ownPhotos = state.capturedPhotos.filter((p) => p.speciesId === speciesId).reverse();
+  const grid: GridPhotoContent[] = [
+    ...ownPhotos.map((photo) => ({ id: photo.id, photoUrl: photo.url, credit: `Your photo · ${photo.foundAt}`, isObscured: false })),
+    ...photos.slice(0, GRID_LIMIT).map((photo) => ({
+      id: photo.id,
+      photoUrl: photoUrl(photo, 'small'),
+      credit: photoCredit(photo),
+      isObscured: false,
+    })),
+  ];
+
+  // Every photo, not just the grid's first page, so quiet months still fill in.
+  const calendarPhotos: CalendarPhotoContent[] = [
+    ...ownPhotos.map((photo) => ({
+      id: photo.id,
+      photoUrl: photo.url,
+      credit: `Your photo · ${photo.foundAt}`,
+      isObscured: false,
+      month: monthOf(photo.takenOn),
+    })),
+    ...photos.map((photo) => ({
+      id: photo.id,
+      photoUrl: photoUrl(photo, 'small'),
+      credit: photoCredit(photo),
+      isObscured: false,
+      month: monthOf(photo.observedOn),
+    })),
+  ];
 
   const stats: ProfileStatContent[] = [
-    { id: 'posts', value: String(photos.length), label: 'posts' },
+    { id: 'posts', value: String(photos.length + ownPhotos.length), label: 'posts' },
     { id: 'collectors', value: String(collectorCount ?? (isCollected ? 1 : 0)), label: 'collected' },
     { id: 'pins', value: String(pinCount), label: 'pins' },
   ];
@@ -141,7 +175,7 @@ export function usePlantDetailViewModel(speciesId: string) {
       species,
       isCollected,
       isRevealed,
-      handle: species ? handleFor(speciesPosts[0]?.speciesHandle ?? species.commonName) : '',
+      handle: species ? handleFor(speciesPosts[0]?.subjectHandle ?? species.commonName) : '',
       avatarUrl: hero ? photoUrl(hero, 'small') : null,
       stats,
       statusLine,
@@ -153,11 +187,24 @@ export function usePlantDetailViewModel(speciesId: string) {
       summarySource: 'Wikipedia via iNaturalist · CC BY-SA',
       highlights,
       grid,
-      primaryTitle: isCollected ? 'Collected' : 'Find it',
+      calendarPhotos,
+      /** The presented month, ringed on the calendar tab. */
+      currentMonth: calendarDay(state.demoTimeline.dayOfYear).month,
+      // "Add photos" leads until the plant is collected, then quiets down.
+      addPhotosVariant: (isCollected ? 'secondary' : 'primary') as PillButtonVariant,
     },
     actions: {
       back: () => dispatch({ type: 'pop' }),
-      openCamera: () => dispatch({ type: 'presentCamera' }),
+      openPhoto: (photoId: string) =>
+        dispatch({ type: 'push', route: makePhotoPostRoute({ kind: 'plant', speciesId }, photoId) }),
+      enlargeAvatar: () => {
+        if (!hero || !species) return;
+        dispatch({
+          type: 'presentProfilePhoto',
+          photo: { url: photoUrl(hero, 'medium'), placeholderUrl: photoUrl(hero, 'small'), description: species.commonName },
+        });
+      },
+      addPhotos: () => dispatch({ type: 'presentCamera', speciesId }),
     },
   };
 }

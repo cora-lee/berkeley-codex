@@ -13,6 +13,8 @@ export interface CareReportCardProps {
   step: CareReportStep;
   conditions: CareConditionOption[];
   recipient: string;
+  /** What the app spotted in the photos, e.g. "Dry soil"; shown in the `suggested` step. */
+  detectedSummary: string;
   /** e.g. "#CR-0001 · DRY SOIL · WILTING" */
   sentSummary: string;
   canSend: boolean;
@@ -20,10 +22,26 @@ export interface CareReportCardProps {
   onToggle: (id: string) => void;
   onSend: () => void;
   onCancel: () => void;
+  /** Sends the suggested report as is. */
+  onApprove: () => void;
+  onDismiss: () => void;
 }
 
 /** "Does this plant look dry?" Lets a student flag a plant that needs care for the campus grounds team. */
-export function CareReportCard({ step, conditions, recipient, sentSummary, canSend, onStart, onToggle, onSend, onCancel }: CareReportCardProps) {
+export function CareReportCard({
+  step,
+  conditions,
+  recipient,
+  detectedSummary,
+  sentSummary,
+  canSend,
+  onStart,
+  onToggle,
+  onSend,
+  onCancel,
+  onApprove,
+  onDismiss,
+}: CareReportCardProps) {
   return (
     <VStack
       alignment="leading"
@@ -38,6 +56,28 @@ export function CareReportCard({ step, conditions, recipient, sentSummary, canSe
           <Text style="headline">Does it look dry?</Text>
           <Text style="footnote">If this plant is drying out or damaged, let the campus grounds team know.</Text>
           <PillButton title="Report for care" variant="secondary" fullWidth onTap={onStart} />
+        </>
+      )}
+
+      {step === 'suggested' && (
+        <>
+          <Text style="caption2" tracking="label" color="care">
+            Spotted in your photos
+          </Text>
+          <Text style="headline">This plant may need care</Text>
+          <Text style="footnote">
+            Looks like: {detectedSummary}. Approve to send your photo and location to {recipient}.
+          </Text>
+          {/* NATIVE: haptic — UINotificationFeedbackGenerator().notificationOccurred(.success) when the report is approved */}
+          <PillButton title="Approve" fullWidth onTap={onApprove} />
+          <HStack spacing="xl">
+            <Text style="caption" tracking="label" color="secondary" onTap={onStart}>
+              Edit
+            </Text>
+            <Text style="caption" tracking="label" color="secondary" onTap={onDismiss}>
+              Not now
+            </Text>
+          </HStack>
         </>
       )}
 

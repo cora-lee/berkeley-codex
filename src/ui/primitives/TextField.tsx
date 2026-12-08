@@ -1,0 +1,66 @@
+import type { MotionStyle } from 'framer-motion';
+import { fontFamily, fontWeights, textStyles, type TextStyleToken } from '../tokens';
+import { colorVar } from '../theme';
+import { resolveModifiers, useAxis, type ViewModifiers } from './modifiers';
+
+export interface TextFieldProps extends Omit<ViewModifiers, 'onTap'> {
+  /** Shown while the field is empty. Swift: `TextField("Placeholder", text: $text)`. */
+  placeholder: string;
+  text: string;
+  onChange: (text: string) => void;
+  style?: TextStyleToken;
+  /** `.vertical` grows onto more lines, like `TextField(_:text:axis: .vertical)`. */
+  axis?: 'horizontal' | 'vertical';
+  /** Lines shown for a vertical field. Swift: `.lineLimit(n, reservesSpace: true)`. */
+  lineLimit?: number;
+  /** Swift: `.textInputAutocapitalization(.sentences)` is the default; `.words` for names and places. */
+  autocapitalization?: 'sentences' | 'words';
+  maxLength?: number;
+}
+
+/**
+ * SwiftUI `TextField`. Plain style: no border, sized by its stack; wrap it in a form row for the grouped look.
+ * NATIVE: keyboard avoidance and the keyboard's return / done key come from the system — see NATIVE_TODO.md.
+ */
+export function TextField({
+  placeholder,
+  text,
+  onChange,
+  style = 'body',
+  axis = 'horizontal',
+  lineLimit = 4,
+  autocapitalization = 'sentences',
+  maxLength,
+  accessibilityLabel,
+  ...modifiers
+}: TextFieldProps) {
+  const parentAxis = useAxis();
+  const textStyle = textStyles[style];
+  const css = {
+    fontFamily,
+    fontSize: textStyle.size,
+    lineHeight: textStyle.lineHeight === 'normal' ? 'normal' : `${textStyle.lineHeight}px`,
+    fontWeight: fontWeights[textStyle.weight],
+    color: colorVar('primary'),
+    caretColor: colorVar('accent'),
+    background: 'transparent',
+    border: 'none',
+    outline: 'none',
+    padding: 0,
+    margin: 0,
+    width: '100%',
+    minWidth: 0,
+    resize: 'none',
+    ...resolveModifiers(modifiers, parentAxis),
+  } as MotionStyle as React.CSSProperties;
+  const shared = {
+    placeholder,
+    value: text,
+    maxLength,
+    'aria-label': accessibilityLabel ?? placeholder,
+    autoCapitalize: autocapitalization,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
+    style: css,
+  };
+  return axis === 'vertical' ? <textarea rows={lineLimit} {...shared} /> : <input type="text" enterKeyHint="next" {...shared} />;
+}

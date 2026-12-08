@@ -22,3 +22,9 @@ export interface CodexProgress {
   /** 0…1 */
   fraction: number;
 }
+
+/**
+ * The tabs on the user's profile (My Fawns): the two collections, the maintenance requests they sent, and the events they're going to.
+ * Swift: `enum ProfileSection: String, CaseIterable { case plants, animals, maintenance, events }`
+ */
+export type ProfileSection = 'plants' | 'animals' | 'maintenance' | 'events';

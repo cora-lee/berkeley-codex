@@ -5,6 +5,7 @@ import type {
   CampusPathKind,
   CampusSpace,
   CampusSpaceKind,
+  CampusMapStyle,
   MapCamera,
   MapPoint,
 } from '../models/CampusMap';
@@ -43,7 +44,7 @@ function spaceKind(osmType: string): CampusSpaceKind {
  * Strawberry Creek mostly runs in culverts, so OSM has no clean line for it.
  * A hand-placed course gives orientation without claiming survey precision.
  */
-const CREEK_COURSE: MapPoint[] = [
+export const CREEK_COURSE: MapPoint[] = [
   { x: -760, y: -150 },
   { x: -470, y: -120 },
   { x: -240, y: -105 },
@@ -97,7 +98,40 @@ export function formatDistance(meters: number): string {
   return `${Math.max(10, Math.round(meters / 10) * 10)} M`;
 }
 
+// ─── Styles ──────────────────────────────────────────────────────────────────
+// EXPLORATION: pixel-style alternatives to the realistic map. Keep the one that wins, delete the rest.
+
+export const mapStyles: CampusMapStyle[] = ['realistic', 'pixel3D', 'inkDither', 'dotMatrix', 'crossStitch', 'illustrated'];
+
+export const mapStyleNames: Record<CampusMapStyle, string> = {
+  realistic: 'Realistic',
+  pixel3D: 'Pixel 3D',
+  inkDither: 'Ink dither',
+  dotMatrix: 'Dot matrix',
+  crossStitch: 'Cross-stitch',
+  illustrated: 'Illustrated',
+};
+
+/** Flat styles ignore pitch and draw straight down. */
+export const isFlatMapStyle = (style: CampusMapStyle): boolean =>
+  style === 'dotMatrix' || style === 'crossStitch' || style === 'illustrated';
+
+/** Styles drawn from the sampled grid rather than the vector outlines. */
+export const usesCampusRaster = (style: CampusMapStyle): boolean => style === 'dotMatrix' || style === 'crossStitch';
+
+export function nextMapStyle(style: CampusMapStyle): CampusMapStyle {
+  return mapStyles[(mapStyles.indexOf(style) + 1) % mapStyles.length] ?? 'realistic';
+}
+
 // ─── Camera ──────────────────────────────────────────────────────────────────
+
+/** Vertical field of view of the 3D camera, degrees. Flat styles use the same scale so zoom feels identical. */
+export const FIELD_OF_VIEW = 36;
+
+/** Ground meters covered by one screen point at the camera's distance. */
+export function metersPerPoint(distance: number, viewportHeight: number): number {
+  return (2 * distance * Math.tan((FIELD_OF_VIEW * Math.PI) / 360)) / viewportHeight;
+}
 
 export const CAMERA_LIMITS = {
   minDistance: 180,

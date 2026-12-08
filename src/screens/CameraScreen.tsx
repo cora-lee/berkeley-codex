@@ -12,11 +12,15 @@ import { DetailTable } from '../ui/components/DetailTable';
 import { FieldNoteCard } from '../ui/components/FieldNoteCard';
 import { PillButton } from '../ui/components/PillButton';
 import { CareReportCard } from '../ui/components/CareReportCard';
+import { PhotoBatchGrid } from '../ui/components/PhotoBatchGrid';
+import { PhotoReviewPager } from '../ui/components/PhotoReviewPager';
+import { PageDots } from '../ui/components/PageDots';
+import { PhotoQualityCard } from '../ui/components/PhotoQualityCard';
 import { colorVar } from '../ui/theme';
 import { spring } from '../ui/motion';
 import { useCameraViewModel } from '../viewmodels/useCameraViewModel';
 import { useRef } from 'react';
-import { readImageFile, useCameraStream } from '../platform/camera';
+import { readImageFiles, useCameraStream } from '../platform/camera';
 
 /** Figma: "CAMERA", "CAMERA 2", "CAMERA 3". Presented as a full screen cover. */
 export function CameraScreen() {
@@ -26,17 +30,19 @@ export function CameraScreen() {
   const libraryInput = useRef<HTMLInputElement | null>(null);
   const cameraInput = useRef<HTMLInputElement | null>(null);
   const onPicked = async (input: HTMLInputElement | null) => {
-    const file = input?.files?.[0];
-    if (!input || !file) return;
+    const files = Array.from(input?.files ?? []);
+    if (!input || files.length === 0) return;
     input.value = '';
-    actions.analyzePhoto(await readImageFile(file));
+    actions.takePhotos(await readImageFiles(files));
   };
   const shoot = () => {
     const frame = camera.captureFrame();
-    if (frame) actions.analyzePhoto(frame);
+    if (frame) actions.takePhotos([frame]);
     else cameraInput.current?.click();
   };
   const header = <ScreenHeader actionTitle="Close" onAction={actions.close} />;
+  // Adding another angle: the back chevron returns to the result instead of throwing the batch away.
+  const viewfinderHeader = state.isAddingToBatch ? <ScreenHeader title="Add more photos" onBack={actions.backToResult} /> : header;
 
   return (
     <ZStack alignment="top" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
@@ -52,7 +58,7 @@ export function CameraScreen() {
           {state.phase === 'viewfinder' && (
             <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}>
               <SafeAreaInset edge="top" />
-              {header}
+              {viewfinderHeader}
               <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'l', top: 'm' }}>
                 <CameraViewfinder
                   videoRef={camera.videoRef}
@@ -76,6 +82,43 @@ export function CameraScreen() {
                   <CameraControlButton icon="iconFlash" label="Flash" isActive={state.isFlashOn} onTap={actions.toggleFlash} />
                 </VStack>
               </HStack>
+              <SafeAreaInset edge="bottom" />
+            </VStack>
+          )}
+
+          {state.phase === 'review' && (
+            <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}>
+              <SafeAreaInset edge="top" />
+              <ScreenHeader title="Review photos" onBack={actions.cancelReview} />
+              <VStack spacing="m" frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'l', top: 'm' }}>
+                <PhotoReviewPager pages={state.reviewPages} selectedIndex={state.reviewIndex} onSelect={actions.showPhoto} />
+                <HStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'xs' }}>
+                  <PageDots dots={state.reviewPages} selectedIndex={state.reviewIndex} />
+                  <Spacer />
+                  <Text style="footnote" color="secondary">
+                    {state.reviewPositionLabel}
+                  </Text>
+                </HStack>
+              </VStack>
+              {/* Same shape as the care suggestion: the app's call up front, Approve it or Edit it. */}
+              <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'l', top: 'm' }}>
+                <PhotoQualityCard
+                  step={state.reviewStep}
+                  headline={state.qualityHeadline}
+                  detail={state.qualityDetail}
+                  status={state.reviewStatus}
+                  statusTone={state.reviewStatusTone}
+                  toggleTitle={state.toggleKeepTitle}
+                  summary={state.reviewSummary}
+                  finishTitle={state.finishReviewTitle}
+                  onApprove={actions.finishReview}
+                  onEdit={actions.editQualityCheck}
+                  onToggle={actions.toggleCurrentPhotoKept}
+                  onFinish={actions.finishReview}
+                  onCancel={actions.cancelQualityEdit}
+                />
+              </VStack>
+              <Spacer />
               <SafeAreaInset edge="bottom" />
             </VStack>
           )}
@@ -134,19 +177,25 @@ export function CameraScreen() {
                   </Text>
                 </VStack>
                 <VStack spacing="m" frame={{ maxWidth: 'infinity' }} padding={{ top: 'xs' }}>
-                  <DetailTable rows={state.resultDetails} />
-                  <FieldNoteCard text={state.species.fieldNote} />
+                  <PhotoBatchGrid photoUrls={state.photoUrls} countLabel={state.photoCountLabel} />
+                  <PillButton title="Add more photos" variant="secondary" fullWidth onTap={actions.addAnotherPhoto} />
+                  {/* Up near the photos so a suggested report is seen without scrolling. */}
                   <CareReportCard
                     step={state.careStep}
                     conditions={state.careOptions}
                     recipient={state.careRecipient}
+                    detectedSummary={state.careDetectedSummary}
                     sentSummary={state.careSentSummary}
                     canSend={state.canSendCare}
                     onStart={actions.startCareReport}
                     onToggle={actions.toggleCareCondition}
                     onSend={actions.sendCareReport}
                     onCancel={actions.cancelCareReport}
+                    onApprove={actions.approveCareReport}
+                    onDismiss={actions.dismissCareSuggestion}
                   />
+                  <DetailTable rows={state.resultDetails} />
+                  <FieldNoteCard text={state.species.fieldNote} />
                   <PillButton title={state.primaryActionTitle} size="large" fullWidth onTap={actions.confirmResult} />
                   <Text style="subheadline" weight="semibold" color="secondary" onTap={actions.retake}>
                     Retake
@@ -160,7 +209,7 @@ export function CameraScreen() {
       </AnimatePresence>
 
       {/* NATIVE: PHPickerViewController / UIImagePickerController. */}
-      <input ref={libraryInput} type="file" accept="image/*" hidden onChange={() => void onPicked(libraryInput.current)} />
+      <input ref={libraryInput} type="file" accept="image/*" multiple hidden onChange={() => void onPicked(libraryInput.current)} />
       <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={() => void onPicked(cameraInput.current)} />
 
       {state.phase === 'result' && (

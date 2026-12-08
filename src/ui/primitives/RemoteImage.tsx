@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { spring } from '../motion';
 import { colorVar } from '../theme';
+import { blurRadii } from '../tokens';
 import { resolveModifiers, tapProps, useAxis, type ViewModifiers } from './modifiers';
 
 export interface RemoteImageProps extends ViewModifiers {
@@ -18,9 +19,13 @@ export interface RemoteImageProps extends ViewModifiers {
  * A photo loaded from the network. Swift: `AsyncImage(url:) { $0.resizable().aspectRatio(contentMode:) } placeholder: { … }`.
  * Fills the frame it is given; shows the secondary background while loading or if the photo fails.
  */
-export function RemoteImage({ url, contentMode = 'fill', description = '', aspectRatio, ...modifiers }: RemoteImageProps) {
+export function RemoteImage({ url, contentMode = 'fill', description = '', aspectRatio, blur = 'none', ...modifiers }: RemoteImageProps) {
   const parentAxis = useAxis();
   const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading');
+  // The blur goes on the photo inside the frame, scaled up so its soft edges stay hidden:
+  // SwiftUI `.blur(radius:opaque: true)`, which never spills past the frame.
+  const blurRadius = blurRadii[blur];
+  const loadedScale = blurRadius > 0 ? 1.2 : 1;
   return (
     <div
       {...tapProps(modifiers)}
@@ -50,7 +55,11 @@ export function RemoteImage({ url, contentMode = 'fill', description = '', aspec
             objectFit: contentMode === 'fit' ? 'contain' : 'cover',
           }}
           initial={false}
-          animate={{ opacity: state === 'loaded' ? 1 : 0, scale: state === 'loaded' ? 1 : 1.04 }}
+          animate={{
+            opacity: state === 'loaded' ? 1 : 0,
+            scale: state === 'loaded' ? loadedScale : loadedScale + 0.04,
+            filter: `blur(${blurRadius}px)`,
+          }}
           transition={spring('reveal')}
         />
       )}

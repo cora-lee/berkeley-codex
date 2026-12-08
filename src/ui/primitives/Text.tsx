@@ -3,6 +3,7 @@ import { motion, type MotionStyle } from 'framer-motion';
 import {
   fontFamily,
   fontWeights,
+  metrics,
   textStyles,
   tracking as trackingScale,
   type ColorToken,
@@ -23,6 +24,8 @@ export interface TextProps extends Omit<ViewModifiers, 'foreground'>, Pick<Motio
   textCase?: 'uppercase';
   multilineTextAlignment?: 'leading' | 'center' | 'trailing';
   lineLimit?: number;
+  /** Outline around the glyphs, for text drawn straight onto busy art such as the map. */
+  halo?: ColorToken;
 }
 
 const textAlign = { leading: 'left', center: 'center', trailing: 'right' } as const;
@@ -38,6 +41,7 @@ export function Text({
   textCase,
   multilineTextAlignment = 'leading',
   lineLimit,
+  halo,
   initial,
   animate,
   transition,
@@ -63,6 +67,7 @@ export function Text({
         textTransform: textCase,
         textAlign: textAlign[multilineTextAlignment],
         color: colorVar(color),
+        textShadow: halo ? haloShadow(halo) : undefined,
         whiteSpace: lineLimit === 1 ? 'nowrap' : 'normal',
         overflow: lineLimit ? 'hidden' : undefined,
         textOverflow: lineLimit === 1 ? 'ellipsis' : undefined,
@@ -79,4 +84,20 @@ export function Text({
       {children}
     </motion.span>
   );
+}
+
+/**
+ * A solid outline built from shadows offset all the way round, softened by one blurred shadow.
+ * Swift: stack `.shadow(color: halo, radius: 0, x: dx, y: dy)` for each offset (or draw the text in a `Canvas`
+ * with a stroked copy underneath).
+ */
+function haloShadow(token: ColorToken): string {
+  const color = colorVar(token);
+  const r = metrics.textHalo;
+  const offsets = Array.from({ length: 16 }, (_, i) => {
+    const angle = (i / 16) * Math.PI * 2;
+    return `${(Math.cos(angle) * r).toFixed(2)}px ${(Math.sin(angle) * r).toFixed(2)}px 0 ${color}`;
+  });
+  // Two soft rings knock back busy art (dither, dots, stitches) just around the words.
+  return [...offsets, `0 0 ${r * 2}px ${color}`].join(', ');
 }

@@ -10,11 +10,33 @@ interface ScrollViewProps extends ViewModifiers {
   onScrolledChange?: (isScrolled: boolean) => void;
   /** Size to the content (up to `frame.maxHeight`) instead of filling the parent. Swift: `.scrollBounceBehavior(.basedOnSize)` inside a `.frame(maxHeight:)`. */
   fitsContent?: boolean;
+  /** `ScrollView(.horizontal)`: content lays out in a row and scrolls sideways. */
+  axis?: 'vertical' | 'horizontal';
 }
 
-/** SwiftUI `ScrollView(.vertical)`. Pair with `LazyVStack`-style content (a VStack). */
-export function ScrollView({ children, showsIndicators = false, onScrolledChange, fitsContent = false, ...modifiers }: ScrollViewProps) {
+/** SwiftUI `ScrollView(.vertical)` (or `.horizontal` with `axis`). Pair with `LazyVStack` / `LazyHStack`-style content. */
+export function ScrollView({ children, showsIndicators = false, onScrolledChange, fitsContent = false, axis = 'vertical', ...modifiers }: ScrollViewProps) {
   const parentAxis = useAxis();
+  if (axis === 'horizontal') {
+    return (
+      <div
+        className={showsIndicators ? undefined : 'scroll-hidden'}
+        style={{
+          alignSelf: 'stretch',
+          minWidth: 0,
+          overflowX: 'auto',
+          overflowY: 'hidden',
+          WebkitOverflowScrolling: 'touch',
+          overscrollBehavior: 'contain',
+          ...resolveModifiers(modifiers, parentAxis),
+        }}
+      >
+        <AxisContext.Provider value="horizontal">
+          <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'stretch', width: 'max-content' }}>{children}</div>
+        </AxisContext.Provider>
+      </div>
+    );
+  }
   return (
     <div
       className={showsIndicators ? undefined : 'scroll-hidden'}

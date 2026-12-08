@@ -4,6 +4,7 @@ import type { ColorToken } from '../tokens';
 import { metrics } from '../tokens';
 import { colorVar } from '../theme';
 import { spring } from '../motion';
+import { MapRequestBadge } from './MapRequestBadge';
 
 export interface MapSpeciesPinProps {
   /** Stitch art inside the ring, drawn at `artScale`. */
@@ -15,6 +16,8 @@ export interface MapSpeciesPinProps {
   /** Hidden when zoomed out so tags don't pile up; the selected pin always shows its tag. */
   showsTitle: boolean;
   isSelected: boolean;
+  /** Shows a "!" badge: someone asked for maintenance on this plant or animal. */
+  hasOpenRequest?: boolean;
   onTap: () => void;
 }
 
@@ -22,12 +25,12 @@ export interface MapSpeciesPinProps {
  * A collected plant or animal on the campus map: stitch art in a ring tinted by its glyph, a tail pointing at the spot,
  * and a name tag. Figma: "pin/toyon". Swift: the content of a MapKit `Annotation`.
  */
-export function MapSpeciesPin({ art, artScale, tint, title, showsTitle, isSelected, onTap }: MapSpeciesPinProps) {
+export function MapSpeciesPin({ art, artScale, tint, title, showsTitle, isSelected, hasOpenRequest = false, onTap }: MapSpeciesPinProps) {
   return (
     <VStack
       spacing="xxxs"
       onTap={onTap}
-      accessibilityLabel={title}
+      accessibilityLabel={hasOpenRequest ? `${title}, maintenance requested` : title}
       initial={false}
       animate={{ scale: isSelected ? 1.12 : 1 }}
       transition={spring('bouncy')}
@@ -41,6 +44,11 @@ export function MapSpeciesPin({ art, artScale, tint, title, showsTitle, isSelect
           stroke={{ color: tint, width: 'heavy' }}
         >
           <Image name={art} scale={artScale} />
+          {hasOpenRequest && (
+            <ZStack alignment="topLeading" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}>
+              <MapRequestBadge />
+            </ZStack>
+          )}
         </ZStack>
         <PinTail color={tint} />
       </VStack>

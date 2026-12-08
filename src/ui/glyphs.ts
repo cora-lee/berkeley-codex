@@ -32,7 +32,16 @@ export const stitchAnimal: Record<AnimalGlyph, AssetName> = {
   hummingbird: 'stitchAnimalHummingbird',
   owl: 'stitchAnimalOwl',
   skunk: 'stitchAnimalSkunk',
+  bear: 'stitchAnimalBear',
 };
+
+/** Stitch art for the `sunset` account. */
+export const stitchSunset: AssetName = 'stitchSkySunset';
+
+/** Stitch art scaled so its wider side is `size`. */
+export function stitchArt(name: AssetName, size: number): GlyphArt {
+  return { name, scale: size / Math.max(assets[name].width, assets[name].height) };
+}
 
 /** Monochrome dither art that exists in Figma. Glyphs without one fall back to their stitch plant. */
 const ditherPlant: Partial<Record<PlantGlyph, AssetName[]>> = {

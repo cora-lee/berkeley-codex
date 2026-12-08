@@ -1,11 +1,16 @@
 import type { CodexEntry } from '../models/CodexEntry';
+import type { IdentificationResult } from '../models/Camera';
 import type { Post } from '../models/Post';
 import type { NativeStatus, PlantGlyph, Species } from '../models/Species';
 import type { User } from '../models/User';
+import type { PhotoTag, PhotoTagRole } from '../models/Photo';
 import type { GeoCoordinate, Sighting } from '../models/CampusMap';
 import { plantGuides } from './plantGuideData';
 import { photoSource, shortPlace, timeAgo } from './plantGuide';
+import { localIsoDate } from './demoTimeline';
 import { speciesHandle } from './codex';
+import { seedAnimals } from './animalData';
+import { animalPhotos } from './animalPhotoData';
 
 /** Total species in the campus catalog. Only the first page is seeded here. */
 export const CATALOG_TOTAL = 148;
@@ -94,14 +99,68 @@ export const seedCodex: CodexEntry[] = seedSpecies.map((species, index) => {
   };
 });
 
+/** A plant tagged on a feed photo: species number, role, and point as fractions (0…1) of the square feed photo. */
+type TagSeed = [speciesNumber: number, role: PhotoTagRole, x: number, y: number];
+
+/** Tags with ids `<postId>-tag-<n>` and names from the catalog. Seeds whose species is not seeded are dropped. */
+function seedTags(postId: string, seeds: TagSeed[]): PhotoTag[] {
+  return seeds.flatMap(([number, role, x, y], index): PhotoTag[] => {
+    const species = seedSpecies.find((s) => s.number === number);
+    return species ? [{ id: `${postId}-tag-${index + 1}`, speciesId: species.id, name: species.commonName, role, x, y }] : [];
+  });
+}
+
+/**
+ * Hand-placed tags for the community photos, keyed by iNaturalist photo id. Points sit on the plant in
+ * the square centre crop the feed shows. A nearby plant is tagged only when it is in focus and clearly
+ * identifiable in the photo itself: redwood bark, a monkeyflower in bloom, hummingbird sage leaves. Blurred
+ * backgrounds, distant tree crowns and fallen leaves never count, even when the plant is likely there.
+ * Photos with nothing else identifiable tag only the subject, so they show the name tag and no sprout button.
+ */
+const communityPhotoTags: Record<number, TagSeed[]> = {
+  // Bare buckeye on a lawn; the trees behind are dark, distant crowns.
+  768041239: [[14, 'subject', 0.55, 0.6]],
+  767630895: [[2, 'subject', 0.55, 0.45]],
+  // Oak seedlings at the foot of a redwood, its fibrous bark sharp in the corner.
+  767629407: [[3, 'subject', 0.5, 0.52], [2, 'nearby', 0.15, 0.08]],
+  767629746: [[5, 'subject', 0.58, 0.5]],
+  767629470: [[16, 'subject', 0.5, 0.57]],
+  767629709: [[24, 'subject', 0.51, 0.57]],
+  // Buckeye fruit; the canopy behind is out of focus.
+  766146639: [[14, 'subject', 0.55, 0.5]],
+  765462521: [[2, 'subject', 0.6, 0.42]],
+  762181407: [[5, 'subject', 0.5, 0.5]],
+  761836999: [[3, 'subject', 0.42, 0.45]],
+  765166506: [[22, 'subject', 0.55, 0.52]],
+  // Poppy on gravel next to a redbud seedling's heart-shaped leaves.
+  758422633: [[27, 'subject', 0.49, 0.5], [32, 'nearby', 0.18, 0.72]],
+  755539980: [[7, 'subject', 0.37, 0.45]],
+  // Native garden bed: fuchsia with sticky monkeyflower growing through it.
+  751542861: [[22, 'subject', 0.6, 0.58], [7, 'nearby', 0.69, 0.33]],
+  // Yarrow bed with hummingbird sage's broad leaves in the corner.
+  751543896: [[35, 'subject', 0.56, 0.7], [12, 'nearby', 0.24, 0.88]],
+  750605428: [[8, 'subject', 0.55, 0.58]],
+};
+
+/** Today as a local ISO day, for posts taken just now. */
+const today = localIsoDate(new Date());
+
+/** The signed-in student. Swift: `User.current.handle`. */
+const USER_HANDLE = 'sproutling';
+
 const featuredPosts: Post[] = [
   {
     id: 'post-1',
-    speciesHandle: 'coast_live_oak',
-    speciesId: 'species-3',
+    kingdom: 'plants',
+    subjectHandle: 'coast_live_oak',
+    subjectId: 'species-3',
     location: 'Faculty Glade',
     photo: { kind: 'asset', name: 'photoCoastLiveOak' },
-    authorHandle: 'oski',
+    contentNotice: 'none',
+    // The shrubs around the trunk can't be told apart from the oak's own foliage, so only the oak is tagged.
+    tags: seedTags('post-1', [[3, 'subject', 0.52, 0.6]]),
+    authorHandle: USER_HANDLE,
+    observedOn: today,
     postedAgo: '2h',
     likeCount: 214,
     collectedByCount: 41,
@@ -110,12 +169,18 @@ const featuredPosts: Post[] = [
   },
   {
     id: 'post-2',
-    speciesHandle: 'california_poppy',
-    speciesId: 'species-27',
+    kingdom: 'plants',
+    subjectHandle: 'california_poppy',
+    subjectId: 'species-27',
     location: 'Botanical Garden',
     photo: { kind: 'asset', name: 'photoCaliforniaPoppy' },
+    contentNotice: 'none',
+    // Points are fractions of the square feed photo (the asset is cropped to fill it).
+    // Close-up with a blurred background: only the poppy itself can be identified.
+    tags: [{ id: 'post-2-tag-1', speciesId: 'species-27', name: 'California Poppy', role: 'subject', x: 0.51, y: 0.55 }],
     authorHandle: 'bearcub',
     caption: 'State flower, closes at night.',
+    observedOn: today,
     postedAgo: '5h',
     likeCount: 88,
     collectedByCount: 12,
@@ -125,33 +190,29 @@ const featuredPosts: Post[] = [
 ];
 
 /**
- * Real recent photos people took around Berkeley (iNaturalist, Creative Commons), shown as feed posts.
- * At most two per species so the feed stays varied.
+ * Real photos people took around the Bay Area (iNaturalist, Creative Commons), one post each, across every month.
+ * The feed picks the ones taken in the weeks before the presented date (see `demoFeed`), so it changes through the year.
  */
-const communityPosts: Post[] = (() => {
+const communityPlantPosts: Post[] = (() => {
   const now = new Date();
-  const perSpecies = new Map<string, number>();
   return plantGuides
     .flatMap((guide) => guide.photos)
-    .filter((photo) => photo.place.includes('Berkeley') && photo.observedOn >= '2026-06-01')
     .sort((a, b) => b.observedOn.localeCompare(a.observedOn))
-    .filter((photo) => {
-      const count = perSpecies.get(photo.speciesId) ?? 0;
-      perSpecies.set(photo.speciesId, count + 1);
-      return count < 2;
-    })
-    .slice(0, 16)
     .flatMap((photo): Post[] => {
       const species = seedSpecies.find((s) => s.id === photo.speciesId);
       if (!species) return [];
       return [
         {
           id: `post-${photo.id}`,
-          speciesHandle: speciesHandle(species),
-          speciesId: species.id,
+          kingdom: 'plants',
+          subjectHandle: speciesHandle(species),
+          subjectId: species.id,
           location: shortPlace(photo.place),
           photo: photoSource(photo, 'medium'),
+          contentNotice: 'none',
+          tags: seedTags(`post-${photo.id}`, communityPhotoTags[photo.photoId] ?? []),
           authorHandle: photo.observerHandle,
+          observedOn: photo.observedOn,
           postedAgo: timeAgo(photo.observedOn, now),
           likeCount: 12 + (photo.photoId % 180),
           collectedByCount: 3 + (photo.photoId % 37),
@@ -162,25 +223,62 @@ const communityPosts: Post[] = (() => {
     });
 })();
 
-export const seedPosts: Post[] = [...featuredPosts, ...communityPosts];
+/** "Liam O'Brien" → "liam_o_brien": a feed handle from an iNaturalist display name. */
+function observerHandle(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'naturalist';
+}
+
+/**
+ * Animal photos from iNaturalist (within 25 km of campus, Creative Commons). They carry a month but no day or place,
+ * so each gets a steady day in its month and a "Near Berkeley" location.
+ */
+const communityAnimalPosts: Post[] = seedAnimals.flatMap((animal) =>
+  animalPhotos(animal.id).map((photo): Post => {
+    // iNaturalist photo ids are numbers; the team's own photos fall back to a fixed seed.
+    const photoId = Number(photo.id.replace('aphoto-', '')) || 7;
+    const day = String(1 + (photoId % 28)).padStart(2, '0');
+    return {
+      id: `post-${photo.id}`,
+      kingdom: 'animals',
+      subjectHandle: animal.commonName.toLowerCase().replace(/[^a-z]+/g, '_'),
+      subjectId: animal.id,
+      location: 'Near Berkeley',
+      photo: { kind: 'remote', url: photo.mediumUrl, credit: photo.credit },
+      contentNotice: photo.contentNotice,
+      tags: [],
+      authorHandle: observerHandle(photo.observer),
+      observedOn: `${photo.month}-${day}`,
+      postedAgo: '',
+      likeCount: 20 + (photoId % 240),
+      collectedByCount: 2 + (photoId % 29),
+      isLiked: false,
+      isBookmarked: false,
+    };
+  }),
+);
+
+export const seedPosts: Post[] = [...featuredPosts, ...communityPlantPosts, ...communityAnimalPosts];
 
 export const currentUser: User = {
-  id: 'user-oski',
-  handle: 'oski',
+  id: `user-${USER_HANDLE}`,
+  handle: USER_HANDLE,
   joined: 'Sep 2026',
   hometown: 'Berkeley, CA',
   avatarGlyph: 'oak',
-  avatarPhoto: 'avatarUser',
 };
 
 export const USER_POST_COUNT = 7;
 
-/** The species the prototype camera "identifies". */
-export const DEMO_IDENTIFICATION = {
+/**
+ * The species the prototype camera "identifies", and the plant's health the classifier "reads" from the photos.
+ * It comes back looking dry so the care suggestion can be demoed. NATIVE: both come from the Core ML model.
+ */
+export const DEMO_IDENTIFICATION: Omit<IdentificationResult, 'isNewEntry'> = {
   speciesId: 'species-14',
   confidence: 0.94,
   foundAt: 'Memorial Glade',
-} as const;
+  careSigns: ['dry'],
+};
 
 type SightingRow = [place: string, latitude: number, longitude: number, speciesNumber: number, spottedBy: string, spottedAgo: string];
 
@@ -209,7 +307,7 @@ const sightingRows: SightingRow[] = [
   ['Women\'s Faculty Club', 37.870879, -122.254149, 17, 'pollinator_pat', '5h'],
   ['Eucalyptus Grove', 37.871304, -122.263663, 36, 'sather_steps', '3m'],
   ['Women\'s Faculty Club', 37.871665, -122.255401, 9, 'creekside_jo', '8h'],
-  ['Sproul Plaza', 37.870273, -122.259293, 3, 'oski', '12m'],
+  ['Sproul Plaza', 37.870273, -122.259293, 3, 'sproul_sam', '12m'],
   ['Sather Tower', 37.871656, -122.257916, 11, 'bearcub', '1d'],
   ['Women\'s Faculty Club', 37.869947, -122.254286, 23, 'golden_bear', '40m'],
   ['Valley Life Sciences', 37.871864, -122.261159, 31, 'strawberry_kat', '2d'],
@@ -224,7 +322,7 @@ const sightingRows: SightingRow[] = [
   ['Haviland Hall', 37.87474, -122.26158, 23, 'pollinator_pat', '8h'],
   ['Strawberry Creek', 37.870381, -122.261774, 3, 'sather_steps', '12m'],
   ['Eucalyptus Grove', 37.87153, -122.264323, 24, 'creekside_jo', '1d'],
-  ['Haviland Hall', 37.874406, -122.261023, 18, 'oski', '40m'],
+  ['Haviland Hall', 37.874406, -122.261023, 18, 'mossbot', '40m'],
   ['Valley Life Sciences', 37.870915, -122.262969, 9, 'bearcub', '2d'],
   ['Valley Life Sciences', 37.871376, -122.261114, 14, 'golden_bear', '1h'],
   ['Eucalyptus Grove', 37.870915, -122.26438, 2, 'strawberry_kat', '3d'],

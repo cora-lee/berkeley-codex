@@ -3,11 +3,18 @@ import type { ColorScheme } from './ui/tokens';
 import { ColorSchemeScope, colorVar } from './ui/theme';
 import { PrototypeView } from './shell/PrototypeView';
 import { ComponentLibraryView } from './shell/ComponentLibraryView';
+import { ExplorationsView } from './shell/ExplorationsView';
 import { Segmented } from './shell/ShellControls';
 
-type Page = 'prototype' | 'components';
+type Page = 'prototype' | 'components' | 'explorations';
 
-const readPage = (): Page => (window.location.hash === '#/components' ? 'components' : 'prototype');
+const PAGE_HASH: Record<Page, string> = { prototype: '#/', components: '#/components', explorations: '#/explorations' };
+
+const readPage = (): Page => {
+  if (window.location.hash === PAGE_HASH.components) return 'components';
+  if (window.location.hash === PAGE_HASH.explorations) return 'explorations';
+  return 'prototype';
+};
 
 const prefersDark = () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 
@@ -39,16 +46,17 @@ export function App() {
               margin: '0 auto',
             }}
           >
-            <span style={{ fontSize: 11, fontWeight: 200, letterSpacing: '0.2em' }}>BERKELEY CODEX · PROTOTYPE</span>
+            <span style={{ fontSize: 11, fontWeight: 200, letterSpacing: '0.2em' }}>FAWN · PROTOTYPE</span>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <Segmented
                 options={[
                   { value: 'prototype', label: 'PROTOTYPE' },
                   { value: 'components', label: 'COMPONENTS' },
+                  { value: 'explorations', label: 'EXPLORATIONS' },
                 ]}
                 value={page}
                 onChange={(next) => {
-                  window.location.hash = next === 'components' ? '#/components' : '#/';
+                  window.location.hash = PAGE_HASH[next];
                 }}
               />
               <Segmented
@@ -62,7 +70,7 @@ export function App() {
             </div>
           </header>
         )}
-        {page === 'prototype' ? <PrototypeView /> : <ComponentLibraryView />}
+        {page === 'prototype' ? <PrototypeView /> : page === 'components' ? <ComponentLibraryView /> : <ExplorationsView />}
       </div>
     </ColorSchemeScope>
   );

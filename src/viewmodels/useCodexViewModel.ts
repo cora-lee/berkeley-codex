@@ -1,12 +1,60 @@
 import { useAppStore } from './AppStore';
-import { makePlantDetailRoute } from './useRootViewModel';
+import { makeEventDetailRoute, makePlantDetailRoute } from './useRootViewModel';
+import { eventRow, type EventRowState } from './useEventsViewModel';
 import { codexProgress, formatCodexNumber, nextSort, sortCodex, sortLabel, type CodexItem } from '../logic/codex';
 import { CATALOG_TOTAL, USER_POST_COUNT } from '../logic/sampleData';
 import { ANIMAL_CATALOG_TOTAL } from '../logic/animalData';
-import type { Animal, AnimalEntry, Kingdom } from '../models/Animal';
+import type { Animal, AnimalEntry } from '../models/Animal';
 import type { CodexGridItem } from '../ui/components/CodexGrid';
-import type { CodexProgress, CodexSort } from '../models/CodexEntry';
+import type { CodexProgress, CodexSort, ProfileSection } from '../models/CodexEntry';
+import type { ColorToken } from '../ui/tokens';
 import { stitchAnimal, stitchPlant } from '../ui/glyphs';
+import { localIsoDate } from '../logic/demoTimeline';
+import {
+  formatMaintenanceSummary,
+  maintenanceItems,
+  maintenanceStages,
+  myEvents,
+  type MaintenanceDestination,
+  type MaintenanceItem,
+} from '../logic/profileActivity';
+
+/** One maintenance request, formatted for `MaintenanceRow`. Swift: `struct MaintenanceRowModel: Identifiable`. */
+export interface MaintenanceRowState {
+  id: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  note: string;
+  steps: { id: string; label: string; isReached: boolean; isCurrent: boolean }[];
+  tint: ColorToken;
+  photoUrl: string | null;
+  actionLabel: string;
+  destination: MaintenanceDestination;
+}
+
+function maintenanceRow(item: MaintenanceItem): MaintenanceRowState {
+  const current = maintenanceStages.findIndex((s) => s.stage === item.stage);
+  const isDone = item.stage === 'fixed' || item.isLikelyFixed;
+  return {
+    id: item.id,
+    eyebrow: item.isLikelyFixed ? `Likely fixed · ${item.eyebrow}` : item.eyebrow,
+    title: item.title,
+    subtitle: item.subtitle,
+    note: item.note,
+    steps: maintenanceStages.map(({ stage, label }, index) => ({
+      id: stage,
+      // Students saying it's gone doesn't close it, so the track stops short of "Fixed" and says so.
+      label: index === current && item.isLikelyFixed ? 'Likely fixed' : label,
+      isReached: index <= current,
+      isCurrent: index === current,
+    })),
+    tint: isDone ? 'botanical' : 'care',
+    photoUrl: item.photoUrl,
+    actionLabel: item.destination.kind === 'map' ? 'Show on map' : 'View plant',
+    destination: item.destination,
+  };
+}
 
 interface AnimalItem {
   entry: AnimalEntry;
@@ -48,9 +96,9 @@ export function useCodexViewModel() {
     fraction: collectedCount / totalCount,
   };
 
-  const kingdom: Kingdom = state.codexKingdom;
+  const section: ProfileSection = state.profileSection;
   const gridItems: CodexGridItem[] =
-    kingdom === 'plants'
+    section === 'plants'
       ? sortCodex(plants, state.codexSort).map(({ entry, species }) => ({
           id: entry.id,
           targetId: species.id,
@@ -58,37 +106,60 @@ export function useCodexViewModel() {
           status: entry.status,
           art: stitchPlant[species.glyph],
         }))
-      : sortAnimals(animals, state.codexSort).map(({ entry, animal }) => ({
-          id: entry.id,
-          targetId: animal.id,
-          numberLabel: formatCodexNumber(animal.number),
-          // Animals without stitch art yet stay "?" even if seen.
-          status: animal.glyph ? entry.status : 'undiscovered',
-          art: animal.glyph ? stitchAnimal[animal.glyph] : 'stitchGround',
-        }));
+      : section === 'animals'
+        ? sortAnimals(animals, state.codexSort).map(({ entry, animal }) => ({
+            id: entry.id,
+            targetId: animal.id,
+            numberLabel: formatCodexNumber(animal.number),
+            // Animals without stitch art yet stay "?" even if seen.
+            status: animal.glyph ? entry.status : 'undiscovered',
+            art: animal.glyph ? stitchAnimal[animal.glyph] : 'stitchGround',
+          }))
+        : [];
+
+  const requests = maintenanceItems(state.siteReports, state.careReports, state.species, state.user.handle);
+  const maintenanceRows = requests.map(maintenanceRow);
+  // Events are real calendar dates, so they follow the real date like the Events tab.
+  const events = myEvents(state.events, localIsoDate(new Date()));
+  const upcomingEvents: EventRowState[] = events.upcoming.map((event) => eventRow(event, 'date'));
+  const pastEvents: EventRowState[] = events.past.map((event) => eventRow(event, 'date'));
 
   return {
     state: {
-      title: 'My Codex',
+      title: 'My Fawns',
       user: state.user,
       joinedLine: `Joined ${state.user.joined} · ${state.user.hometown}`,
       progress,
       progressCaption: `${plantProgress.collectedCount} plants · ${collectedAnimals.length} animals`,
-      kingdom,
+      section,
       tabs: [
-        { kingdom: 'plants' as const, title: 'Plants', count: plantProgress.collectedCount },
-        { kingdom: 'animals' as const, title: 'Animals', count: collectedAnimals.length },
+        { section: 'plants' as const, title: 'Plants', count: plantProgress.collectedCount, countNoun: 'collected' },
+        { section: 'animals' as const, title: 'Animals', count: collectedAnimals.length, countNoun: 'collected' },
+        { section: 'maintenance' as const, title: 'Maintenance', count: requests.length, countNoun: requests.length === 1 ? 'request' : 'requests' },
+        { section: 'events' as const, title: 'Events', count: events.upcoming.length + events.past.length, countNoun: 'events' },
       ],
+      /** Plants and Animals show the grid; the other tabs show lists. */
+      isCollection: section === 'plants' || section === 'animals',
+      collectionLine:
+        section === 'animals'
+          ? `${collectedAnimals.length} of ${ANIMAL_CATALOG_TOTAL} found`
+          : `${plantProgress.collectedCount} of ${CATALOG_TOTAL} found`,
       gridItems,
       sortLabel: sortLabel(state.codexSort),
+      maintenanceSummary: formatMaintenanceSummary(requests),
+      maintenanceRows,
+      maintenanceEmptyLine: 'Spot litter, a broken sprinkler or a thirsty plant? Send a request from the map and follow it here.',
+      upcomingEvents,
+      pastEvents,
+      eventsEmptyLine: "Events you're going to or hosting show up here.",
     },
     actions: {
       openCamera: () => dispatch({ type: 'presentCamera' }),
       cycleSort: () => dispatch({ type: 'setSort', sort: nextSort(state.codexSort) }),
-      selectKingdom: (next: Kingdom) => dispatch({ type: 'setKingdom', kingdom: next }),
+      selectSection: (next: ProfileSection) => dispatch({ type: 'setProfileSection', section: next }),
       // Collected entries open as a collection card; undiscovered plants go to their entry, undiscovered animals do nothing yet.
       openEntry: (targetId: string) => {
-        if (kingdom === 'animals') {
+        if (section === 'animals') {
           const item = animals.find((a) => a.animal.id === targetId);
           if (item && item.entry.status === 'collected' && item.animal.glyph) {
             dispatch({ type: 'presentCard', card: { kingdom: 'animals', id: targetId } });
@@ -102,6 +173,17 @@ export function useCodexViewModel() {
             : { type: 'push', route: makePlantDetailRoute(targetId) },
         );
       },
+      /** A request from the map opens the map on its pin; one sent from the camera opens the plant. */
+      openMaintenance: (destination: MaintenanceDestination) =>
+        dispatch(
+          destination.kind === 'map'
+            ? { type: 'showOnMap', focus: { kind: 'report', reportId: destination.reportId } }
+            : { type: 'push', route: makePlantDetailRoute(destination.speciesId) },
+        ),
+      openEvent: (eventId: string) => dispatch({ type: 'push', route: makeEventDetailRoute(eventId) }),
+      /** Empty Maintenance tab: requests are sent from the Map tab. */
+      openMap: () => dispatch({ type: 'selectTab', tab: 'map' }),
+      openEvents: () => dispatch({ type: 'selectTab', tab: 'events' }),
     },
   };
 }

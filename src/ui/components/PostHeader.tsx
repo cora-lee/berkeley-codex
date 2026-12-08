@@ -1,21 +1,21 @@
 import { HStack, Spacer, Text, VStack } from '../primitives';
-import type { PlantGlyph } from '../../models/Species';
-import { PlantAvatar } from './PlantAvatar';
+import type { GlyphArt } from '../glyphs';
+import { SubjectAvatar } from './SubjectAvatar';
 import { IconButton } from './IconButton';
 
 export interface PostHeaderProps {
-  glyph: PlantGlyph;
+  avatar: GlyphArt | null;
   handle: string;
   subtitle: string;
   onOpen?: () => void;
   onMore: () => void;
 }
 
-/** Avatar, plant handle and location, overflow button. Tapping the name opens the plant's profile. */
-export function PostHeader({ glyph, handle, subtitle, onOpen, onMore }: PostHeaderProps) {
+/** Avatar, plant or animal handle and location, overflow button. Tapping the name opens its profile. */
+export function PostHeader({ avatar, handle, subtitle, onOpen, onMore }: PostHeaderProps) {
   return (
     <HStack spacing="m" frame={{ maxWidth: 'infinity' }}>
-      <PlantAvatar glyph={glyph} />
+      <SubjectAvatar art={avatar} />
       <VStack alignment="leading" spacing="none" frame={{ maxWidth: 'infinity' }} onTap={onOpen}>
         <Text style="subheadline" weight="semibold" lineLimit={1}>
           {handle}

@@ -16,5 +16,8 @@ export interface CareReport {
   reportedAgo: string;
 }
 
-/** Swift: `enum CareReportStep { case idle, choosing, sent }` */
-export type CareReportStep = 'idle' | 'choosing' | 'sent';
+/**
+ * Where the care card is. `suggested`: the app spotted signs of trouble and the student only has to approve.
+ * Swift: `enum CareReportStep { case idle, suggested, choosing, sent }`
+ */
+export type CareReportStep = 'idle' | 'suggested' | 'choosing' | 'sent';

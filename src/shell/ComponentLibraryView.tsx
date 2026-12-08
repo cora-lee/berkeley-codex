@@ -9,7 +9,15 @@ import type { AppTab } from '../models/Navigation';
 import type { CollectionStatus } from '../models/CodexEntry';
 import { analysisSteps, easeAnalysis, ANALYSIS_DURATION_MS } from '../logic/identification';
 import { codexProgress, formatCodexNumber, formatCodexTag, formatNativeStatus } from '../logic/codex';
-import { CATALOG_TOTAL, seedCodex, seedSpecies } from '../logic/sampleData';
+import { CATALOG_TOTAL, seedCodex, seedPosts, seedSpecies } from '../logic/sampleData';
+import { photoTagStyleNames, photoTagStyles, resolvePhotoTags } from '../logic/photoTags';
+import type { PhotoTagStyle } from '../models/Photo';
+import { contentNoticeMessage } from '../logic/contentNotice';
+import { postCaptionLayout, postCaptionStyleNames, postCaptionStyles, postFieldLines, type PostCaptionStyle } from '../logic/postCaption';
+import { plantSeasonality } from '../logic/seasonalityData';
+import { invasiveStatuses } from '../logic/plantGuide';
+import { monthShort } from '../logic/seasonality';
+import type { MonthNumber } from '../models/Seasonality';
 import { PillButton } from '../ui/components/PillButton';
 import { Chip } from '../ui/components/Chip';
 import { IconButton } from '../ui/components/IconButton';
@@ -34,7 +42,11 @@ import { DetailTable } from '../ui/components/DetailTable';
 import { FieldNoteCard } from '../ui/components/FieldNoteCard';
 import { MapSpeciesPin } from '../ui/components/MapSpeciesPin';
 import { MapMysteryPin } from '../ui/components/MapMysteryPin';
+import { MapClusterPin } from '../ui/components/MapClusterPin';
 import { UserLocationDot } from '../ui/components/UserLocationDot';
+import { MapReportPin } from '../ui/components/MapReportPin';
+import { SiteIssueCard } from '../ui/components/SiteIssueCard';
+import type { SiteCheckAnswer } from '../models/SiteReport';
 import { MapZoomControl } from '../ui/components/MapZoomControl';
 import { NearestPlantCard } from '../ui/components/NearestPlantCard';
 import { StatusBar } from '../ui/components/StatusBar';
@@ -247,33 +259,82 @@ function PlantAvatarDemo() {
   );
 }
 
+const poppyPost = seedPosts.find((p) => p.id === 'post-2') ?? seedPosts[0]!;
+/** The featured poppy is a close-up with nothing else identifiable, so the tag demo uses a poppy photo with a redbud clearly in frame. */
+const taggedPoppyPost = seedPosts.find((p) => p.id === 'post-inat-412199895') ?? poppyPost;
+const poppyResolvedTags = resolvePhotoTags(taggedPoppyPost.tags, seedSpecies);
+const poppyTags = poppyResolvedTags.map(({ tag, species }) => ({ tag, glyph: species.glyph }));
+const poppySpecies = seedSpecies.find((s) => s.id === poppyPost.subjectId);
+/** Poppy blooms Feb – Sep: just starting, peak, last weeks, off season. */
+const captionDemoMonths: MonthNumber[] = [2, 5, 9, 12];
+
 function PostCardDemo() {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [opened, setOpened] = useState(0);
-  const likes = 214 + (liked ? 1 : 0);
+  const [tagStyle, setTagStyle] = useState<PhotoTagStyle>('fieldMarks');
+  const [withTags, setWithTags] = useState<'tagged' | 'untagged'>('tagged');
+  const [captionStyle, setCaptionStyle] = useState<PostCaptionStyle>('fieldLine');
+  const [ownCaption, setOwnCaption] = useState<'written' | 'none'>('written');
+  const [month, setMonth] = useState<MonthNumber>(5);
+  const [log, setLog] = useState('—');
+  // Covers the photo as if it were graphic, to try the cover without a graphic photo on the page.
+  const [covered, setCovered] = useState<'shown' | 'covered'>('shown');
+  const likes = poppyPost.likeCount + (liked ? 1 : 0);
+  const fieldLines = postFieldLines({
+    seasonality: plantSeasonality.find((p) => p.id === poppyPost.subjectId) ?? null,
+    month,
+    nearby:
+      withTags === 'tagged'
+        ? poppyResolvedTags.filter(({ tag }) => tag.role === 'nearby').map(({ species }) => ({ name: species.commonName, isInvasive: species.id in invasiveStatuses }))
+        : [],
+    fieldNote: poppySpecies?.fieldNote ?? '',
+  });
+  const captionLayout = postCaptionLayout(captionStyle, ownCaption === 'written' ? poppyPost.caption ?? null : null, fieldLines);
   return (
     <Specimen
       name="PostCard"
-      figma="Post / @coast_live_oak"
-      note="Tap photo → open entry. Double-tap photo → like with heart burst. Composed of PostHeader + PostPhoto + PostActionBar."
-      controls={<Readout>opened entry: {opened}×</Readout>}
+      figma="Post / @california_poppy"
+      note="Tap photo → open subject. Double-tap → like. COVERED: a graphic photo (predation, a dead or injured animal) is blurred under a notice until Show photo, and can't be opened or liked until then. EXPLORATION, how the photo says it is tappable: FIELD MARKS rings the subject and dots nearby plants (tap a dot to name it, tap the name to open). TAG BUTTON hides tags behind a counter. NAME TAG names the subject only. Untagged photos fall back to the name tag. EXPLORATION, caption: FIELD LINE keeps the poster's words and adds season + neighbours (or a fact) as grey lines. AUTHOR VOICE runs the same text after their handle, as if they wrote it."
+      controls={
+        <>
+          <Segmented options={photoTagStyles.map((s) => ({ value: s, label: photoTagStyleNames[s].toUpperCase() }))} value={tagStyle} onChange={setTagStyle} />
+          <Segmented options={[{ value: 'tagged', label: 'TAGGED' }, { value: 'untagged', label: 'NO TAGS' }]} value={withTags} onChange={setWithTags} />
+          <Segmented options={postCaptionStyles.map((s) => ({ value: s, label: postCaptionStyleNames[s].toUpperCase() }))} value={captionStyle} onChange={setCaptionStyle} />
+          <Segmented options={[{ value: 'written', label: 'OWN CAPTION' }, { value: 'none', label: 'NO CAPTION' }]} value={ownCaption} onChange={setOwnCaption} />
+          <Segmented
+            options={captionDemoMonths.map((m) => ({ value: String(m), label: `TAKEN ${monthShort(m).toUpperCase()}` }))}
+            value={String(month)}
+            onChange={(v) => setMonth(captionDemoMonths.find((m) => String(m) === v) ?? 5)}
+          />
+          <Segmented options={[{ value: 'shown', label: 'SHOWN' }, { value: 'covered', label: 'COVERED' }]} value={covered} onChange={setCovered} />
+          <Readout>opened: {log}</Readout>
+        </>
+      }
     >
       <PostCard
-        glyph="oak"
-        handle="coast_live_oak"
-        location="Faculty Glade"
-        photo={{ kind: 'asset', name: 'photoCoastLiveOak' }}
+        key={`${tagStyle}-${withTags}`}
+        avatar={plantArt('poppy', 16)}
+        tint="glyphPoppy"
+        handle={poppyPost.subjectHandle}
+        location={poppyPost.location}
+        photo={withTags === 'tagged' ? taggedPoppyPost.photo : poppyPost.photo}
+        subjectName="California Poppy"
+        tags={withTags === 'tagged' ? poppyTags : []}
+        tagStyle={tagStyle}
         likesLine={`${likes} likes`}
-        author="oski"
-        caption="Found at Faculty Glade."
-        postedAgo="2h"
+        author={poppyPost.authorHandle}
+        caption={captionLayout.caption}
+        fieldLines={captionLayout.fieldLines}
+        postedAgo={poppyPost.postedAgo}
         isLiked={liked}
         isBookmarked={saved}
-        onOpen={() => setOpened((n) => n + 1)}
+        onOpen={() => setLog('California Poppy (photo)')}
+        onOpenTag={(tag) => setLog(`${tag.name} (tag)`)}
         onLike={() => setLiked((v) => !v)}
         onDoubleTapLike={() => setLiked(true)}
         onBookmark={() => setSaved((v) => !v)}
+        coverMessage={covered === 'covered' ? contentNoticeMessage('predation') : null}
+        onRevealPhoto={() => setCovered('shown')}
       />
     </Specimen>
   );
@@ -285,11 +346,11 @@ function ProfileDemo() {
   return (
     <Specimen
       name="ProfileHeader · ProgressCard"
-      figma="Avatar, @oski, Progress card"
+      figma="Avatar, @sproutling, Progress card"
       controls={<Slider label="collected" value={collected} onChange={setCollected} />}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20, width: '100%' }}>
-        <ProfileHeader glyph="oak" handle="oski" subtitle="Joined Sep 2026 · Berkeley, CA" />
+        <ProfileHeader glyph="oak" handle="sproutling" subtitle="Joined Sep 2026 · Berkeley, CA" />
         <ProgressCard
           progress={{ collectedCount: count, totalCount: CATALOG_TOTAL, postCount: 7, rareCount: 3, fraction: count / CATALOG_TOTAL }}
         />
@@ -398,7 +459,7 @@ function CameraDemo() {
       controls={<Readout>shots: {shots} · flash: {flash ? 'on' : 'off'}</Readout>}
     >
       <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <CameraViewfinder videoRef={{ current: null }} isLive={false} hint="CENTER THE LEAF IN FRAME" exposureLabel="ISO 200  ·  1/250  ·  ƒ1.8" focusPoint={focus} onFocus={setFocus} />
+        <CameraViewfinder videoRef={{ current: null }} isLive={false} hint="CENTER YOUR SUBJECT IN FRAME" exposureLabel="ISO 200  ·  1/250  ·  ƒ1.8" focusPoint={focus} onFocus={setFocus} />
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', padding: '0 24px' }}>
           <div style={{ paddingTop: 12 }}>
             <CameraControlButton icon="iconGallery" label="LIBRARY" onTap={() => setShots((n) => n + 1)} />
@@ -525,7 +586,7 @@ function MapDemo() {
   const [zoomTaps, setZoomTaps] = useState(0);
   return (
     <Specimen
-      name="MapSpeciesPin · MapMysteryPin · UserLocationDot · MapZoomControl · NearestPlantCard"
+      name="MapSpeciesPin · MapMysteryPin · MapClusterPin · UserLocationDot · MapZoomControl · NearestPlantCard"
       figma="pin/toyon, mystery, You, Zoom, Nearest card"
       note="Annotations for CampusMapScene (3D campus, see the Map tab). Tap a pin to select it. NATIVE: MapKit Annotation / UserAnnotation."
     >
@@ -533,6 +594,7 @@ function MapDemo() {
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 24 }}>
           <MapSpeciesPin art={stitchPlant.sage} artScale={1} tint={glyphTint.sage} title="black sage" showsTitle isSelected={selected === 'pin'} onTap={() => setSelected(selected === 'pin' ? null : 'pin')} />
           <MapMysteryPin label="Undiscovered plant" isSelected={selected === 'mystery'} onTap={() => setSelected(selected === 'mystery' ? null : 'mystery')} />
+          <MapClusterPin count={5} tints={[glyphTint.sage, 'glyphAnimal', 'mystery']} label="5 sightings. Zoom in to see them." onTap={() => setZoomTaps((n) => n + 1)} />
           <UserLocationDot />
           <MapZoomControl onZoomIn={() => setZoomTaps((n) => n + 1)} onZoomOut={() => setZoomTaps((n) => n - 1)} />
         </div>
@@ -546,8 +608,36 @@ function MapDemo() {
           onPrimary={() => undefined}
           secondaryTitle="DIRECTIONS →"
           onSecondary={() => undefined}
+          onRequestMaintenance={() => undefined}
         />
         <Readout>zoom steps: {zoomTaps}</Readout>
+      </div>
+    </Specimen>
+  );
+}
+
+function SiteIssueDemo() {
+  const [answer, setAnswer] = useState<SiteCheckAnswer | null>(null);
+  return (
+    <Specimen
+      name="MapReportPin · SiteIssueCard"
+      note="Maintenance requests on the map: open (!) and likely fixed (✓). Tap Yes or No to answer; tap the other to change it. NATIVE: MapKit Annotation + a card in .safeAreaInset."
+    >
+      <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24 }}>
+          <MapReportPin label="Maintenance request: Litter" isSelected={answer !== null} onTap={() => setAnswer(null)} />
+          <MapReportPin label="Likely fixed: Fallen branch" state="likelyFixed" onTap={() => setAnswer(null)} />
+        </div>
+        <SiteIssueCard
+          eyebrow="Maintenance · 2h ago"
+          title="Litter"
+          subtitle="Near Sproul Plaza · 120 M"
+          footnote="@sproul_sam · Sent to grounds team"
+          photoUrl={null}
+          answer={answer}
+          checksNote={answer ? 'Thanks. The grounds team will see your answer.' : "2 say it's still there · last checked 20m ago"}
+          onAnswer={setAnswer}
+        />
       </div>
     </Specimen>
   );
@@ -604,6 +694,7 @@ export function ComponentLibraryView() {
       </Group>
       <Group title="SYSTEM & PLACEHOLDERS">
         <MapDemo />
+        <SiteIssueDemo />
         <SystemChromeDemo />
       </Group>
     </div>

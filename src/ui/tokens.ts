@@ -24,7 +24,14 @@ export type ColorToken =
   /** Plant care reports (dry, wilting or damaged plants). */
   | 'care'
   | 'careBackground'
+  /** Weather alerts: a warning (stay in), a watch (take care), and the all clear after one ends. */
+  | 'alertSevere'
+  | 'alertSevereBackground'
+  | 'alertCaution'
+  | 'alertCautionBackground'
   | 'overlayText'
+  /** Dark text on a white control that sits on a photo. Same in both schemes, like `overlayText`. */
+  | 'overlayInk'
   /** Dark wash behind text that sits on a photo. */
   | 'scrim'
   /** Behind a full screen collection card. */
@@ -39,6 +46,18 @@ export type ColorToken =
   | 'mapRoof'
   | 'mapWall'
   | 'mapWater'
+  /** Parts of campus to avoid under a weather alert, drawn translucent over the map. */
+  | 'mapHazardSevere'
+  | 'mapHazardCaution'
+  /** Ink lines on the stylized maps: building edges, backstitch, lawn borders. */
+  | 'mapOutline'
+  /** Dot / thread colours on the flat dot-matrix and cross-stitch maps (EXPLORATION). */
+  | 'mapLawnInk'
+  | 'mapBuildingInk'
+  | 'mapStitch'
+  /** Building names on the map. Always drawn over `mapLabelHalo`, so they read on every map style. */
+  | 'mapLabel'
+  | 'mapLabelHalo'
   | 'userLocation'
   | 'mystery'
   | 'sparkle'
@@ -60,7 +79,35 @@ export type ColorToken =
   | 'glyphEucalyptus'
   | 'glyphFuchsia'
   // Pin ring for animals.
-  | 'glyphAnimal';
+  | 'glyphAnimal'
+  // Seasonal phases (EXPLORATION): out-now rings and the month strip on profiles.
+  | 'seasonBloom'
+  | 'seasonFruit'
+  | 'seasonLeaf'
+  | 'seasonCones'
+  | 'seasonWildlife'
+  | 'seasonYoung'
+  | 'seasonCalling'
+  // Sky washes (EXPLORATION): a card background that carries today's weather.
+  | 'skyWet'
+  | 'skyClear'
+  | 'skyCloudy'
+  | 'skyFog'
+  // Presenter panel (PROTOTYPE ONLY): the Bay Area's four seasons, and the hours of the day.
+  | 'campusRainySeason'
+  | 'campusWildflowerSeason'
+  | 'campusDrySeason'
+  | 'campusFirstRains'
+  // Event categories on the events calendar: the dot under a date and the bar beside an event.
+  | 'eventRestoration'
+  | 'eventCleanup'
+  | 'eventWalk'
+  | 'eventWorkshop'
+  | 'eventTalk'
+  | 'eventSurvey'
+  | 'timeNight'
+  | 'timeTwilight'
+  | 'timeDay';
 
 export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
   light: {
@@ -81,7 +128,12 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     invasiveBackground: '#FCE8E6',
     care: '#8A5300',
     careBackground: '#FDF1DC',
+    alertSevere: '#B3261E',
+    alertSevereBackground: '#FCE8E6',
+    alertCaution: '#8A5300',
+    alertCautionBackground: '#FDF1DC',
     overlayText: '#FFFFFF',
+    overlayInk: '#1F241B',
     scrim: 'rgba(0, 0, 0, 0.45)',
     cardScrim: 'rgba(0, 20, 40, 0.72)',
     clear: 'transparent',
@@ -93,6 +145,14 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     mapRoof: '#DCCFB4',
     mapWall: '#B9A98B',
     mapWater: '#9CC5C6',
+    mapHazardSevere: '#D93A2B',
+    mapHazardCaution: '#E09A1F',
+    mapOutline: '#5E6B4E',
+    mapLawnInk: '#9DB57E',
+    mapBuildingInk: '#B9A98B',
+    mapStitch: '#5E6B4E',
+    mapLabel: '#1F241B',
+    mapLabelHalo: '#FFFFFF',
     userLocation: '#3D8EF0',
     mystery: '#9B87F5',
     sparkle: '#F2B705',
@@ -113,6 +173,31 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     glyphEucalyptus: '#5F8288',
     glyphFuchsia: '#D9483A',
     glyphAnimal: '#7A5A3A',
+    seasonBloom: '#C2407A',
+    seasonFruit: '#C8323A',
+    seasonLeaf: '#C0612F',
+    seasonCones: '#8A6A3F',
+    seasonWildlife: '#456B4A',
+    seasonYoung: '#B8901A',
+    seasonCalling: '#6A4CB0',
+    skyWet: '#E4ECEF',
+    skyClear: '#FAF1DA',
+    skyCloudy: '#ECEDEF',
+    skyFog: '#EEEEE8',
+    // Blue-grey rain, green hills, golden hills, rust leaves.
+    campusRainySeason: '#5F8288',
+    campusWildflowerSeason: '#6E8F3A',
+    campusDrySeason: '#C9A227',
+    campusFirstRains: '#B5603B',
+    eventRestoration: '#456B4A',
+    eventCleanup: '#2E8C7A',
+    eventWalk: '#C0612F',
+    eventWorkshop: '#B8901A',
+    eventTalk: '#6A4CB0',
+    eventSurvey: '#3E6FB8',
+    timeNight: '#2F3A4F',
+    timeTwilight: '#E3A07A',
+    timeDay: '#F2D58A',
   },
   dark: {
     primary: '#FFFFFF',
@@ -131,7 +216,12 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     invasiveBackground: '#3A1816',
     care: '#F2B866',
     careBackground: '#33240F',
+    alertSevere: '#FF8A80',
+    alertSevereBackground: '#3A1816',
+    alertCaution: '#F2B866',
+    alertCautionBackground: '#33240F',
     overlayText: '#FFFFFF',
+    overlayInk: '#1F241B',
     scrim: 'rgba(0, 0, 0, 0.45)',
     cardScrim: 'rgba(0, 0, 0, 0.78)',
     clear: 'transparent',
@@ -143,6 +233,14 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     mapRoof: '#56504A',
     mapWall: '#3B3733',
     mapWater: '#2F5E61',
+    mapHazardSevere: '#FF6A55',
+    mapHazardCaution: '#F2B23A',
+    mapOutline: '#0C0F0B',
+    mapLawnInk: '#557447',
+    mapBuildingInk: '#8C8070',
+    mapStitch: '#A3AE92',
+    mapLabel: '#F1F3EC',
+    mapLabelHalo: '#000000',
     userLocation: '#4C9BFF',
     mystery: '#AE9DFF',
     sparkle: '#FFCB2E',
@@ -163,6 +261,30 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     glyphEucalyptus: '#86AAB0',
     glyphFuchsia: '#F06A4A',
     glyphAnimal: '#B08A64',
+    seasonBloom: '#E36A9F',
+    seasonFruit: '#E8574A',
+    seasonLeaf: '#DE7E4A',
+    seasonCones: '#C29A64',
+    seasonWildlife: '#8DBF92',
+    seasonYoung: '#E2C24A',
+    seasonCalling: '#9278DA',
+    skyWet: '#16212A',
+    skyClear: '#2A2415',
+    skyCloudy: '#1D1F23',
+    skyFog: '#21211E',
+    campusRainySeason: '#86AAB0',
+    campusWildflowerSeason: '#8CB04E',
+    campusDrySeason: '#E2C24A',
+    campusFirstRains: '#D07A52',
+    eventRestoration: '#8DBF92',
+    eventCleanup: '#45AE99',
+    eventWalk: '#DE7E4A',
+    eventWorkshop: '#E2C24A',
+    eventTalk: '#9278DA',
+    eventSurvey: '#6E9BE0',
+    timeNight: '#3A4866',
+    timeTwilight: '#B8704E',
+    timeDay: '#C9A227',
   },
 };
 
@@ -287,6 +409,14 @@ export const elevations: Record<ElevationToken, number> = {
   raised: 3,
 };
 
+/** Gaussian blur radii. SwiftUI `.blur(radius:)`. `sensitive` hides a graphic photo while keeping its colours. */
+export type BlurToken = 'none' | 'sensitive';
+
+export const blurRadii: Record<BlurToken, number> = {
+  none: 0,
+  sensitive: 32,
+};
+
 /** Fixed component dimensions. Swift: `enum Metrics { static let … }`. */
 export const metrics = {
   deviceWidth: 393,
@@ -307,7 +437,11 @@ export const metrics = {
   avatarSmall: 34,
   avatarLarge: 64,
   avatarProfile: 86,
+  /** A profile photo tapped to enlarge it, like Instagram's. */
+  avatarEnlarged: 300,
   highlightSize: 64,
+  /** A month on a profile's calendar tab: four across at iPhone width. */
+  photoMonthTile: 72,
   profileStatWidth: 72,
   controlButton: 52,
   shutterRing: 76,
@@ -315,9 +449,18 @@ export const metrics = {
 
   /** Square at iPhone width (393pt). Swift: `.aspectRatio(1, contentMode: .fill)`. */
   postPhotoHeight: 393,
-  codexTileHeight: 64,
+  /** The sunset banner at the top of the feed: a short strip of photo behind two lines of text. */
+  sunsetBannerHeight: 104,
+  /** The map tab on a plant or animal profile: square at iPhone width, like the photo grid it replaces. */
+  whereaboutsMapHeight: 393,
+  /** Four-column codex tile: about 84pt wide at iPhone width, so 100 keeps the stitch ground's 54:64 shape. */
+  codexTileHeight: 100,
+  /** Stitch art in a codex tile is drawn at 1.5x so its stitches match the ground texture behind it. */
+  codexTileArtScale: 1.5,
   /** Collection card shown when a codex entry is tapped (trading card proportions, 5:7). */
   tabIndicatorHeight: 2,
+  /** Bars on a maintenance request's Sent → In progress → Fixed track. */
+  maintenanceTrackHeight: 4,
   /** Round stitch-art emblem on a collection card's photo. */
   cardEmblemSize: 60,
   /** Tallest the expanded info sheet's content gets before it scrolls. */
@@ -329,10 +472,19 @@ export const metrics = {
   specimenPlateHeight: 350,
   viewfinderHeight: 520,
   capturedPhotoHeight: 420,
+  /** Photo in the review pager: a little shorter than the captured photo to leave room for approve / report. */
+  reviewPhotoHeight: 380,
+  pageDot: 6,
+  pageDotSelected: 16,
   focusRing: 201,
   detectionBoxWidth: 232,
   detectionBoxHeight: 280,
   detectionChipOffset: 18,
+
+  /** Tags on a post photo (EXPLORATION). */
+  photoTagDot: 12,
+  photoTagRing: 72,
+  photoTagButton: 30,
   scanLine: 2,
   scanTrail: 36,
 
@@ -352,6 +504,11 @@ export const metrics = {
   mapPinTailWidth: 20,
   mapPinTailHeight: 12,
   mysteryPin: 38,
+  /** "!" on a plant or animal pin with an open maintenance request. */
+  mapRequestBadge: 20,
+  /** Numbered bubble standing in for several pins when zoomed out. */
+  mapCluster: 56,
+  mapClusterDot: 6,
   sparkle: 14,
   userDot: 16,
   userHalo: 48,
@@ -359,6 +516,25 @@ export const metrics = {
   zoomControlHeight: 72,
   zoomGlyph: 16,
   zoomGlyphStroke: 1.5,
+  /** Screen points per art pixel on the low-resolution map styles (EXPLORATION). */
+  mapPixel3DScale: 3,
+  mapInkDitherScale: 2,
+  mapIllustratedScale: 2,
+  /** Building names wrap onto a second line past this width. */
+  mapLabelMaxWidth: 108,
+  /** Outline drawn around text that sits directly on the map, so it reads on any colour underneath. */
+  textHalo: 2,
+  /** Room the floating nearest-find card takes at the bottom of the map; building names stay out of it. */
+  mapCardClearance: 200,
+  /** Room the report-a-problem card takes at the bottom of the map. */
+  mapReportClearance: 424,
+  /** Room the "Is it still there?" card for a maintenance request takes at the bottom of the map. */
+  mapIssueClearance: 248,
+  /** Square photo thumbnails on the report card, and the remove badge on each. */
+  reportPhotoThumb: 64,
+  reportPhotoRemove: 20,
+  /** Room the docked "Request maintenance" button takes at the bottom of the map. */
+  mapReportButtonClearance: 96,
   mapCardArt: 88,
   mapCardPhoto: 64,
   detailHeroHeight: 300,
@@ -366,6 +542,38 @@ export const metrics = {
   topBarHeight: 52,
   /** Fade under the floating header where content scrolls out. */
   topBarFade: 28,
+  /** Out-now story circles (EXPLORATION): the ring, and the column that holds its two-line label. */
+  outNowCircle: 64,
+  outNowItemWidth: 76,
+  /** Out-now codex tile (EXPLORATION): the four-column codex tile's width, so the stitch art keeps its proportions. */
+  outNowTileWidth: 84,
+  /** Out-now list row thumbnail (EXPLORATION). */
+  outNowRowThumb: 44,
+  /** Photo header on the photo-led today card (EXPLORATION). */
+  todayHeroHeight: 200,
+  /** One month in the season strip on a profile (EXPLORATION). */
+  seasonCellHeight: 28,
+  /** Colour key dot next to a phase name, and the in-season marker on a codex tile. */
+  seasonDot: 8,
+  /** Promo photos on an event (4:3), scrolling sideways under its title. */
+  eventPhotoWidth: 240,
+  eventPhotoHeight: 180,
+  /** Events calendar: one day in the month grid, the circle that marks the selected day, and the category dots under it. */
+  calendarDayCell: 44,
+  calendarDayCircle: 34,
+  calendarDot: 5,
+  /** Leading column on an event row: start time, or the date badge in "Coming up". */
+  eventLeadingColumn: 64,
+  /** Square photo on the trailing edge of an event row. */
+  eventRowPhoto: 64,
+  /** Category colour bar on the leading edge of an event row. */
+  eventCategoryBar: 3,
+  /** Round minus / plus buttons on a form stepper. */
+  stepperButton: 32,
+  /** Presenter panel beside the prototype (PROTOTYPE ONLY), and the knob on its year and time sliders. */
+  presenterPanelWidth: 340,
+  sliderThumbWidth: 12,
+  sliderThumbHeight: 36,
 } as const;
 
 export type MetricToken = keyof typeof metrics;
@@ -378,3 +586,12 @@ export const holoFoil = ['#FF5F6D', '#FFC371', '#F9F871', '#7CFFCB', '#5EC8FF', 
 export const holoFoilOpacity = 0.5;
 /** Max tilt of the card under the finger, degrees. Swift: `.rotation3DEffect(.degrees(x), axis: …)`. */
 export const cardMaxTilt = 14;
+
+/**
+ * Weather-alert areas on the map: a translucent fill with a solid edge, so streets and pins still read through it.
+ * Swift: `MapPolygon(…).foregroundStyle(Color.mapHazardSevere.opacity(mapHazardFillOpacity)).stroke(…, lineWidth: mapHazardEdgeWidth)`.
+ */
+export const mapHazardFillOpacity = 0.3;
+export const mapHazardEdgeOpacity = 0.85;
+/** Meters, so the edge scales with the map like the paths do. */
+export const mapHazardEdgeWidth = 2.5;

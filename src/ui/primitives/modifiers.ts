@@ -1,11 +1,13 @@
 import { createContext, useContext, type CSSProperties } from 'react';
 import type { MotionProps } from 'framer-motion';
 import {
+  blurRadii,
   elevations,
   metrics,
   radii,
   spacing,
   strokeWidths,
+  type BlurToken,
   type ColorToken,
   type ElevationToken,
   type MetricToken,
@@ -54,6 +56,8 @@ export interface ViewModifiers {
   cornerRadius?: RadiusToken;
   stroke?: Stroke;
   shadow?: ElevationToken;
+  /** `.blur(radius:)` */
+  blur?: BlurToken;
   clipped?: boolean;
   opacity?: number;
   /** `.layoutPriority` — lets a child keep its size before siblings shrink. */
@@ -126,17 +130,21 @@ export function resolveModifiers(m: ViewModifiers, parentAxis: Axis): CSSPropert
   if (m.cornerRadius) style.borderRadius = radii[m.cornerRadius];
   if (m.stroke) {
     const width = strokeWidths[m.stroke.width ?? 'hairline'];
-    style.outline = `${width}px ${m.stroke.dashed ? 'dashed' : 'solid'} ${colorVar(m.stroke.color ?? 'separator')}`;
-    style.outlineOffset = -width;
+    // A border, not an inset outline: clipped content (a sideways ScrollView) can paint over an outline, never over a border.
+    // With border-box sizing it sits inside the frame, like SwiftUI's `.strokeBorder`.
+    style.border = `${width}px ${m.stroke.dashed ? 'dashed' : 'solid'} ${colorVar(m.stroke.color ?? 'separator')}`;
   }
   if (m.shadow && m.shadow !== 'none') {
     style.boxShadow = `0 ${elevations[m.shadow]}px ${elevations[m.shadow] * 6}px rgba(0, 0, 0, 0.12)`;
   }
+  if (m.blur && m.blur !== 'none') style.filter = `blur(${blurRadii[m.blur]}px)`;
   if (m.clipped) style.overflow = 'hidden';
   if (m.opacity !== undefined) style.opacity = m.opacity;
   if (m.fixedSize) style.flexShrink = 0;
   if (m.onTap) style.cursor = 'pointer';
   if (m.allowsHitTesting === false) style.pointerEvents = 'none';
+  // Tappable views stay tappable inside a pass-through overlay, as SwiftUI buttons do over Spacers.
+  else if (m.onTap) style.pointerEvents = 'auto';
   return style;
 }
 

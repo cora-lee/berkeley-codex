@@ -1,3 +1,5 @@
+import type { ContentNotice } from '../models/ContentNotice';
+
 
 // Research-grade iNaturalist observations within 25 km of campus, most-faved first, Creative Commons only.
 // Pulled once from the iNaturalist API (Dec 2026). Swift: bundled JSON decoded into `[AnimalPhoto]`.
@@ -205,6 +207,16 @@ const rows: Record<string, Row[]> = {
   ],
 };
 
+/**
+ * Photos in the pools above that show something graphic, checked by eye. They stay in the pool (they are real
+ * observations) but are covered in the feed and grid, and never used as an animal's avatar, pin or season photo.
+ * Native: the backend stores the notice with the photo; see `SensitiveContentAnalysis` in NATIVE_TODO.md.
+ */
+const contentNotices: Record<number, ContentNotice> = {
+  // Coyote feeding on a kill on a lawn.
+  457023704: 'predation',
+};
+
 /** Swift: `struct AnimalPhoto: Identifiable`. */
 export interface AnimalPhoto {
   id: string;
@@ -212,11 +224,38 @@ export interface AnimalPhoto {
   smallUrl: string;
   mediumUrl: string;
   credit: string;
+  /** The iNaturalist observer's display name, e.g. "Liam O'Brien". */
+  observer: string;
   /** "2024-10" */
   month: string;
+  contentNotice: ContentNotice;
 }
 
+/** Photos the team supplied rather than iNaturalist: Oski, Cal's mascot. */
+const teamPhotos: Record<string, AnimalPhoto[]> = {
+  'animal-37': [
+    {
+      id: 'aphoto-oski',
+      smallUrl: `${import.meta.env.BASE_URL}assets/photo-oski.jpg`,
+      mediumUrl: `${import.meta.env.BASE_URL}assets/photo-oski.jpg`,
+      credit: 'Photo supplied by the Fawn team',
+      observer: 'Fawn team',
+      month: '2026-09',
+      contentNotice: 'none',
+    },
+  ],
+};
+
 export function animalPhotos(animalId: string): AnimalPhoto[] {
+  return [...(teamPhotos[animalId] ?? []), ...iNaturalistPhotos(animalId)];
+}
+
+/** Photos that can stand for the animal on their own (avatar, map pin, season circle): none that are covered. */
+export function coverableAnimalPhotos(animalId: string): AnimalPhoto[] {
+  return animalPhotos(animalId).filter((p) => p.contentNotice === 'none');
+}
+
+function iNaturalistPhotos(animalId: string): AnimalPhoto[] {
   return (rows[animalId] ?? []).map(([photoId, ext, observer, license, month]) => {
     const base = `https://inaturalist-open-data.s3.amazonaws.com/photos/${photoId}`;
     return {
@@ -224,7 +263,9 @@ export function animalPhotos(animalId: string): AnimalPhoto[] {
       smallUrl: `${base}/small.${ext}`,
       mediumUrl: `${base}/medium.${ext}`,
       credit: `© ${observer} · ${license} · iNaturalist`,
+      observer,
       month,
+      contentNotice: contentNotices[photoId] ?? 'none',
     };
   });
 }

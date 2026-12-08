@@ -3,7 +3,7 @@ import { PillButton } from '../ui/components/PillButton';
 import { IntroMosaic } from '../ui/components/IntroMosaic';
 import { useLoginViewModel } from '../viewmodels/useLoginViewModel';
 
-/** Figma: "Login/Splash". Real campus plants up top, the promise and the way in below. */
+/** Figma: "Login/Splash". Plants centered in the open space; the promise sits right above the way in. */
 export function LoginScreen() {
   const { state, actions } = useLoginViewModel();
   return (
@@ -19,15 +19,13 @@ export function LoginScreen() {
             {state.version}
           </Text>
         </HStack>
-        <VStack frame={{ maxWidth: 'infinity' }} padding={{ top: 'xl' }}>
+        <Spacer minLength="xl" />
+        <VStack frame={{ maxWidth: 'infinity' }}>
           <IntroMosaic tiles={state.tiles} />
         </VStack>
         <Spacer minLength="xl" />
-        <VStack alignment="leading" spacing="m">
+        <VStack alignment="leading">
           <Text style="largeTitle">{state.headline}</Text>
-          <Text style="body" color="secondary">
-            {state.subheadline}
-          </Text>
         </VStack>
         <VStack spacing="l" frame={{ maxWidth: 'infinity' }} padding={{ top: 'xxl', bottom: 'xl' }}>
           <PillButton title="Get started" size="large" fullWidth onTap={actions.getStarted} />

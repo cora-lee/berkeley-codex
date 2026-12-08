@@ -6,3 +6,5 @@ export { RemoteImage } from './RemoteImage';
 export { ScrollView, LazyVGrid, Divider } from './Containers';
 export { SafeAreaInset } from './SafeArea';
 export type { ViewModifiers, MotionModifiers, EdgeInsets, Frame } from './modifiers';
+export { Positioned, PositionedLayer } from './Positioned';
+export { TextField } from './TextField';

@@ -6,13 +6,15 @@ import type { AssetName } from '../assets';
 const tabIcons: Record<AppTab, AssetName> = {
   feed: 'iconFeed',
   map: 'iconMap',
+  events: 'iconCalendar',
   codex: 'iconProfile',
 };
 
 const tabLabels: Record<AppTab, string> = {
   feed: 'Feed',
   map: 'Map',
-  codex: 'My Codex',
+  events: 'Events',
+  codex: 'My Fawns',
 };
 
 export interface TabBarProps {
@@ -25,7 +27,7 @@ export interface TabBarProps {
  * Flat, full-width tab bar with a hairline on top, like Instagram. The selected icon is full strength, the rest dimmed.
  * Swift: standard `TabView` with `.toolbarBackground(.visible, for: .tabBar)`.
  */
-export function TabBar({ tabs = ['feed', 'map', 'codex'], selection, onSelect }: TabBarProps) {
+export function TabBar({ tabs = ['feed', 'map', 'events', 'codex'], selection, onSelect }: TabBarProps) {
   return (
     <HStack frame={{ maxWidth: 'infinity' }} background="background">
       {tabs.map((tab) => {
