@@ -409,11 +409,15 @@ export const elevations: Record<ElevationToken, number> = {
   raised: 3,
 };
 
-/** Gaussian blur radii. SwiftUI `.blur(radius:)`. `sensitive` hides a graphic photo while keeping its colours. */
-export type BlurToken = 'none' | 'sensitive';
+/**
+ * Gaussian blur radii. SwiftUI `.blur(radius:)`. `sensitive` hides a graphic photo while keeping its colours;
+ * `backdrop` softens a photo stretched behind its own fitted copy.
+ */
+export type BlurToken = 'none' | 'backdrop' | 'sensitive';
 
 export const blurRadii: Record<BlurToken, number> = {
   none: 0,
+  backdrop: 20,
   sensitive: 32,
 };
 

@@ -40,6 +40,7 @@ export function makeCollectibleCard(
     kindLabel: cardKindLabel(species, invasive),
     isRare: species.isRare,
     photo,
+    photoContentMode: 'fill',
     art: plantArt(species.glyph, 60).name,
     artWidth: 60,
     fieldNote: species.fieldNote,
@@ -63,7 +64,9 @@ export function makeAnimalCard(animal: Animal, entry: AnimalEntry, photo: PhotoS
     kind,
     kindLabel: kind === 'introduced' ? 'INTRODUCED' : 'CA NATIVE',
     isRare: animal.isRare,
+    // Animals sit anywhere in the frame (on a branch, at the edge), so show the whole photo.
     photo,
+    photoContentMode: 'fit',
     art: stitchAnimal[animal.glyph],
     artWidth: 150,
     fieldNote: animal.fieldNote,

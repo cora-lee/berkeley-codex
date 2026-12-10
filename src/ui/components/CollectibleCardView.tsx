@@ -145,10 +145,19 @@ export function CollectibleCardView({ card }: CollectibleCardViewProps) {
               stroke={{ color: frameColor[card.kind], width: 'emphasis' }}
               clipped
             >
+              {card.photo?.kind === 'remote' && card.photoContentMode === 'fit' && (
+                <RemoteImage url={card.photo.url} frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} blur="backdrop" />
+              )}
               {card.photo?.kind === 'remote' ? (
-                <RemoteImage url={card.photo.url} frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} description={card.name} />
+                <RemoteImage
+                  url={card.photo.url}
+                  contentMode={card.photoContentMode}
+                  frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
+                  background="clear"
+                  description={card.name}
+                />
               ) : card.photo?.kind === 'asset' ? (
-                <Image name={card.photo.name} resizable contentMode="fill" />
+                <Image name={card.photo.name} resizable contentMode={card.photoContentMode} />
               ) : null}
               {card.photo ? (
                 <VStack padding="s">

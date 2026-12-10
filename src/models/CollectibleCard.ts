@@ -15,6 +15,11 @@ export interface CollectibleCard {
   kindLabel: string;
   isRare: boolean;
   photo: PhotoSource | null;
+  /**
+   * How the photo sits in the window. `fit` shows the whole photo over a blurred copy of itself, so an animal
+   * that isn't centred never gets cropped out; `fill` crops to the window. Swift: `ContentMode`.
+   */
+  photoContentMode: 'fit' | 'fill';
   /** Stitch art shown when there is no photo, drawn at `artWidth` points wide. */
   art: AssetName;
   artWidth: number;
