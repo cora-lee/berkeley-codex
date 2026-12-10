@@ -6,11 +6,41 @@ import { SunsetEveningCard } from '../ui/components/SunsetEveningCard';
 import { SunsetBanner } from '../ui/components/SunsetBanner';
 import { TodayStoriesHeader } from '../ui/components/TodayStoriesHeader';
 import { WeatherAlertBanner } from '../ui/components/WeatherAlertBanner';
-import { useFeedViewModel } from '../viewmodels/useFeedViewModel';
+import { useFeedViewModel, type FeedPostState } from '../viewmodels/useFeedViewModel';
 
 /** Figma: "FEED VIEW". */
 export function FeedScreen() {
   const { state, actions } = useFeedViewModel();
+
+  // One post, rendered above or below the sunset post. Swift: a `PostCard` inside each `ForEach`.
+  const renderPost = ({ post, postedAgo, avatar, tint, commonName, tags, likesLine, captionLayout, coverMessage }: FeedPostState) => (
+    <PostCard
+      key={post.id}
+      avatar={avatar}
+      tint={tint}
+      handle={post.subjectHandle}
+      location={post.location}
+      photo={post.photo}
+      subjectName={commonName}
+      tags={tags}
+      tagStyle={state.tagStyle}
+      likesLine={likesLine}
+      author={post.authorHandle}
+      caption={captionLayout.caption}
+      fieldLines={captionLayout.fieldLines}
+      postedAgo={postedAgo}
+      isLiked={post.isLiked}
+      isBookmarked={post.isBookmarked}
+      onOpen={() => actions.openPost(post)}
+      onOpenTag={(tag) => actions.openEntry(tag.speciesId)}
+      onLike={() => actions.toggleLike(post.id)}
+      onDoubleTapLike={() => actions.likeIfNeeded(post.id)}
+      onBookmark={() => actions.toggleBookmark(post.id)}
+      coverMessage={coverMessage}
+      onRevealPhoto={() => actions.revealPhoto(post.id)}
+    />
+  );
+
   return (
     <TopBarScrollView title={state.title} actionTitle="Camera" actionIcon="iconCamera" onAction={actions.openCamera}>
       <VStack spacing="none">
@@ -40,7 +70,8 @@ export function FeedScreen() {
             onSelect={actions.openOutNow}
           />
         </VStack>
-        {/* The daily sunset leads the posts: everyone's photo of the same evening, together. */}
+        {state.posts.slice(0, state.postsBeforeSunset).map(renderPost)}
+        {/* The daily sunset: everyone's photo of the same evening, together. It leads while posting is open. */}
         <SunsetEveningCard
           avatar={state.sunset.avatar}
           handle={state.sunset.handle}
@@ -53,33 +84,7 @@ export function FeedScreen() {
           onAction={actions.postSunset}
           onOpen={actions.openSunset}
         />
-        {state.posts.map(({ post, postedAgo, avatar, tint, commonName, tags, likesLine, captionLayout, coverMessage }) => (
-          <PostCard
-            key={post.id}
-            avatar={avatar}
-            tint={tint}
-            handle={post.subjectHandle}
-            location={post.location}
-            photo={post.photo}
-            subjectName={commonName}
-            tags={tags}
-            tagStyle={state.tagStyle}
-            likesLine={likesLine}
-            author={post.authorHandle}
-            caption={captionLayout.caption}
-            fieldLines={captionLayout.fieldLines}
-            postedAgo={postedAgo}
-            isLiked={post.isLiked}
-            isBookmarked={post.isBookmarked}
-            onOpen={() => actions.openPost(post)}
-            onOpenTag={(tag) => actions.openEntry(tag.speciesId)}
-            onLike={() => actions.toggleLike(post.id)}
-            onDoubleTapLike={() => actions.likeIfNeeded(post.id)}
-            onBookmark={() => actions.toggleBookmark(post.id)}
-            coverMessage={coverMessage}
-            onRevealPhoto={() => actions.revealPhoto(post.id)}
-          />
-        ))}
+        {state.posts.slice(state.postsBeforeSunset).map(renderPost)}
         <VStack frame={{ height: 'tabBarClearance' }} />
       </VStack>
     </TopBarScrollView>

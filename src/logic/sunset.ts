@@ -52,6 +52,17 @@ export function sunsetPhaseAt(minuteOfDay: number, sunsetTime: string): SunsetPh
   return 'over';
 }
 
+/** Outside the posting window the sunset post sits this far down the feed, after this many posts. */
+const SUNSET_POSTS_BEFORE_WHEN_QUIET = 3;
+
+/**
+ * How many feed posts come before the sunset post. It leads the feed only while posting is open (and not held by
+ * a weather alert); the rest of the day it's one post among the others.
+ */
+export function postsBeforeSunset(phase: SunsetPhase, isHeld: boolean, postCount: number): number {
+  return phase === 'live' && !isHeld ? 0 : Math.min(SUNSET_POSTS_BEFORE_WHEN_QUIET, postCount);
+}
+
 /** "16:52" → "4:52 pm". */
 export function formatSunsetTime(sunsetTime: string): string {
   return formatClock(minutesOf(sunsetTime));

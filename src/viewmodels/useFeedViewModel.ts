@@ -24,6 +24,7 @@ import {
   hasPostedOn,
   formatPostingDeadline,
   SUNSET_HANDLE,
+  postsBeforeSunset,
   sunsetCountdownLine,
 } from '../logic/sunset';
 import { minutesOf } from '../logic/demoTimeline';
@@ -66,7 +67,7 @@ export interface FeedSunsetBannerState {
   actionTitle: string;
 }
 
-/** The daily sunset post at the top of the feed. */
+/** The daily sunset post. It leads the feed while posting is open, and sits among the posts the rest of the day. */
 export interface FeedSunsetState {
   avatar: GlyphArt;
   handle: string;
@@ -215,7 +216,18 @@ export function useFeedViewModel() {
   });
 
   return {
-    state: { title: 'Feed', alert: alertBanner(state.campusAlert), sunsetBanner, today, sunset, posts, tagStyle, captionStyle },
+    state: {
+      title: 'Feed',
+      alert: alertBanner(state.campusAlert),
+      sunsetBanner,
+      today,
+      sunset,
+      posts,
+      /** Swift: `ForEach(posts.prefix(n))`, the sunset post, then `ForEach(posts.dropFirst(n))`. */
+      postsBeforeSunset: postsBeforeSunset(tonight.phase, isSunsetHeld, posts.length),
+      tagStyle,
+      captionStyle,
+    },
     actions: {
       openCamera: () => dispatch({ type: 'presentCamera' }),
       /** The camera, posting straight to tonight's sunset. */
