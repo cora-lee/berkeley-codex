@@ -78,6 +78,19 @@ export type ColorToken =
   | 'glyphManzanita'
   | 'glyphEucalyptus'
   | 'glyphFuchsia'
+  | 'glyphAmanita'
+  | 'glyphDeathcap'
+  | 'glyphShaggymane'
+  | 'glyphTurkeytail'
+  | 'glyphSulphurshelf'
+  | 'glyphMoss'
+  | 'glyphTreemoss'
+  | 'glyphLacelichen'
+  | 'glyphSunburst'
+  | 'glyphGreenshield'
+  | 'glyphSwordfern'
+  | 'glyphMaidenhair'
+  | 'glyphSlimemold'
   // Pin ring for animals.
   | 'glyphAnimal'
   // Seasonal phases (EXPLORATION): out-now rings and the month strip on profiles.
@@ -172,6 +185,19 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     glyphManzanita: '#9A3A26',
     glyphEucalyptus: '#5F8288',
     glyphFuchsia: '#D9483A',
+    glyphAmanita: '#D8322E',
+    glyphDeathcap: '#9AA05A',
+    glyphShaggymane: '#A8865A',
+    glyphTurkeytail: '#6E7E93',
+    glyphSulphurshelf: '#E8822A',
+    glyphMoss: '#5E8A54',
+    glyphTreemoss: '#6FA04A',
+    glyphLacelichen: '#8FA06E',
+    glyphSunburst: '#E2782A',
+    glyphGreenshield: '#A0B060',
+    glyphSwordfern: '#3E6A3A',
+    glyphMaidenhair: '#5E8A3A',
+    glyphSlimemold: '#D9B21E',
     glyphAnimal: '#7A5A3A',
     seasonBloom: '#C2407A',
     seasonFruit: '#C8323A',
@@ -260,6 +286,19 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     glyphManzanita: '#C2563C',
     glyphEucalyptus: '#86AAB0',
     glyphFuchsia: '#F06A4A',
+    glyphAmanita: '#EE5A4E',
+    glyphDeathcap: '#BCC27A',
+    glyphShaggymane: '#C9A67A',
+    glyphTurkeytail: '#93A3B8',
+    glyphSulphurshelf: '#F7A04A',
+    glyphMoss: '#7FAE72',
+    glyphTreemoss: '#8FC06A',
+    glyphLacelichen: '#B3C496',
+    glyphSunburst: '#F7984A',
+    glyphGreenshield: '#C2D282',
+    glyphSwordfern: '#62905A',
+    glyphMaidenhair: '#82B05A',
+    glyphSlimemold: '#F2D23A',
     glyphAnimal: '#B08A64',
     seasonBloom: '#E36A9F',
     seasonFruit: '#E8574A',

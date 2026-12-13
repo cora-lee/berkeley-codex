@@ -4,15 +4,22 @@ import { ColorSchemeScope, colorVar } from './ui/theme';
 import { PrototypeView } from './shell/PrototypeView';
 import { ComponentLibraryView } from './shell/ComponentLibraryView';
 import { ExplorationsView } from './shell/ExplorationsView';
+import { CodexLibraryView } from './shell/CodexLibraryView';
 import { Segmented } from './shell/ShellControls';
 
-type Page = 'prototype' | 'components' | 'explorations';
+type Page = 'prototype' | 'components' | 'explorations' | 'codex';
 
-const PAGE_HASH: Record<Page, string> = { prototype: '#/', components: '#/components', explorations: '#/explorations' };
+const PAGE_HASH: Record<Page, string> = {
+  prototype: '#/',
+  components: '#/components',
+  explorations: '#/explorations',
+  codex: '#/codex',
+};
 
 const readPage = (): Page => {
   if (window.location.hash === PAGE_HASH.components) return 'components';
   if (window.location.hash === PAGE_HASH.explorations) return 'explorations';
+  if (window.location.hash === PAGE_HASH.codex) return 'codex';
   return 'prototype';
 };
 
@@ -53,6 +60,7 @@ export function App() {
                   { value: 'prototype', label: 'PROTOTYPE' },
                   { value: 'components', label: 'COMPONENTS' },
                   { value: 'explorations', label: 'EXPLORATIONS' },
+                  { value: 'codex', label: 'CODEX' },
                 ]}
                 value={page}
                 onChange={(next) => {
@@ -70,7 +78,15 @@ export function App() {
             </div>
           </header>
         )}
-        {page === 'prototype' ? <PrototypeView /> : page === 'components' ? <ComponentLibraryView /> : <ExplorationsView />}
+        {page === 'prototype' ? (
+          <PrototypeView />
+        ) : page === 'components' ? (
+          <ComponentLibraryView />
+        ) : page === 'explorations' ? (
+          <ExplorationsView />
+        ) : (
+          <CodexLibraryView />
+        )}
       </div>
     </ColorSchemeScope>
   );

@@ -18,6 +18,7 @@ import {
 } from '../logic/plantGuide';
 import { seedSightings } from '../logic/sampleData';
 import { formatNativeStatus } from '../logic/codex';
+import { hasInvasiveListing, nativeStatusBody, seasonRowLabel, showsGroup, speciesGroupLabel } from '../logic/speciesGroup';
 import type { DetailRowData } from '../models/DetailRow';
 import type { PlantStatusTone } from '../ui/components/PlantStatusCard';
 import type { PillButtonVariant } from '../ui/components/PillButton';
@@ -95,24 +96,24 @@ export function usePlantDetailViewModel(speciesId: string) {
       : species.nativeStatus === 'introduced'
         ? {
             tone: 'introduced',
-            title: 'Introduced, not invasive',
-            body: 'Brought here from elsewhere and planted. Cal-IPC does not list it as invasive in California.',
+            title: hasInvasiveListing(species.group) ? 'Introduced, not invasive' : 'Introduced',
+            body: nativeStatusBody(species.group, 'introduced'),
           }
         : {
             tone: 'native',
             title: species.nativeStatus === 'endemic' ? 'California endemic' : 'California native',
-            body:
-              species.nativeStatus === 'endemic'
-                ? 'Grows wild only in California. A good plant to protect and to plant.'
-                : 'Grows wild in California. A good plant to protect and to plant.',
+            body: nativeStatusBody(species.group, species.nativeStatus),
           };
 
   const details: DetailRowData[] = species
     ? [
+        ...(showsGroup(species.group) ? [{ id: 'group', label: 'Group', value: speciesGroupLabel(species.group) }] : []),
         { id: 'family', label: 'Family', value: species.family },
         { id: 'native', label: 'Native', value: formatNativeStatus(species.nativeStatus) },
-        { id: 'invasive', label: 'Invasive', value: invasive ? `Yes, Cal-IPC ${invasive.rating}` : 'No, not listed' },
-        { id: 'blooms', label: 'Blooms', value: species.blooms },
+        ...(hasInvasiveListing(species.group)
+          ? [{ id: 'invasive', label: 'Invasive', value: invasive ? `Yes, Cal-IPC ${invasive.rating}` : 'No, not listed' }]
+          : []),
+        { id: 'blooms', label: seasonRowLabel(species.group), value: species.blooms },
         { id: 'pins', label: 'On campus', value: pinCount > 0 ? `${pinCount} pinned on the map` : 'No pins yet' },
         { id: 'found', label: 'You found it', value: isCollected && entry ? [entry.foundAt, entry.foundOn].filter(Boolean).join(' · ') : 'Not yet' },
       ]
@@ -126,7 +127,9 @@ export function usePlantDetailViewModel(speciesId: string) {
         ? 'California endemic'
         : species.nativeStatus === 'native'
           ? 'California native'
-          : 'Introduced, not invasive';
+          : hasInvasiveListing(species.group)
+            ? 'Introduced, not invasive'
+            : 'Introduced';
 
   const bySeason = photosBySeason(guide);
   const highlights: HighlightContent[] = SEASONS.map((season) => {
@@ -182,7 +185,7 @@ export function usePlantDetailViewModel(speciesId: string) {
       statusTone: (invasive ? 'invasive' : species?.nativeStatus === 'introduced' ? 'introduced' : 'native') as PlantStatusTone,
       status,
       details,
-      infoSubtitle: species ? `${species.family} · Blooms ${species.blooms}` : '',
+      infoSubtitle: species ? `${species.family} · ${seasonRowLabel(species.group)} ${species.blooms}` : '',
       summary: guide?.summary ?? null,
       summarySource: 'Wikipedia via iNaturalist · CC BY-SA',
       highlights,

@@ -3,6 +3,7 @@ import { useAppStore } from './AppStore';
 import { makePlantDetailRoute } from './useRootViewModel';
 import { ANALYSIS_DURATION_MS, CAMPUS_SPECIES_COUNT, analysisSteps, easeAnalysis } from '../logic/identification';
 import { formatCodexTag, formatNativeStatus, formatPercent } from '../logic/codex';
+import { seasonRowLabel } from '../logic/speciesGroup';
 import { DEMO_IDENTIFICATION } from '../logic/sampleData';
 import { makeOwnSunsetPhoto } from '../logic/sunset';
 import { isoDateFor } from '../logic/demoTimeline';
@@ -99,7 +100,7 @@ export function useCameraViewModel() {
     ? [
         { id: 'family', label: 'Family', value: species.family },
         { id: 'native', label: 'Native', value: formatNativeStatus(species.nativeStatus) },
-        { id: 'blooms', label: 'Blooms', value: species.blooms },
+        { id: 'blooms', label: seasonRowLabel(species.group), value: species.blooms },
         { id: 'found', label: 'Found', value: `${result.foundAt} · now` },
       ]
     : [];

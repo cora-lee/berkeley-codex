@@ -1,7 +1,7 @@
 import type { CodexEntry } from '../models/CodexEntry';
 import type { IdentificationResult } from '../models/Camera';
 import type { Post } from '../models/Post';
-import type { NativeStatus, PlantGlyph, Species } from '../models/Species';
+import type { NativeStatus, PlantGlyph, Species, SpeciesGroup } from '../models/Species';
 import type { User } from '../models/User';
 import type { PhotoTag, PhotoTagRole } from '../models/Photo';
 import type { GeoCoordinate, Sighting } from '../models/CampusMap';
@@ -25,51 +25,66 @@ type SpeciesRow = [
   blooms: string,
   fieldNote: string,
   isRare: boolean,
+  group: SpeciesGroup,
 ];
 
 const rows: SpeciesRow[] = [
-  [1, 'Valley Oak', 'Quercus lobata', 'Fagaceae', 'oak', 'endemic', 'March – April', 'The largest North American oak. Deeply lobed leaves, acorns up to two inches long.', false],
-  [2, 'Coast Redwood', 'Sequoia sempervirens', 'Cupressaceae', 'redwood', 'native', 'Winter cones', 'Pulls drinking water straight out of summer fog through its needles.', false],
-  [3, 'Coast Live Oak', 'Quercus agrifolia', 'Fagaceae', 'oak', 'native', 'March – May', 'Evergreen and spiny-leaved. The oldest trees on campus pre-date the university.', false],
-  [4, 'California Fan Palm', 'Washingtonia filifera', 'Arecaceae', 'palm', 'native', 'May – June', 'The only palm native to the western US. Keeps a skirt of dead fronds if left alone.', false],
-  [5, 'Toyon', 'Heteromeles arbutifolia', 'Rosaceae', 'berry', 'endemic', 'June – July', 'Bright red winter berries gave Hollywood its name.', false],
-  [6, 'Black Sage', 'Salvia mellifera', 'Lamiaceae', 'sage', 'endemic', 'March – June', 'Rub a leaf, the resin smells sharp and sweet. Bees love it.', false],
-  [7, 'Sticky Monkeyflower', 'Diplacus aurantiacus', 'Phrymaceae', 'poppy', 'native', 'March – August', 'Touch the stigma and it snaps shut to trap pollen.', false],
-  [8, 'California Bay Laurel', 'Umbellularia californica', 'Lauraceae', 'oval', 'endemic', 'December – May', 'Crush a leaf carefully, the scent is strong enough to cause headaches.', false],
-  [9, 'Dawn Redwood', 'Metasequoia glyptostroboides', 'Cupressaceae', 'redwood', 'introduced', 'Spring cones', 'Known only from fossils until 1944. A deciduous conifer, it goes bronze in fall.', true],
-  [10, 'Western Sycamore', 'Platanus racemosa', 'Platanaceae', 'maple', 'native', 'February – April', 'Patchwork white bark peels off in plates. Look for it along Strawberry Creek.', false],
-  [11, 'Blue Oak', 'Quercus douglasii', 'Fagaceae', 'oak', 'endemic', 'March – May', 'Blue-grey leaves help it survive the hottest, driest hillsides.', false],
-  [12, 'Hummingbird Sage', 'Salvia spathacea', 'Lamiaceae', 'fuchsia', 'endemic', 'March – May', 'Magenta flower spikes tuned for hummingbird beaks.', false],
-  [13, 'Matilija Poppy', 'Romneya coulteri', 'Papaveraceae', 'poppy', 'native', 'May – July', 'Called the fried-egg plant. Largest flowers of any California native.', true],
-  [14, 'California Buckeye', 'Aesculus californica', 'Sapindaceae', 'maple', 'endemic', 'May – June', 'Drops its leaves in early summer to survive drought, often the first bare tree on campus.', false],
-  [15, 'Canary Island Date Palm', 'Phoenix canariensis', 'Arecaceae', 'palm', 'introduced', 'Spring', 'A pineapple-shaped trunk scar pattern gives it away from across the street.', false],
-  [16, 'Pacific Madrone', 'Arbutus menziesii', 'Ericaceae', 'berry', 'native', 'March – May', 'Smooth red bark peels to reveal green skin underneath.', false],
-  [17, 'Ginkgo', 'Ginkgo biloba', 'Ginkgoaceae', 'ginkgo', 'introduced', 'Spring', 'A living fossil. Every ginkgo on campus drops its leaves on nearly the same day.', false],
-  [18, 'Interior Live Oak', 'Quercus wislizeni', 'Fagaceae', 'oak', 'endemic', 'March – May', 'Glossy flat leaves, easy to confuse with coast live oak, but no cupping.', false],
-  [19, 'Incense Cedar', 'Calocedrus decurrens', 'Cupressaceae', 'redwood', 'native', 'Winter cones', 'Pencil wood. Cones look like tiny open duck bills.', false],
-  [20, 'Cleveland Sage', 'Salvia clevelandii', 'Lamiaceae', 'sage', 'native', 'April – July', 'Stacked purple whorls along the stem. Smells strongest after rain.', false],
-  [21, 'Douglas Iris', 'Iris douglasiana', 'Iridaceae', 'iris', 'native', 'March – May', 'Coastal iris with purple-veined petals. Spreads into wide clumps.', false],
-  [22, 'California Fuchsia', 'Epilobium canum', 'Onagraceae', 'fuchsia', 'native', 'August – October', 'Blooms when almost nothing else does, a late-summer hummingbird lifeline.', false],
-  [23, 'Mexican Fan Palm', 'Washingtonia robusta', 'Arecaceae', 'palm', 'introduced', 'Spring', 'Taller and skinnier than its native cousin. Can top 100 feet.', false],
-  [24, 'Coffeeberry', 'Frangula californica', 'Rhamnaceae', 'berry', 'native', 'April – June', 'Berries go green, red, then black. Not actually coffee.', false],
-  [25, 'Manzanita', 'Arctostaphylos manzanita', 'Ericaceae', 'manzanita', 'endemic', 'January – March', 'Name means "little apple" in Spanish. Twisting mahogany branches.', true],
-  [26, 'Oregon White Oak', 'Quercus garryana', 'Fagaceae', 'oak', 'native', 'April – May', 'Round lobes, leathery leaves. Rare this far south.', false],
-  [27, 'California Poppy', 'Eschscholzia californica', 'Papaveraceae', 'poppy', 'native', 'February – September', 'State flower, closes at night and on cloudy days.', false],
-  [28, 'White Sage', 'Salvia apiana', 'Lamiaceae', 'sage', 'endemic', 'April – July', 'Silvery-white leaves reflect sun to keep the plant cool.', false],
-  [29, 'Giant Sequoia', 'Sequoiadendron giganteum', 'Cupressaceae', 'redwood', 'endemic', 'Winter cones', 'The largest trees on Earth by volume. Spongy, fire-resistant bark.', false],
-  [30, 'Bush Poppy', 'Dendromecon rigida', 'Papaveraceae', 'poppy', 'native', 'February – June', 'A shrub-sized poppy. Seeds need fire to germinate.', false],
-  [31, 'Big-leaf Maple', 'Acer macrophyllum', 'Sapindaceae', 'maple', 'native', 'April – May', 'Leaves can be as wide as a dinner plate.', false],
-  [32, 'Western Redbud', 'Cercis occidentalis', 'Fabaceae', 'redbud', 'native', 'February – April', 'Magenta flowers bloom straight off bare branches.', false],
-  [33, 'Chilean Wine Palm', 'Jubaea chilensis', 'Arecaceae', 'palm', 'introduced', 'Summer', 'Thickest trunk of any palm. Slow-growing, this one is decades old.', true],
-  [34, 'Blue Blossom', 'Ceanothus thyrsiflorus', 'Rhamnaceae', 'lilac', 'endemic', 'March – May', 'California lilac. Clouds of powder-blue flowers and a honey smell.', false],
-  [35, 'Yarrow', 'Achillea millefolium', 'Asteraceae', 'yarrow', 'native', 'April – September', 'Feathery leaves. Used for centuries to stop bleeding.', false],
-  [36, 'Coast Silktassel', 'Garrya elliptica', 'Garryaceae', 'oval', 'endemic', 'December – February', 'Long silver catkins drape the branches in winter.', false],
-  [37, 'English Ivy', 'Hedera helix', 'Araliaceae', 'maple', 'introduced', 'September – November', 'Glossy lobed leaves that climb trunks and carpet the creek banks. Invasive: it shades out the natives underneath.', false],
-  [38, 'Tasmanian Blue Gum', 'Eucalyptus globulus', 'Myrtaceae', 'eucalyptus', 'introduced', 'December – May', 'Peeling bark and sickle-shaped leaves that smell of menthol when crushed. Planted across California in the 1800s.', false],
+  [1, 'Valley Oak', 'Quercus lobata', 'Fagaceae', 'oak', 'endemic', 'March – April', 'The largest North American oak. Deeply lobed leaves, acorns up to two inches long.', false, 'plant'],
+  [2, 'Coast Redwood', 'Sequoia sempervirens', 'Cupressaceae', 'redwood', 'native', 'Winter cones', 'Pulls drinking water straight out of summer fog through its needles.', false, 'plant'],
+  [3, 'Coast Live Oak', 'Quercus agrifolia', 'Fagaceae', 'oak', 'native', 'March – May', 'Evergreen and spiny-leaved. The oldest trees on campus pre-date the university.', false, 'plant'],
+  [4, 'California Fan Palm', 'Washingtonia filifera', 'Arecaceae', 'palm', 'native', 'May – June', 'The only palm native to the western US. Keeps a skirt of dead fronds if left alone.', false, 'plant'],
+  [5, 'Toyon', 'Heteromeles arbutifolia', 'Rosaceae', 'berry', 'endemic', 'June – July', 'Bright red winter berries gave Hollywood its name.', false, 'plant'],
+  [6, 'Black Sage', 'Salvia mellifera', 'Lamiaceae', 'sage', 'endemic', 'March – June', 'Rub a leaf, the resin smells sharp and sweet. Bees love it.', false, 'plant'],
+  [7, 'Sticky Monkeyflower', 'Diplacus aurantiacus', 'Phrymaceae', 'poppy', 'native', 'March – August', 'Touch the stigma and it snaps shut to trap pollen.', false, 'plant'],
+  [8, 'California Bay Laurel', 'Umbellularia californica', 'Lauraceae', 'oval', 'endemic', 'December – May', 'Crush a leaf carefully, the scent is strong enough to cause headaches.', false, 'plant'],
+  [9, 'Dawn Redwood', 'Metasequoia glyptostroboides', 'Cupressaceae', 'redwood', 'introduced', 'Spring cones', 'Known only from fossils until 1944. A deciduous conifer, it goes bronze in fall.', true, 'plant'],
+  [10, 'Western Sycamore', 'Platanus racemosa', 'Platanaceae', 'maple', 'native', 'February – April', 'Patchwork white bark peels off in plates. Look for it along Strawberry Creek.', false, 'plant'],
+  [11, 'Blue Oak', 'Quercus douglasii', 'Fagaceae', 'oak', 'endemic', 'March – May', 'Blue-grey leaves help it survive the hottest, driest hillsides.', false, 'plant'],
+  [12, 'Hummingbird Sage', 'Salvia spathacea', 'Lamiaceae', 'fuchsia', 'endemic', 'March – May', 'Magenta flower spikes tuned for hummingbird beaks.', false, 'plant'],
+  [13, 'Matilija Poppy', 'Romneya coulteri', 'Papaveraceae', 'poppy', 'native', 'May – July', 'Called the fried-egg plant. Largest flowers of any California native.', true, 'plant'],
+  [14, 'California Buckeye', 'Aesculus californica', 'Sapindaceae', 'maple', 'endemic', 'May – June', 'Drops its leaves in early summer to survive drought, often the first bare tree on campus.', false, 'plant'],
+  [15, 'Canary Island Date Palm', 'Phoenix canariensis', 'Arecaceae', 'palm', 'introduced', 'Spring', 'A pineapple-shaped trunk scar pattern gives it away from across the street.', false, 'plant'],
+  [16, 'Pacific Madrone', 'Arbutus menziesii', 'Ericaceae', 'berry', 'native', 'March – May', 'Smooth red bark peels to reveal green skin underneath.', false, 'plant'],
+  [17, 'Ginkgo', 'Ginkgo biloba', 'Ginkgoaceae', 'ginkgo', 'introduced', 'Spring', 'A living fossil. Every ginkgo on campus drops its leaves on nearly the same day.', false, 'plant'],
+  [18, 'Interior Live Oak', 'Quercus wislizeni', 'Fagaceae', 'oak', 'endemic', 'March – May', 'Glossy flat leaves, easy to confuse with coast live oak, but no cupping.', false, 'plant'],
+  [19, 'Incense Cedar', 'Calocedrus decurrens', 'Cupressaceae', 'redwood', 'native', 'Winter cones', 'Pencil wood. Cones look like tiny open duck bills.', false, 'plant'],
+  [20, 'Cleveland Sage', 'Salvia clevelandii', 'Lamiaceae', 'sage', 'native', 'April – July', 'Stacked purple whorls along the stem. Smells strongest after rain.', false, 'plant'],
+  [21, 'Douglas Iris', 'Iris douglasiana', 'Iridaceae', 'iris', 'native', 'March – May', 'Coastal iris with purple-veined petals. Spreads into wide clumps.', false, 'plant'],
+  [22, 'California Fuchsia', 'Epilobium canum', 'Onagraceae', 'fuchsia', 'native', 'August – October', 'Blooms when almost nothing else does, a late-summer hummingbird lifeline.', false, 'plant'],
+  [23, 'Mexican Fan Palm', 'Washingtonia robusta', 'Arecaceae', 'palm', 'introduced', 'Spring', 'Taller and skinnier than its native cousin. Can top 100 feet.', false, 'plant'],
+  [24, 'Coffeeberry', 'Frangula californica', 'Rhamnaceae', 'berry', 'native', 'April – June', 'Berries go green, red, then black. Not actually coffee.', false, 'plant'],
+  [25, 'Manzanita', 'Arctostaphylos manzanita', 'Ericaceae', 'manzanita', 'endemic', 'January – March', 'Name means "little apple" in Spanish. Twisting mahogany branches.', true, 'plant'],
+  [26, 'Oregon White Oak', 'Quercus garryana', 'Fagaceae', 'oak', 'native', 'April – May', 'Round lobes, leathery leaves. Rare this far south.', false, 'plant'],
+  [27, 'California Poppy', 'Eschscholzia californica', 'Papaveraceae', 'poppy', 'native', 'February – September', 'State flower, closes at night and on cloudy days.', false, 'plant'],
+  [28, 'White Sage', 'Salvia apiana', 'Lamiaceae', 'sage', 'endemic', 'April – July', 'Silvery-white leaves reflect sun to keep the plant cool.', false, 'plant'],
+  [29, 'Giant Sequoia', 'Sequoiadendron giganteum', 'Cupressaceae', 'redwood', 'endemic', 'Winter cones', 'The largest trees on Earth by volume. Spongy, fire-resistant bark.', false, 'plant'],
+  [30, 'Bush Poppy', 'Dendromecon rigida', 'Papaveraceae', 'poppy', 'native', 'February – June', 'A shrub-sized poppy. Seeds need fire to germinate.', false, 'plant'],
+  [31, 'Big-leaf Maple', 'Acer macrophyllum', 'Sapindaceae', 'maple', 'native', 'April – May', 'Leaves can be as wide as a dinner plate.', false, 'plant'],
+  [32, 'Western Redbud', 'Cercis occidentalis', 'Fabaceae', 'redbud', 'native', 'February – April', 'Magenta flowers bloom straight off bare branches.', false, 'plant'],
+  [33, 'Chilean Wine Palm', 'Jubaea chilensis', 'Arecaceae', 'palm', 'introduced', 'Summer', 'Thickest trunk of any palm. Slow-growing, this one is decades old.', true, 'plant'],
+  [34, 'Blue Blossom', 'Ceanothus thyrsiflorus', 'Rhamnaceae', 'lilac', 'endemic', 'March – May', 'California lilac. Clouds of powder-blue flowers and a honey smell.', false, 'plant'],
+  [35, 'Yarrow', 'Achillea millefolium', 'Asteraceae', 'yarrow', 'native', 'April – September', 'Feathery leaves. Used for centuries to stop bleeding.', false, 'plant'],
+  [36, 'Coast Silktassel', 'Garrya elliptica', 'Garryaceae', 'oval', 'endemic', 'December – February', 'Long silver catkins drape the branches in winter.', false, 'plant'],
+  [37, 'English Ivy', 'Hedera helix', 'Araliaceae', 'maple', 'introduced', 'September – November', 'Glossy lobed leaves that climb trunks and carpet the creek banks. Invasive: it shades out the natives underneath.', false, 'plant'],
+  [38, 'Tasmanian Blue Gum', 'Eucalyptus globulus', 'Myrtaceae', 'eucalyptus', 'introduced', 'December – May', 'Peeling bark and sickle-shaped leaves that smell of menthol when crushed. Planted across California in the 1800s.', false, 'plant'],
+  // Filed with the plants: fungi, mosses, lichens, ferns and a slime mold. `group` says what each really is.
+  [39, 'Fly Agaric', 'Amanita muscaria', 'Amanitaceae', 'amanita', 'native', 'November – February', 'Red cap flecked with white, under pines and birches after the first winter rains. Poisonous: look, don’t pick.', false, 'fungus'],
+  [40, 'Death Cap', 'Amanita phalloides', 'Amanitaceae', 'deathcap', 'introduced', 'November – January', 'Olive cap, white gills, a cup at the base. Arrived from Europe on tree roots and now fruits under coast live oaks. The deadliest mushroom there is: never touch or taste it.', false, 'fungus'],
+  [41, 'Shaggy Mane', 'Coprinus comatus', 'Agaricaceae', 'shaggymane', 'native', 'October – January', 'Tall shaggy caps that pop up on lawns after rain. Within hours the gills melt into black ink.', false, 'fungus'],
+  [42, 'Turkey Tail', 'Trametes versicolor', 'Polyporaceae', 'turkeytail', 'native', 'All year', 'Thin banded fans stacked on dead oak and eucalyptus logs, slowly turning wood back into soil.', false, 'fungus'],
+  [43, 'Sulphur Shelf', 'Laetiporus gilbertsonii', 'Fomitopsidaceae', 'sulphurshelf', 'native', 'August – December', 'Bright orange shelves with sulphur-yellow undersides on eucalyptus and oak trunks. Also called chicken of the woods.', true, 'fungus'],
+  [44, 'Twisted Moss', 'Syntrichia ruralis', 'Pottiaceae', 'moss', 'native', 'November – April', 'Curls up dry and brown all summer, then unfurls green within minutes of rain.', false, 'moss'],
+  [45, 'Menzies’ Tree Moss', 'Leucolepis acanthoneura', 'Mniaceae', 'treemoss', 'native', 'All year in shade', 'Tiny palm trees an inch tall, carpeting damp ground under the redwoods.', false, 'moss'],
+  [46, 'Lace Lichen', 'Ramalina menziesii', 'Ramalinaceae', 'lacelichen', 'native', 'All year', 'California’s state lichen. Pale nets drape oak branches, a sign of clean air.', true, 'lichen'],
+  [47, 'Elegant Sunburst Lichen', 'Rusavskia elegans', 'Teloschistaceae', 'sunburst', 'native', 'All year', 'Bright orange rosettes on stone walls and boulders, brightest where birds perch.', false, 'lichen'],
+  [48, 'Common Greenshield', 'Flavoparmelia caperata', 'Parmeliaceae', 'greenshield', 'native', 'All year', 'Pale yellow-green rosettes on oak bark, growing a few millimeters a year.', false, 'lichen'],
+  [49, 'Western Sword Fern', 'Polystichum munitum', 'Dryopteridaceae', 'swordfern', 'native', 'June – September', 'Evergreen fronds with a tiny hilt on every leaflet, like little swords. Fills shady creek banks.', false, 'fern'],
+  [50, 'California Maidenhair', 'Adiantum jordanii', 'Pteridaceae', 'maidenhair', 'native', 'February – May', 'Fan-shaped leaflets on wiry black stems. Dies back in the summer drought and greens up with rain.', false, 'fern'],
+  [51, 'Scrambled Egg Slime Mold', 'Fuligo septica', 'Physaraceae', 'slimemold', 'native', 'Spring and fall, after rain', 'Neither plant nor fungus: one giant cell that creeps across wet wood chips, then dries into a crust of spores.', false, 'slimeMold'],
 ];
 
 export const seedSpecies: Species[] = rows.map(
-  ([number, commonName, scientificName, family, glyph, nativeStatus, blooms, fieldNote, isRare]) => ({
+  ([number, commonName, scientificName, family, glyph, nativeStatus, blooms, fieldNote, isRare, group]) => ({
     id: `species-${number}`,
     number,
     commonName,
@@ -80,10 +95,12 @@ export const seedSpecies: Species[] = rows.map(
     blooms,
     fieldNote,
     isRare,
+    group,
   }),
 );
 
-const undiscovered = new Set([3, 5, 10, 14, 17, 21, 24, 27, 31, 32, 35, 36, 37]);
+// Of the fungi, mosses, lichens and ferns (39-51), the demo user has found Turkey Tail, Twisted Moss and Elegant Sunburst Lichen.
+const undiscovered = new Set([3, 5, 10, 14, 17, 21, 24, 27, 31, 32, 35, 36, 37, 39, 40, 41, 43, 45, 46, 48, 49, 50, 51]);
 
 const foundPlaces = ['Faculty Glade', 'Memorial Glade', 'Botanical Garden', 'Strawberry Creek', 'Sather Tower', 'Eucalyptus Grove'];
 const foundDays = ['Sep 14', 'Sep 21', 'Oct 02', 'Oct 09', 'Oct 17', 'Oct 30', 'Nov 06', 'Nov 15'];

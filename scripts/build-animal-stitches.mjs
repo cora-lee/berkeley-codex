@@ -9,6 +9,7 @@
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stitchSvg } from './stitch-svg.mjs';
 
 const COLS = 22;
 const ROWS = 18;
@@ -16,37 +17,195 @@ const CELL = 2;
 
 const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets');
 
-/** One "+" stitch filling cell (c, r), drawn exactly like the plant art. */
-function stitch(c, r) {
-  const x = c * CELL;
-  const y = r * CELL;
-  const f = (n) => +n.toFixed(2);
-  return (
-    `M${f(x)} ${f(y + 0.64)}H${f(x + 2)}V${f(y + 1.35)}H${f(x)}V${f(y + 0.64)}Z` +
-    `M${f(x + 0.64)} ${f(y)}H${f(x + 1.35)}V${f(y + 2)}H${f(x + 0.64)}V${f(y)}Z`
-  );
-}
-
 function build({ name, palette, rows }) {
-  if (rows.length !== ROWS) throw new Error(`${name}: expected ${ROWS} rows, got ${rows.length}`);
-  const paths = new Map(Object.keys(palette).map((k) => [k, '']));
-  rows.forEach((row, r) => {
-    if (row.length > COLS) throw new Error(`${name} row ${r}: ${row.length} cols, max ${COLS}`);
-    [...row.padEnd(COLS, '.')].forEach((ch, c) => {
-      if (ch === '.') return;
-      if (!paths.has(ch)) throw new Error(`${name} row ${r}: no thread for "${ch}"`);
-      paths.set(ch, paths.get(ch) + stitch(c, r));
-    });
+  const svg = stitchSvg({
+    id: `Stitch animal / ${name}`,
+    cols: COLS,
+    rows: ROWS,
+    width: COLS * CELL,
+    height: ROWS * CELL,
+    palette,
+    pattern: rows,
   });
-  const w = COLS * CELL;
-  const h = ROWS * CELL;
-  const body = [...paths]
-    .filter(([, d]) => d)
-    .map(([k, d]) => `<path d="${d}" fill="${palette[k]}"/>`)
-    .join('\n');
-  const svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" xmlns="http://www.w3.org/2000/svg">\n<g id="Stitch animal / ${name}">\n${body}\n</g>\n</svg>\n`;
   writeFileSync(join(out, `stitch-animal-${name}.svg`), svg);
 }
+
+/** Copies `rows`, overwriting cells: each edit is [row, col, text]. Used to add markings to a shared body shape. */
+function paint(rows, edits) {
+  const out = rows.map((row) => [...row.padEnd(COLS, '.')]);
+  for (const [r, c, text] of edits) [...text].forEach((ch, i) => (out[r][c + i] = ch));
+  return out.map((row) => row.join('').replace(/\.+$/, ''));
+}
+
+/** A symmetric pattern from its left half (the right half is the left reversed). */
+function mirror(halves) {
+  return halves.map((half) => (half ? half.padEnd(COLS / 2, '.') + [...half.padEnd(COLS / 2, '.')].reverse().join('') : ''));
+}
+
+// Shared body shapes. Thread letters are semantic; each animal's palette colours them:
+// o outline, h head, e eye, k beak / nose, b back, w wing, l belly, t tail, g legs.
+
+/** A small perching bird facing left. */
+const SONGBIRD = [
+  '',
+  '',
+  '',
+  '',
+  '....oooo',
+  '...ohhhho',
+  '..ohehhhho',
+  'kkhhhhhhhbo',
+  '..ohhhhhbbbooo',
+  '..olhhhbbwwwbbo',
+  '..ollhbwwwwwwbboo',
+  '...ollbwwwwwwwbbto',
+  '....ollwwwwwwwbbttoo',
+  '.....ollllwwwbboottto',
+  '......oollllbbo..ottto',
+  '........ooooo.....ooo',
+  '.........g.g',
+  '........gg.gg',
+];
+
+/** SONGBIRD with a pointed crest. */
+const CRESTED_SONGBIRD = paint(SONGBIRD, [
+  [1, 5, 'o'],
+  [2, 5, 'oo'],
+  [3, 4, 'ohho'],
+  [4, 4, 'ohhho'],
+]);
+
+/** A long-tailed corvid facing left; `n` is the throat / necklace. */
+const JAY = [
+  '',
+  '',
+  '....oooo',
+  '...ohhhho',
+  '..ohehhhho',
+  'kkkhhhhhhho',
+  '..ohhhhhhbbooo',
+  '..onhhhhbbbbbboo',
+  '..olnnhbbwwwwbbboo',
+  '...ollnbwwwwwwwbbboo',
+  '....ollbwwwwwwwwbbbto',
+  '.....ollwwwwwwwwbbtto',
+  '......ollllwwwwbbtttto',
+  '.......oolllbbbooottto',
+  '.........ooooo....otto',
+  '...................oo',
+  '..........g..g',
+  '.........gg.gg',
+];
+
+/** A small-headed, round dove facing left; `n` is the neck, `x` wing spots or bars. */
+const DOVE = [
+  '',
+  '',
+  '',
+  '',
+  '....ooo',
+  '...ohhho',
+  '..ohehho',
+  '.kkhhhho',
+  '...ohnnoooo',
+  '...onnnbbbbooo',
+  '...olnnbbwxwwboo',
+  '...ollnbwwwwxwwboo',
+  '....ollbbwxwwwwbbtoo',
+  '.....olllbbwwwbbbttto',
+  '......oolllbbbbootttto',
+  '........ooooooo...oooo',
+  '.........g..g',
+  '........gg.gg',
+];
+
+/** A hawk perched on a branch, facing left; `x` belly marks, `r` the branch. */
+const RAPTOR = [
+  '',
+  '.....oooo',
+  '....ohhhhoo',
+  '...ohehhhhho',
+  '.kkhhhhhhhhbo',
+  '..khhhhhhhbbbo',
+  '...olhhhhbbwbbo',
+  '...ollhhbwwwwbbo',
+  '...ollllbwwwwwbbo',
+  '...olxlxlwwwwwbbo',
+  '...olllllwwwwwbbo',
+  '....olxlxlwwwwbbo',
+  '.....ollllwwwbbbo',
+  '......oollbbbbttto',
+  '........oooottttto',
+  '.........gg.gotttto',
+  'rrrrrrrrrrrrrrtttrrrrr',
+  '..r..........ottto.r',
+];
+
+/** A low lizard facing left on sand; `x` back marks, `u` belly patch. */
+const LIZARD = [
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '..oooo',
+  '.obebboooooooo',
+  'kbbbbbbxbbxbbxbooooo',
+  '.ollubbbbbbbbbbbbbbooo',
+  '..oouuuoooooooobbbbbbo',
+  '...ogo.......og.oooooo',
+  '..ogg.......ogg',
+  'ssssssssssssssssssssss',
+];
+
+/** A tiny round bird with a long tail (bushtit). */
+const TINY_BIRD = [
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '',
+  '.....ooo',
+  '....ohhho',
+  '...ohehhhoo',
+  '.kkhhhhhbbboo',
+  '...ollhbbwwwbbooo',
+  '....ollllwwwbbttttoo',
+  '.....oolllllbboootttoo',
+  '.......ooooooo....oooo',
+  '.........g.g',
+  '........gg.gg',
+];
+
+/** Tree squirrel facing left, tail curled over its back. */
+const SQUIRREL = [
+  '.............oooo',
+  '...........ootttto',
+  '..........otttbbtto',
+  '..........otbbbbbto',
+  '...o.o....otbboobbto',
+  '..oboboo...oo..obbto',
+  '..obbbbbo......obbto',
+  '.obkbbbbo.....obbto',
+  'okbbbbbbo....obbbto',
+  '.oooybbbbo..obbbto',
+  '...oyycbbbooobbbto',
+  '...oyaacbbbbbbbto',
+  '...oyyaabbbbbbbo',
+  '....oyybbbbbbbbo',
+  '....oyybbbbbbbo',
+  '....oyybbbbbbo',
+  '...ooyyobbbbo',
+  '..ooo.ooooooo',
+];
 
 const animals = [
   {
@@ -76,26 +235,7 @@ const animals = [
   {
     name: 'squirrel',
     palette: { o: '#8A4E25', b: '#C47A3E', y: '#E7A961', t: '#D9915A', k: '#2A2624', a: '#9A7444', c: '#5A3E28' },
-    rows: [
-      '.............oooo',
-      '...........ootttto',
-      '..........otttbbtto',
-      '..........otbbbbbto',
-      '...o.o....otbboobbto',
-      '..oboboo...oo..obbto',
-      '..obbbbbo......obbto',
-      '.obkbbbbo.....obbto',
-      'okbbbbbbo....obbbto',
-      '.oooybbbbo..obbbto',
-      '...oyycbbbooobbbto',
-      '...oyaacbbbbbbbto',
-      '...oyyaabbbbbbbo',
-      '....oyybbbbbbbbo',
-      '....oyybbbbbbbo',
-      '....oyybbbbbbo',
-      '...ooyyobbbbo',
-      '..ooo.ooooooo',
-    ],
+    rows: SQUIRREL,
   },
   {
     name: 'crow',
@@ -264,6 +404,346 @@ const animals = [
       '..oonnnnnnnnnnnnnnoo',
       '.....obbbo..obbbo',
       '....oooooo..oooooo',
+    ],
+  },
+  // ---- Added with the full codex: every animal gets its own stitch. Shared shapes, own colours. ----
+  {
+    name: 'graysquirrel',
+    palette: { o: '#4A4D52', b: '#8E9196', y: '#ECEAE4', t: '#CFCECA', k: '#1E1E22', a: '#6E7176', c: '#3A3D42' },
+    rows: SQUIRREL,
+  },
+  {
+    name: 'stellersjay',
+    palette: { o: '#121A2E', h: '#1E2433', e: '#9FB4D9', k: '#151821', n: '#1E2433', l: '#2F4F8C', b: '#24447E', w: '#2E5AA8', t: '#2A52A0', g: '#1E1E22' },
+    rows: paint(JAY, [[0, 7, 'o'], [1, 6, 'oho'], [2, 5, 'ohho'], [9, 9, 'kwk'], [11, 10, 'k'], [12, 12, 'k']]),
+  },
+  {
+    name: 'scrubjay',
+    palette: { o: '#1F3557', h: '#3B6CB4', e: '#1A1A1A', k: '#2A2624', n: '#4A7CC4', l: '#E8E4DA', b: '#9A8C7E', w: '#4479C2', t: '#3D6FB6', g: '#2A2624' },
+    rows: JAY,
+  },
+  {
+    name: 'mallard',
+    palette: { o: '#2A3A2E', h: '#2E7A4E', e: '#111111', k: '#E2B23A', w: '#F2F0EA', c: '#7A4A30', b: '#A8A49C', s: '#4A5FB0', t: '#2A2A2E', q: '#151517', l: '#D8D4CC', f: '#E08A3A' },
+    rows: [
+      '',
+      '',
+      '...oooo',
+      '..ohhhho',
+      '.ohhehho',
+      'kkkhhhhho',
+      '...ohhhho',
+      '....ohhho',
+      '....owwwo',
+      '...occcccoooooo',
+      '..occcccbbbbbbbooo',
+      '..occccbbsssssbbbbtto',
+      '..occccbbbbsssbbbbbqto',
+      '...occcbbbbbbbbbbbbbbo',
+      '....oolllllllllllloo',
+      '......ooooooooooooo',
+      '........f....f',
+      '.......ff...ff',
+    ],
+  },
+  {
+    name: 'fencelizard',
+    palette: { o: '#3E3A33', e: '#111111', k: '#3E3A33', b: '#7A7466', x: '#2E2B26', l: '#A9A08E', u: '#3D6FB6', g: '#5E584C', s: '#D9C9A3' },
+    rows: LIZARD,
+  },
+  {
+    name: 'junco',
+    palette: { o: '#26282D', h: '#3B3F47', e: '#0E0E10', k: '#E7A6A0', b: '#8A6A4E', w: '#7A5E46', l: '#F2F0EA', t: '#4A4D55', g: '#B08B80' },
+    rows: SONGBIRD,
+  },
+  {
+    name: 'opossum',
+    palette: { o: '#4A4744', k: '#1E1C1A', w: '#F2EFE8', e: '#111111', p: '#E8A6A6', g: '#9A958E' },
+    rows: [
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '...kk',
+      '..okkooooooooo',
+      '.owewwwgggggggoo',
+      'pwwwwwgggggggggggo',
+      '.oowwgggggggggggggo',
+      '...oogggggggggggggopp',
+      '....ogggggggggggggo..p',
+      '....okkgggggggggkko..p',
+      '.....okko....okko...p',
+      '.....okk.....okk...p',
+      '.....okk.....okk.pp',
+      '....kkk.....kkk',
+    ],
+  },
+  {
+    name: 'redtailedhawk',
+    palette: { o: '#3E2A1C', h: '#7A5232', e: '#1E1410', k: '#3A3A40', b: '#6B4528', w: '#5A3A22', l: '#EFE4CF', x: '#6B4528', t: '#C0603A', g: '#E2B23A', r: '#7A5A3E' },
+    rows: RAPTOR,
+  },
+  {
+    name: 'coyote',
+    palette: { o: '#5A4632', b: '#A88A66', d: '#7A6650', k: '#2A2624', l: '#E2D4BC' },
+    rows: [
+      '....o.o',
+      '...obobo',
+      '...obbbbo',
+      '..obkbbbo',
+      'kbbbbbbbo',
+      '.ollllbbo',
+      '..ollbbbooooooooo',
+      '...ollbbddddddddbo.oo',
+      '...olbbbbbbbbbbbbbobbo',
+      '....olbbbbbbbbbbbbobbo',
+      '....olllllllllbbbo.obo',
+      '.....ob.ob....ob.ob.ko',
+      '.....ob.ob....ob.ob.k',
+      '.....ob.ob....ob.ob',
+      '.....ob.ob....ob.ob',
+      '.....ob.ob....ob.ob',
+      '.....ob.ob....ob.ob',
+      '.....kk.kk....kk.kk',
+    ],
+  },
+  {
+    name: 'bananaslug',
+    palette: { k: '#3A3020', y: '#E8C93A', o: '#9A7E1E', m: '#D4B52E', x: '#5A4A1E', l: '#F2E2A0', d: '#6B4A32' },
+    rows: [
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '.k..k',
+      '.y..y',
+      '..yyyoooooooooo',
+      '.oyyyymmmmmmmyyyoo',
+      'oyyyyymmmxmmmyyyyyoo',
+      'oyyyyyyyyyyyxyyyyyyyoo',
+      '.ooolllllllllllllllooo',
+      'dddddddddddddddddddddd',
+    ],
+  },
+  {
+    name: 'towhee',
+    palette: { o: '#4A3A2C', h: '#8A6E55', e: '#1E1A17', k: '#7A7470', b: '#7A5E46', w: '#6E5440', l: '#B59A7E', t: '#6B5240', g: '#9A8070', r: '#C07A45' },
+    rows: paint(SONGBIRD, [[13, 13, 'rr'], [14, 12, 'rr']]),
+  },
+  {
+    name: 'bluebird',
+    palette: { o: '#23406E', h: '#3D6FB6', e: '#111111', k: '#2A2624', b: '#C0703C', w: '#4A7FC4', l: '#D98A4E', v: '#D8DCE2', t: '#3A68A8', g: '#2A2624' },
+    rows: paint(SONGBIRD, [[14, 8, 'vvvv']]),
+  },
+  {
+    name: 'dove',
+    palette: { o: '#6E5A48', h: '#B8A08A', e: '#111111', k: '#3A3632', n: '#C9A99A', b: '#A08A72', w: '#9A8C7E', x: '#2A2624', l: '#D9C2AE', t: '#8A7C70', g: '#C9707A' },
+    rows: DOVE,
+  },
+  {
+    name: 'chorusfrog',
+    palette: { o: '#2E4A26', e: '#D9B23A', q: '#111111', k: '#1E1E1A', g: '#6FA04A', l: '#D8E0B0', m: '#5E7A3A' },
+    rows: [
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '....ooo',
+      '...oeeeo',
+      '..okeqeko',
+      '.okkkkkkgoooo',
+      'okggggggggggggoo',
+      'olllgggggggggggggo',
+      '.olllggggggggggggo',
+      '..ollllgggoooggggo',
+      '...ooooggo...ogggo',
+      '....ogggo...ogggggo',
+      '...ogggggo.oggggggo',
+      'mmmmmmmmmmmmmmmmmmmmmm',
+    ],
+  },
+  {
+    name: 'bushtit',
+    palette: { o: '#4A4D52', h: '#9A8E7E', e: '#111111', k: '#2A2624', b: '#8E9196', w: '#7E8186', l: '#D2CFC7', t: '#7E8186', g: '#4A4D52' },
+    rows: TINY_BIRD,
+  },
+  {
+    name: 'monarch',
+    palette: { k: '#1E1A17', r: '#E2782A', w: '#F2EFE8' },
+    rows: mirror([
+      '',
+      '........k',
+      '.kkkkkk..k',
+      'kwkrrrrkk.k',
+      'kkrrkrrrrkk',
+      'kwrrkrrrrrk',
+      'kkrkrrkrrrk',
+      '.kwrrkrrrrk',
+      '..kkkkkkkkk',
+      '...kwrrkrrk',
+      '..kwrrkrrrk',
+      '..kkrrkrrrk',
+      '...kwrkrrkk',
+      '....kkkrrkk',
+      '.....kkkkk',
+      '',
+      '',
+      '',
+    ]),
+  },
+  {
+    name: 'screechowl',
+    palette: { o: '#3E3E40', b: '#7E7C78', y: '#E2B23A', k: '#1E1E1E', l: '#C9C6BE', x: '#4A4846', r: '#6B4A3A', m: '#7FA86A' },
+    rows: [
+      '',
+      '',
+      '',
+      '......o.......o',
+      '......oo.....oo',
+      '......obooooobo',
+      '......obbbbbbbo',
+      '......obyybyybo',
+      '......obykbkybo',
+      '......obbbkbbbo',
+      '......oblxlxlbo',
+      '......obxlxlxbo',
+      '......oblxlxlbo',
+      '.......obxlxbo',
+      '........obbbo',
+      '.........k.k',
+      'rrrrrrrrrrrrrrrrrrrrrr',
+      '..m...............m',
+    ],
+  },
+  {
+    name: 'coopershawk',
+    palette: { o: '#2E3540', h: '#3A4452', e: '#C0402A', k: '#2A2A2E', b: '#56606E', w: '#4A5462', l: '#F2E8DC', x: '#C06A3A', t: '#6E7884', z: '#2E3540', g: '#E2B23A', r: '#7A5A3E' },
+    rows: paint(RAPTOR, [[14, 13, 'zz'], [16, 14, 'zzz'], [17, 14, 'zz']]),
+  },
+  {
+    name: 'phoebe',
+    palette: { o: '#151517', h: '#2A2A2E', e: '#8A8A92', k: '#151517', b: '#333338', w: '#3D3D44', l: '#F2F0EA', t: '#2A2A2E', g: '#151517' },
+    rows: SONGBIRD,
+  },
+  {
+    name: 'acornwoodpecker',
+    palette: { q: '#8C6A48', d: '#5A4030', a: '#C9A06A', o: '#151517', r: '#C8323A', w: '#F2EFE8', b: '#1E1E22', k: '#2A2A2E', e: '#F2E2A0', x: '#2A2A2E', l: '#F2EFE8', g: '#4A4744', t: '#1E1E22' },
+    rows: [
+      'qdqaq',
+      'qqdqq....oooo',
+      'qaqqd...orrrro',
+      'qqdqa..owrrrrbo',
+      'qdqaq..owwwbbbbo',
+      'qaqdqkkbbebbbbbo',
+      'qqdqa..obwwwwbbbo',
+      'qdqaq...oxxbbbbbbo',
+      'qaqqd..oxlxlbbwwbbo',
+      'qqdqa.olxlxlbbwwbbo',
+      'qdqaq.ollxlllbbbbbo',
+      'qaqdq.olllllbbbbbo',
+      'qqdqagolllllbbbbo',
+      'qdqaqg.ollllbbbo',
+      'qaqqd..oollbbbbo',
+      'qqdqa...otttbo',
+      'qdqaq.otttoo',
+      'qaqqdotto',
+    ],
+  },
+  {
+    name: 'titmouse',
+    palette: { o: '#4A443D', h: '#8C8478', e: '#111111', k: '#3A3632', b: '#857D70', w: '#7A7266', l: '#B5AEA3', t: '#7A7266', g: '#6A645C' },
+    rows: paint(SONGBIRD, [[1, 7, 'o'], [2, 6, 'oo'], [3, 5, 'ohho'], [4, 4, 'ohhho']]),
+  },
+  {
+    name: 'goldfinch',
+    palette: { o: '#3A3A2A', h: '#7A9A3E', c: '#1E1E1E', e: '#111111', k: '#6A6A6A', b: '#6E8A3A', w: '#1E1E1E', x: '#F2F0EA', l: '#F2C230', t: '#1E1E1E', g: '#6A6A6A' },
+    rows: paint(SONGBIRD, [[5, 4, 'cccc'], [6, 3, 'c'], [6, 5, 'cc'], [10, 9, 'xx'], [11, 10, 'x'], [11, 6, 'l'], [12, 7, 'll'], [13, 10, 'll']]),
+  },
+  {
+    name: 'starling',
+    palette: { o: '#15121A', h: '#2B2533', e: '#0A0A0A', k: '#E8C23A', b: '#2F2938', w: '#3A3045', l: '#2F2938', x: '#E8E2C8', t: '#241F2B', g: '#C98A70' },
+    rows: paint(SONGBIRD, [
+      [9, 4, 'x'], [9, 8, 'x'], [9, 10, 'x'],
+      [10, 6, 'x'], [10, 9, 'x'], [10, 12, 'x'],
+      [11, 5, 'x'], [11, 8, 'x'], [11, 11, 'x'],
+      [12, 6, 'x'], [12, 9, 'x'], [12, 12, 'x'],
+      [13, 7, 'x'], [13, 11, 'x'],
+    ]),
+  },
+  {
+    name: 'sparrow',
+    palette: { o: '#4A3423', h: '#8B4F2A', s: '#8C8C8C', c: '#E8E4DA', e: '#111111', k: '#2A2624', b: '#8B5E3C', w: '#A8784E', d: '#3A2A1E', l: '#BDB7AE', x: '#1E1A17', t: '#6B5040', g: '#B08B70' },
+    rows: paint(SONGBIRD, [
+      [5, 4, 'ssss'], [8, 3, 'ccc'], [9, 3, 'x'], [10, 3, 'xx'],
+      [10, 8, 'd'], [10, 10, 'd'], [10, 12, 'd'], [11, 9, 'd'], [11, 11, 'd'], [11, 13, 'd'],
+    ]),
+  },
+  {
+    name: 'pigeon',
+    palette: { o: '#3E4450', h: '#6E7A8C', e: '#E07A3A', k: '#3A3A40', n: '#5A8A78', p: '#8A5A9A', b: '#8A94A4', w: '#A3ADBB', x: '#2A2E36', l: '#8A94A4', t: '#5E6878', g: '#C9506A' },
+    rows: paint(DOVE, [[9, 5, 'p'], [10, 6, 'p']]),
+  },
+  {
+    name: 'alligatorlizard',
+    palette: { o: '#4A3324', e: '#C9A23A', k: '#4A3324', b: '#9A6A3E', x: '#3E2A1C', l: '#D8C9A0', u: '#C9B98F', g: '#7A5A3A', s: '#8C7A5E' },
+    rows: paint(LIZARD, [[13, 8, 'x'], [13, 11, 'x'], [13, 14, 'x'], [13, 17, 'x'], [14, 17, 'x'], [14, 20, 'x']]),
+  },
+  {
+    name: 'honeybee',
+    palette: { w: '#B8C2CC', v: '#E8EEF2', o: '#2A2016', k: '#1E1A17', e: '#3A3A40', h: '#A07A3E', y: '#E2A93A', g: '#3A3020' },
+    rows: [
+      '',
+      '',
+      '........ww..ww',
+      '.......wvvwwvvw',
+      '.......wvvvwvvvw',
+      '........wvvwvvw',
+      '.....ooooowwwooooo',
+      '...ookkohhhhoyykkyyoo',
+      '..okekkohhhhoyykkyykko',
+      '..okkkkohhhhoyykkyykko',
+      '...ookkohhhhoyykkyyoo',
+      '.....oooooooooooooo',
+      '.....g.g.g',
+      '....g.g.g',
+      '',
+      '',
+      '',
+      '',
+    ],
+  },
+  {
+    name: 'brushrabbit',
+    palette: { o: '#4A3A2C', p: '#D9A0A0', b: '#8A6E52', k: '#1E1A17', l: '#C9B49A', w: '#D8D2C6' },
+    rows: [
+      '',
+      '',
+      '',
+      '',
+      '....oo.oo',
+      '...opoopo',
+      '...opoopo',
+      '...obbbbo',
+      '..obkbbbbo',
+      '.obbbbbbbbooooo',
+      'pbbbbbbbbbbbbbbo',
+      '.ooollbbbbbbbbbbo',
+      '....olbbbbbbbbbbbo',
+      '....olbbbbbbbbbbbwo',
+      '....ollbbbbbbbbbbbo',
+      '.....ollbbbbbbbbbo',
+      '.....oolloooobbbbbo',
+      '....ooooo...oooooo',
     ],
   },
 ];
