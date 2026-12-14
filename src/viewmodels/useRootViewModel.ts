@@ -28,6 +28,11 @@ export function makePhotoPostRoute(profile: PostProfile, photoId: string): Route
   return { id: `route-${routeCounter}`, kind: 'photoPost', profile, photoId };
 }
 
+export function makeQuestDetailRoute(questId: string): Route {
+  routeCounter += 1;
+  return { id: `route-${routeCounter}`, kind: 'questDetail', questId };
+}
+
 export function useRootViewModel() {
   const { state, dispatch } = useAppStore();
   return {

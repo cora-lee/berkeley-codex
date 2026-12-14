@@ -21,6 +21,8 @@ import { EventDetailScreen } from './EventDetailScreen';
 import { SunsetDetailScreen } from './SunsetDetailScreen';
 import { EventComposerScreen } from './EventComposerScreen';
 import { PhotoPostScreen } from './PhotoPostScreen';
+import { QuestDetailScreen } from './QuestDetailScreen';
+import { BadgeScreen } from './BadgeScreen';
 
 const tabs: AppTab[] = ['feed', 'map', 'events', 'codex'];
 
@@ -43,6 +45,8 @@ function destination(route: Route) {
       return <SunsetDetailScreen />;
     case 'photoPost':
       return <PhotoPostScreen profile={route.profile} photoId={route.photoId} />;
+    case 'questDetail':
+      return <QuestDetailScreen questId={route.questId} />;
   }
 }
 
@@ -126,6 +130,8 @@ export function RootView() {
       <FullScreenCover isPresented={state.isEventComposerPresented}>
         <EventComposerScreen />
       </FullScreenCover>
+      {/* Above the camera: a badge is awarded the moment the camera closes on a quest's last spot. */}
+      <BadgeScreen />
     </ZStack>
   );
 }

@@ -8,9 +8,9 @@ interface PositionedProps {
   /**
    * Height of the child's anchor element (a dot, a ring) at its top. The child is centered
    * horizontally on the point and raised by half this height, so the anchor, not the label
-   * under it, sits on the point.
+   * under it, sits on the point. Leave it out to center the whole child on the point, like `.position`.
    */
-  anchorHeight: MetricToken;
+  anchorHeight?: MetricToken;
   children: ReactNode;
 }
 
@@ -26,7 +26,7 @@ export function Positioned({ x, y, anchorHeight, children }: PositionedProps) {
         position: 'absolute',
         left: `${x * 100}%`,
         top: `${y * 100}%`,
-        transform: `translate(-50%, -${metrics[anchorHeight] / 2}px)`,
+        transform: anchorHeight ? `translate(-50%, -${metrics[anchorHeight] / 2}px)` : 'translate(-50%, -50%)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',

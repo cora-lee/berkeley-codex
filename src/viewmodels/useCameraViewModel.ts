@@ -7,6 +7,7 @@ import { seasonRowLabel } from '../logic/speciesGroup';
 import { DEMO_IDENTIFICATION } from '../logic/sampleData';
 import { makeOwnSunsetPhoto } from '../logic/sunset';
 import { isoDateFor } from '../logic/demoTimeline';
+import { findSpot } from '../logic/quests';
 import type { CameraPhase, FocusPoint, IdentificationResult } from '../models/Camera';
 import type { DetailRowData } from '../models/DetailRow';
 import type { CareCondition, CareReportStep } from '../models/CareReport';
@@ -95,6 +96,7 @@ export function useCameraViewModel() {
   }, [phase]);
 
   const species = result ? app.species.find((s) => s.id === result.speciesId) : undefined;
+  const questSpot = app.cameraQuestSpot ? (findSpot(app.quests, app.cameraQuestSpot.spotId)?.spot ?? null) : null;
 
   const resultDetails: DetailRowData[] = species && result
     ? [
@@ -158,6 +160,20 @@ export function useCameraViewModel() {
       });
       return dispatch({ type: 'postSunsetPhoto', photo });
     }
+    // Opened for a quest spot: nothing to identify either. The first kept photo is the spot's; the last spot awards the badge.
+    // NATIVE: check the photo's GPS fix is within reach of the spot before accepting it — see NATIVE_TODO.md.
+    if (app.cameraPurpose === 'quest' && app.cameraQuestSpot && firstKept) {
+      return dispatch({
+        type: 'addQuestPhoto',
+        photo: {
+          id: `qphoto-own-${app.questPhotos.length + 1}`,
+          questId: app.cameraQuestSpot.questId,
+          spotId: app.cameraQuestSpot.spotId,
+          url: firstKept,
+          takenOn: isoDateFor(app.demoTimeline.dayOfYear),
+        },
+      });
+    }
     if (!result) return startAnalysis(accepted);
     // Already identified: more angles of the same plant skip analysis.
     setPhotoUrls((current) => [...current, ...accepted]);
@@ -182,7 +198,9 @@ export function useCameraViewModel() {
       hint:
         app.cameraPurpose === 'sunset'
           ? 'Frame the sky. Your photo joins tonight’s sunset'
-          : isAddingToBatch
+          : questSpot
+            ? `Spot ${questSpot.number} · ${questSpot.name}`
+            : isAddingToBatch
             ? `Another angle · ${photoCount} so far`
             : 'Center your subject in frame',
       reviewPages,

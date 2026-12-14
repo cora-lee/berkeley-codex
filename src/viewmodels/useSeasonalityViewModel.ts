@@ -1,7 +1,7 @@
 import { useAppStore } from './AppStore';
 import type { CampusConditions, DayPhase, OutNowItem, Seasonality, SkyCondition } from '../models/Seasonality';
 import type { CodexGridItem } from '../ui/components/CodexGrid';
-import type { OutNowCircleData } from '../ui/components/OutNowRow';
+import type { OutNowCircleData } from '../ui/components/OutNowCircle';
 import type { OutNowTileData } from '../ui/components/OutNowTileRow';
 import type { OutNowListRowData } from '../ui/components/OutNowListRow';
 import type { SeasonLegendItem } from '../ui/components/SeasonCalendarCard';

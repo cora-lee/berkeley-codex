@@ -1,5 +1,5 @@
 import { useAppStore } from './AppStore';
-import { makeAnimalDetailRoute, makePlantDetailRoute, makeSunsetDetailRoute } from './useRootViewModel';
+import { makeAnimalDetailRoute, makePlantDetailRoute, makeQuestDetailRoute, makeSunsetDetailRoute } from './useRootViewModel';
 import { useSeasonalityViewModel } from './useSeasonalityViewModel';
 import type { PlantGlyph } from '../models/Species';
 import type { Post } from '../models/Post';
@@ -8,10 +8,12 @@ import { resolvePhotoTags } from '../logic/photoTags';
 import { contentNoticeMessage } from '../logic/contentNotice';
 import { postCaptionLayout, postFieldLines, type PostCaptionLayout, type PostCaptionStyle } from '../logic/postCaption';
 import { animalSeasonality, plantSeasonality } from '../logic/seasonalityData';
-import { demoFeed, demoPostedAgo, FEED_LIMIT, localIsoDate, timelineConditions } from '../logic/demoTimeline';
+import { demoFeed, demoPostedAgo, FEED_LIMIT, isoDateFor, localIsoDate, timelineConditions } from '../logic/demoTimeline';
 import { invasiveStatuses } from '../logic/plantGuide';
 import { alertBanner, alertHeadline, discouragesOutings } from '../logic/weatherAlert';
-import { monthOf } from '../logic/seasonality';
+import { campusSeason, monthOf } from '../logic/seasonality';
+import { formatProgress, formatStoryCaption, offeredQuests, questProgress } from '../logic/quests';
+import type { QuestStoryData } from '../ui/components/StoriesRow';
 import { assets } from '../ui/assets';
 import { glyphTint, plantArt, stitchAnimal, stitchArt, stitchSunset, type GlyphArt } from '../ui/glyphs';
 import type { SunsetCardAction, SunsetCardPage } from '../ui/components/SunsetEveningCard';
@@ -106,6 +108,21 @@ export function useFeedViewModel() {
     headline: alertHeadline(state.campusAlert) ?? seasonal.headline,
     outNow: discouragesOutings(state.campusAlert) ? [] : seasonal.outNow,
   };
+
+  // Quests lead the stories row: ones under way first. They go quiet under a warning, like everything else that invites a walk.
+  const presentedSeason = campusSeason(monthOf(isoDateFor(state.demoTimeline.dayOfYear)));
+  const quests: QuestStoryData[] = discouragesOutings(state.campusAlert)
+    ? []
+    : offeredQuests(state.quests, state.questPhotos, presentedSeason).map((quest) => {
+        const progress = questProgress(quest, state.questPhotos);
+        return {
+          id: quest.id,
+          title: quest.shortTitle,
+          caption: formatStoryCaption(progress),
+          theme: quest.theme,
+          accessibilityLabel: `Quest: ${quest.title}, ${formatProgress(progress)}`,
+        };
+      });
 
   // Tonight's sunset once the reminder has gone out; last night's until then.
   const { tonight, featured } = featuredSunset(state.demoTimeline.dayOfYear, state.demoTimeline.minuteOfDay, state.ownSunsetPhotos);
@@ -221,6 +238,7 @@ export function useFeedViewModel() {
       alert: alertBanner(state.campusAlert),
       sunsetBanner,
       today,
+      quests,
       sunset,
       posts,
       /** Swift: `ForEach(posts.prefix(n))`, the sunset post, then `ForEach(posts.dropFirst(n))`. */
@@ -247,6 +265,7 @@ export function useFeedViewModel() {
         dispatch({ type: 'push', route: post.kingdom === 'animals' ? makeAnimalDetailRoute(post.subjectId) : makePlantDetailRoute(post.subjectId) }),
       /** A tagged plant on a photo. */
       openEntry: (speciesId: string) => dispatch({ type: 'push', route: makePlantDetailRoute(speciesId) }),
+      openQuest: (questId: string) => dispatch({ type: 'push', route: makeQuestDetailRoute(questId) }),
       /** An out-now circle can be a plant or an animal. */
       openOutNow: (targetId: string) =>
         dispatch({

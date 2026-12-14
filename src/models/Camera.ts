@@ -1,10 +1,10 @@
 import type { CareCondition } from './CareReport';
 
 /**
- * What the camera was opened for: identify a plant, or post a photo to tonight's sunset (no identification).
- * Swift: `enum CameraPurpose { case identify, sunset }`.
+ * What the camera was opened for: identify a plant, post a photo to tonight's sunset, or photograph a quest spot
+ * (neither of the last two identifies anything). Swift: `enum CameraPurpose { case identify, sunset, quest }`.
  */
-export type CameraPurpose = 'identify' | 'sunset';
+export type CameraPurpose = 'identify' | 'sunset' | 'quest';
 
 /** Swift: `enum CameraPhase { case viewfinder, review, analyzing, result }` */
 export type CameraPhase = 'viewfinder' | 'review' | 'analyzing' | 'result';

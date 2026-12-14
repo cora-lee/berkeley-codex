@@ -2,7 +2,7 @@
 export type AppTab = 'feed' | 'map' | 'events' | 'codex';
 
 /**
- * Swift: `enum Route: Hashable { case plantDetail(speciesId: String), animalDetail(animalId: String), eventDetail(eventId: String), sunsetDetail, photoPost(PostProfile, photoId: String) }`
+ * Swift: `enum Route: Hashable { case plantDetail(speciesId: String), animalDetail(animalId: String), eventDetail(eventId: String), sunsetDetail, photoPost(PostProfile, photoId: String), questDetail(questId: String) }`
  * — pushed onto a NavigationStack.
  */
 export interface PlantDetailRoute {
@@ -43,4 +43,11 @@ export interface PhotoPostRoute {
   photoId: string;
 }
 
-export type Route = PlantDetailRoute | AnimalDetailRoute | EventDetailRoute | SunsetDetailRoute | PhotoPostRoute;
+/** A quest's page: its badge, progress and spots. */
+export interface QuestDetailRoute {
+  id: string;
+  kind: 'questDetail';
+  questId: string;
+}
+
+export type Route = PlantDetailRoute | AnimalDetailRoute | EventDetailRoute | SunsetDetailRoute | PhotoPostRoute | QuestDetailRoute;

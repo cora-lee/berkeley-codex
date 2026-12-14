@@ -66,7 +66,9 @@ export function FeedScreen() {
             season={state.today.season}
             conditions={state.today.conditions}
             headline={state.today.headline}
+            quests={state.quests}
             items={state.today.outNow}
+            onSelectQuest={actions.openQuest}
             onSelect={actions.openOutNow}
           />
         </VStack>

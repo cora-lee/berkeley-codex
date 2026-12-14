@@ -267,7 +267,15 @@ function SeasonalityExplorations() {
           <ScrollView>
             <ScreenHeader title="Feed" actionTitle="Camera" actionIcon="iconCamera" onAction={() => undefined} />
             <VStack spacing="l" padding={{ top: 'm', bottom: 'l' }}>
-              <TodayStoriesHeader season={state.season} conditions={state.conditionsLine} headline={state.headline} items={state.outNow} onSelect={focus} />
+              <TodayStoriesHeader
+                season={state.season}
+                conditions={state.conditionsLine}
+                headline={state.headline}
+                quests={[]}
+                items={state.outNow}
+                onSelectQuest={() => undefined}
+                onSelect={focus}
+              />
               <VStack padding={{ horizontal: 'l' }} frame={{ maxWidth: 'infinity' }}>
                 <MorePosts />
               </VStack>

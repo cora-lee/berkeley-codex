@@ -1,5 +1,7 @@
 import { useAppStore } from './AppStore';
-import { makeEventDetailRoute, makePlantDetailRoute } from './useRootViewModel';
+import { makeEventDetailRoute, makePlantDetailRoute, makeQuestDetailRoute } from './useRootViewModel';
+import { badgeShelf, formatShelfCaption } from '../logic/quests';
+import type { BadgeShelfItemData } from '../ui/components/BadgeShelf';
 import { eventRow, type EventRowState } from './useEventsViewModel';
 import { codexProgress, formatCodexNumber, nextSort, sortCodex, sortLabel, type CodexItem } from '../logic/codex';
 import { CATALOG_TOTAL, USER_POST_COUNT } from '../logic/sampleData';
@@ -117,6 +119,16 @@ export function useCodexViewModel() {
           }))
         : [];
 
+  const shelf = badgeShelf(state.badges, state.quests, state.questPhotos, state.earnedBadges);
+  const badges: BadgeShelfItemData[] = shelf.map((entry) => ({
+    id: entry.badge.id,
+    name: entry.badge.name,
+    theme: entry.badge.theme,
+    isEarned: entry.earned !== null,
+    caption: formatShelfCaption(entry),
+  }));
+  const earnedCount = shelf.filter((entry) => entry.earned).length;
+
   const requests = maintenanceItems(state.siteReports, state.careReports, state.species, state.user.handle);
   const maintenanceRows = requests.map(maintenanceRow);
   // Events are real calendar dates, so they follow the real date like the Events tab.
@@ -131,6 +143,9 @@ export function useCodexViewModel() {
       joinedLine: `Joined ${state.user.joined} · ${state.user.hometown}`,
       progress,
       progressCaption: `${plantProgress.collectedCount} plants · ${collectedAnimals.length} animals`,
+      badgesTitle: 'Badges',
+      badgesCountLine: `${earnedCount} of ${badges.length} earned`,
+      badges,
       section,
       tabs: [
         { section: 'plants' as const, title: 'Plants', count: plantProgress.collectedCount, countNoun: 'collected' },
@@ -180,6 +195,13 @@ export function useCodexViewModel() {
             ? { type: 'showOnMap', focus: { kind: 'report', reportId: destination.reportId } }
             : { type: 'push', route: makePlantDetailRoute(destination.speciesId) },
         ),
+      /** An earned badge is held up full screen; one still to earn opens its quest. */
+      openBadge: (badgeId: string) => {
+        const entry = shelf.find((e) => e.badge.id === badgeId);
+        if (!entry) return;
+        if (entry.earned) dispatch({ type: 'presentBadge', badgeId });
+        else if (entry.quest) dispatch({ type: 'push', route: makeQuestDetailRoute(entry.quest.id) });
+      },
       openEvent: (eventId: string) => dispatch({ type: 'push', route: makeEventDetailRoute(eventId) }),
       /** Empty Maintenance tab: requests are sent from the Map tab. */
       openMap: () => dispatch({ type: 'selectTab', tab: 'map' }),

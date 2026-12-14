@@ -41,3 +41,41 @@ export function spring(token: SpringToken): SpringTransition {
   const damping = (4 * Math.PI * dampingFraction) / response;
   return { type: 'spring', stiffness, damping, mass: 1 };
 }
+
+/**
+ * Ambient pixel scenes (the quest page's little diorama). These aren't responses to a touch, so they aren't springs:
+ * they tick like a sprite sheet, a few frames a second, which is what makes them read as pixel art.
+ * Swift: `TimelineView(.periodic(from: .now, by: 1 / framesPerSecond)) { context in … }`, every pose a pure function
+ * of `context.date`. Under Reduce Motion the scene holds still (`@Environment(\.accessibilityReduceMotion)`).
+ */
+export const pixelScene = {
+  framesPerSecond: 8,
+  /** Seconds for one full cycle of each kind of movement. */
+  loops: {
+    /** A raindrop from the top of the scene to the ground. */
+    fall: 1.1,
+    /** A leaf tumbling the whole way down. */
+    flutter: 9,
+    /** A cloud crossing the sky. */
+    drift: 42,
+    /** A star dimming and coming back. */
+    twinkle: 2.4,
+    /** A firefly's glow, and how long it takes to wander around its spot. */
+    blink: 1.8,
+    wander: 11,
+    /** Ripples sliding down the creek. */
+    flow: 7,
+    /** Flowers nodding, the badge floating. */
+    nod: 2,
+    float: 2.6,
+    /** A duck paddling to and fro, a frog's wait between hops, a woodpecker's burst of pecks, a bee's figure eight. */
+    paddle: 16,
+    hop: 3.2,
+    peck: 2.4,
+    orbit: 9,
+    /** An owl looking one way, then the other. */
+    look: 5,
+  },
+} as const;
+
+export type PixelLoop = keyof typeof pixelScene.loops;

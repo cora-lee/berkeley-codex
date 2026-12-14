@@ -3,6 +3,7 @@ import { TopBarSpacer } from '../ui/components/TopBar';
 import { TopBarScrollView } from '../ui/components/TopBarScrollView';
 import { ProfileHeader } from '../ui/components/ProfileHeader';
 import { ProgressCard } from '../ui/components/ProgressCard';
+import { BadgeShelf } from '../ui/components/BadgeShelf';
 import { ProfileSectionTabs } from '../ui/components/ProfileSectionTabs';
 import { SectionHeader } from '../ui/components/SectionHeader';
 import { CodexGrid } from '../ui/components/CodexGrid';
@@ -12,8 +13,8 @@ import { EmptyStateCard } from '../ui/components/EmptyStateCard';
 import { useCodexViewModel } from '../viewmodels/useCodexViewModel';
 
 /**
- * Figma: "PROFILE" — the user's codex, plus the maintenance requests they sent and the events they're going to.
- * Swift: `ScrollView { VStack { header; progress; tabs; switch section { … } } }`.
+ * Figma: "PROFILE" — the user's codex and quest badges, plus the maintenance requests they sent and the events they're going to.
+ * Swift: `ScrollView { VStack { header; progress; badges; tabs; switch section { … } } }`.
  */
 export function CodexScreen() {
   const { state, actions } = useCodexViewModel();
@@ -31,8 +32,13 @@ export function CodexScreen() {
           </VStack>
         </VStack>
 
+        {/* Full width so the badges scroll edge to edge, like the tabs below. */}
+        <VStack frame={{ maxWidth: 'infinity' }} padding={{ top: 'xl' }}>
+          <BadgeShelf title={state.badgesTitle} countLine={state.badgesCountLine} items={state.badges} inset="xl" onSelect={actions.openBadge} />
+        </VStack>
+
         {/* Full width so the tabs scroll edge to edge; their content inset lines up with the cards. */}
-        <VStack frame={{ maxWidth: 'infinity' }} padding={{ top: 'l' }}>
+        <VStack frame={{ maxWidth: 'infinity' }} padding={{ top: 'xl' }}>
           <ProfileSectionTabs tabs={state.tabs} selected={state.section} onSelect={actions.selectSection} />
         </VStack>
 
