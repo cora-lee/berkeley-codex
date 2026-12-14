@@ -12,6 +12,9 @@ import type { CampusAlertState } from '../models/WeatherAlert';
 import type { CampusEvent, EventPhoto } from '../models/CampusEvent';
 import type { CameraPurpose } from '../models/Camera';
 import type { SunsetPhoto } from '../models/Sunset';
+import type { Badge, BadgePresentation, EarnedBadge, Quest, QuestPhoto, QuestSpotRef } from '../models/Quest';
+import { seedBadges, seedEarnedBadges, seedQuestPhotos, seedQuests } from './questData';
+import { isQuestComplete } from './quests';
 import { seedEvents } from './eventData';
 import { seedSiteReports } from './siteReportData';
 import { checkedSiteReport } from './siteReport';
@@ -28,10 +31,14 @@ export interface CardRef {
 
 /**
  * What the Map tab should select and fly to: a species' or animal's nearest pin ("Find it" on a profile),
- * or a maintenance request (a row on My Fawns' Maintenance tab).
- * Swift: `enum MapFocus: Hashable { case subject(kingdom: Kingdom, id: String), report(id: String) }`
+ * a maintenance request (a row on My Fawns' Maintenance tab), or a quest spot ("Show on map" on a quest).
+ * Swift: `enum MapFocus: Hashable { case subject(kingdom: Kingdom, id: String), report(id: String), quest(id: String, spotId: String?) }`
  */
-export type MapFocus = { kind: 'subject'; kingdom: Kingdom; id: string } | { kind: 'report'; reportId: string };
+export type MapFocus =
+  | { kind: 'subject'; kingdom: Kingdom; id: string }
+  | { kind: 'report'; reportId: string }
+  /** A quest's spot, or (with no spot) the nearest one still to photograph. */
+  | { kind: 'quest'; questId: string; spotId: string | null };
 
 export type SessionState = 'signedOut' | 'signedIn';
 
@@ -44,8 +51,10 @@ export interface AppState {
   isCameraPresented: boolean;
   /** Plant the camera was opened for ("Add photos" on its profile), so the result is that plant. Null opens it cold. */
   cameraSpeciesId: string | null;
-  /** Identify a plant, or post to tonight's sunset. */
+  /** Identify a plant, post to tonight's sunset, or photograph a quest spot. */
   cameraPurpose: CameraPurpose;
+  /** The quest spot the camera was opened for, while `cameraPurpose` is `quest`. */
+  cameraQuestSpot: QuestSpotRef | null;
   /** Sunset photos the student posted, oldest first. Swift: uploaded to the backend with the evening's date. */
   ownSunsetPhotos: SunsetPhoto[];
   /** Species or animal whose collection card is shown full screen, or null. */
@@ -77,6 +86,15 @@ export interface AppState {
   eventComposerDate: string | null;
   /** PROTOTYPE ONLY: the date, time and weather the presenter panel shows the feed at. Native: `Date.now` + WeatherKit. */
   demoTimeline: DemoTimeline;
+  /** Walks around campus that award a badge. Swift: fetched from the backend, cached on device. */
+  quests: Quest[];
+  badges: Badge[];
+  /** The student's photos of quest spots, oldest first. One per spot. */
+  questPhotos: QuestPhoto[];
+  /** Badges the student has, in the order they earned them. */
+  earnedBadges: EarnedBadge[];
+  /** A badge shown full screen over everything, or null. */
+  presentedBadge: BadgePresentation | null;
   /**
    * The weather alert covering campus, if any. While one is on, the app stops encouraging people outside.
    * Native: WeatherKit `weatherAlerts` for campus; the prototype's comes from the presenter panel.
@@ -90,7 +108,10 @@ export type AppAction =
   | { type: 'selectTab'; tab: AppTab }
   | { type: 'push'; route: Route }
   | { type: 'pop' }
-  | { type: 'presentCamera'; speciesId?: string; purpose?: CameraPurpose }
+  | { type: 'presentCamera'; speciesId?: string; purpose?: CameraPurpose; questSpot?: QuestSpotRef }
+  | { type: 'addQuestPhoto'; photo: QuestPhoto }
+  | { type: 'presentBadge'; badgeId: string }
+  | { type: 'dismissBadge' }
   | { type: 'postSunsetPhoto'; photo: SunsetPhoto }
   | { type: 'presentCard'; card: CardRef }
   | { type: 'showOnMap'; focus: MapFocus }
@@ -133,6 +154,7 @@ export const initialAppState: AppState = {
   isCameraPresented: false,
   cameraSpeciesId: null,
   cameraPurpose: 'identify',
+  cameraQuestSpot: null,
   ownSunsetPhotos: [],
   presentedCard: null,
   presentedProfilePhoto: null,
@@ -152,8 +174,16 @@ export const initialAppState: AppState = {
   calendarSelectedDate: today,
   eventComposerDate: null,
   demoTimeline: timelineForNow(new Date()),
+  quests: seedQuests,
+  badges: seedBadges,
+  questPhotos: seedQuestPhotos,
+  earnedBadges: seedEarnedBadges,
+  presentedBadge: null,
   campusAlert: { status: 'none' },
 };
+
+/** Closes the camera and forgets what it was opened for. */
+const closedCamera = { isCameraPresented: false, cameraSpeciesId: null, cameraPurpose: 'identify', cameraQuestSpot: null } as const;
 
 /** Appends new photos with ids that continue the existing sequence. */
 function appendPhotos(photos: CapturedPhoto[], speciesId: string, foundAt: string, takenOn: string, urls: string[]): CapturedPhoto[] {
@@ -201,17 +231,38 @@ export function appReducer(state: AppState, action: AppAction): AppState {
     case 'dismissProfilePhoto':
       return { ...state, presentedProfilePhoto: null };
     case 'presentCamera':
-      return { ...state, isCameraPresented: true, cameraSpeciesId: action.speciesId ?? null, cameraPurpose: action.purpose ?? 'identify' };
+      return {
+        ...state,
+        isCameraPresented: true,
+        cameraSpeciesId: action.speciesId ?? null,
+        cameraPurpose: action.questSpot ? 'quest' : (action.purpose ?? 'identify'),
+        cameraQuestSpot: action.questSpot ?? null,
+      };
     case 'dismissCamera':
-      return { ...state, isCameraPresented: false, cameraSpeciesId: null, cameraPurpose: 'identify' };
+      return { ...state, ...closedCamera };
+    case 'addQuestPhoto': {
+      // A new photo of a spot replaces the old one. The last spot of a quest awards its badge, shown right away.
+      const questPhotos = [...state.questPhotos.filter((p) => p.spotId !== action.photo.spotId), action.photo];
+      const quest = state.quests.find((q) => q.id === action.photo.questId);
+      const earns = quest !== undefined && isQuestComplete(quest, questPhotos) && !state.earnedBadges.some((b) => b.badgeId === quest.badgeId);
+      return {
+        ...state,
+        ...closedCamera,
+        questPhotos,
+        earnedBadges: earns ? [...state.earnedBadges, { badgeId: quest.badgeId, earnedOn: action.photo.takenOn }] : state.earnedBadges,
+        presentedBadge: earns ? { badgeId: quest.badgeId, isNewlyEarned: true } : state.presentedBadge,
+      };
+    }
+    case 'presentBadge':
+      return { ...state, presentedBadge: { badgeId: action.badgeId, isNewlyEarned: false } };
+    case 'dismissBadge':
+      return { ...state, presentedBadge: null };
     case 'postSunsetPhoto':
       // Posted from the camera: close it and land back on the feed, where the photo joins tonight's sunset.
       return {
         ...state,
         ownSunsetPhotos: [...state.ownSunsetPhotos, action.photo],
-        isCameraPresented: false,
-        cameraSpeciesId: null,
-        cameraPurpose: 'identify',
+        ...closedCamera,
       };
     case 'toggleLike':
       return {
@@ -247,9 +298,7 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       // Dismiss the camera, jump to the Codex tab and show the entry on top of its root.
       return {
         ...state,
-        isCameraPresented: false,
-        cameraSpeciesId: null,
-        cameraPurpose: 'identify',
+        ...closedCamera,
         selectedTab: 'codex',
         paths: { ...state.paths, codex: [action.route] },
       };

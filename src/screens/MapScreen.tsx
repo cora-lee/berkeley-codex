@@ -16,6 +16,8 @@ import { NearestPlantCard } from '../ui/components/NearestPlantCard';
 import { Chip } from '../ui/components/Chip';
 import { PillButton } from '../ui/components/PillButton';
 import { MapReportPin } from '../ui/components/MapReportPin';
+import { QuestSpotPin } from '../ui/components/QuestSpotPin';
+import { QuestSpotCard } from '../ui/components/QuestSpotCard';
 import { SiteReportCard } from '../ui/components/SiteReportCard';
 import { SiteIssueCard } from '../ui/components/SiteIssueCard';
 import { MapHazardLabel } from '../ui/components/MapHazardLabel';
@@ -101,6 +103,21 @@ export function MapScreen() {
         />
       ),
     })),
+    ...state.questPins.map((pin): MapAnnotation => ({
+      id: pin.id,
+      position: pin.position,
+      anchor: 'center',
+      content: (
+        <QuestSpotPin
+          number={pin.number}
+          tint={pin.tint}
+          isDone={pin.isDone}
+          isSelected={pin.id === state.selectedId}
+          accessibilityLabel={pin.accessibilityLabel}
+          onTap={() => actions.selectQuestSpot(pin.id)}
+        />
+      ),
+    })),
     ...(state.reportSpotPin
       ? [{ id: 'reportSpot', position: state.reportSpotPin, anchor: 'center', content: <MapReportPin label="Report spot" /> } satisfies MapAnnotation]
       : []),
@@ -116,7 +133,7 @@ export function MapScreen() {
         : metrics.mapReportClearance
       : state.issue
         ? metrics.mapIssueClearance
-        : state.card
+        : state.card || state.questCard
           ? metrics.mapCardClearance
           : metrics.mapReportButtonClearance,
   };
@@ -260,6 +277,30 @@ export function MapScreen() {
                     openRequest={state.card.openRequest}
                     onViewRequest={actions.viewOpenRequest}
                     onRequestMaintenance={actions.requestMaintenanceForSelection}
+                  />
+                </VStack>
+              )}
+              {state.questCard && (
+                <VStack
+                  key={state.questCard.spotId}
+                  frame={{ maxWidth: 'infinity' }}
+                  padding={{ horizontal: 'm', bottom: 'xl' }}
+                  initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1, transition: spring('reveal') }}
+                  exit={{ opacity: 0, y: 10, scale: 0.98, transition: spring('snappy') }}
+                >
+                  <QuestSpotCard
+                    eyebrow={state.questCard.eyebrow}
+                    title={state.questCard.title}
+                    prompt={state.questCard.prompt}
+                    footnote={state.questCard.footnote}
+                    theme={state.questCard.theme}
+                    photoUrl={state.questCard.photoUrl}
+                    primaryTitle={state.questCard.primaryTitle}
+                    isPrimaryEnabled={state.questCard.isPrimaryEnabled}
+                    alertNote={state.questCard.alertNote}
+                    onPrimary={actions.photographQuestSpot}
+                    onViewQuest={actions.openSelectedQuest}
                   />
                 </VStack>
               )}

@@ -19,6 +19,17 @@ import { invasiveStatuses } from '../logic/plantGuide';
 import { monthShort } from '../logic/seasonality';
 import type { MonthNumber } from '../models/Seasonality';
 import { PillButton } from '../ui/components/PillButton';
+import { BadgePatch } from '../ui/components/BadgePatch';
+import type { QuestTheme } from '../models/Quest';
+import { QuestHero } from '../ui/components/QuestHero';
+import { QuestTrailEnd } from '../ui/components/QuestTrailEnd';
+import { QuestStoryCircle } from '../ui/components/QuestStoryCircle';
+import { QuestSpotPin } from '../ui/components/QuestSpotPin';
+import { QuestSpotCard } from '../ui/components/QuestSpotCard';
+import { QuestSpotRow } from '../ui/components/QuestSpotRow';
+import { BadgeShelf } from '../ui/components/BadgeShelf';
+import { HStack, Text, VStack } from '../ui/primitives';
+import { seedBadges } from '../logic/questData';
 import { Chip } from '../ui/components/Chip';
 import { IconButton } from '../ui/components/IconButton';
 import { ScreenHeader } from '../ui/components/ScreenHeader';
@@ -656,6 +667,144 @@ function SystemChromeDemo() {
   );
 }
 
+function BadgePatchDemo() {
+  const [isEarned, setEarned] = useState(true);
+  return (
+    <Specimen
+      name="BadgePatch"
+      note="One embroidered patch per quest theme: rim, running stitch, cream field, stitch art. Undyed until earned."
+      wide
+      controls={<Chip title={isEarned ? 'EARNED' : 'NOT EARNED'} size="mini" onTap={() => setEarned((v) => !v)} />}
+    >
+      <VStack spacing="xl">
+        <HStack alignment="bottom" spacing="l">
+          {seedBadges.map((badge) => (
+            <VStack key={badge.id} spacing="xs">
+              <BadgePatch theme={badge.theme} size="badgeShelf" isDyed={isEarned} />
+              <Text style="caption" weight="semibold">
+                {badge.name}
+              </Text>
+            </VStack>
+          ))}
+        </HStack>
+        <HStack alignment="bottom" spacing="l">
+          <BadgePatch theme="creek" size="badgeAward" isDyed={isEarned} />
+          <BadgePatch theme="oak" size="badgeHero" isDyed={isEarned} />
+          <BadgePatch theme="pollinator" size="badgeStory" isDyed={isEarned} />
+          <BadgePatch theme="dusk" size="badgeSmall" isDyed={isEarned} />
+        </HStack>
+      </VStack>
+    </Specimen>
+  );
+}
+
+function QuestSceneDemo() {
+  const themes: QuestTheme[] = ['creek', 'rain', 'oak', 'pollinator', 'dusk'];
+  const [index, setIndex] = useState(0);
+  const theme = themes[index] ?? 'creek';
+  return (
+    <Specimen
+      name="QuestHero · QuestTrailEnd · QuestScene"
+      note="Each quest's little pixel world, ticking at 8 frames a second: the top of its page with the badge floating in it, and the ground again at the end. Holds still under Reduce Motion."
+      wide
+      controls={<Chip title={theme.toUpperCase()} size="mini" onTap={() => setIndex((i) => (i + 1) % themes.length)} />}
+    >
+      <VStack spacing="l" frame={{ maxWidth: 'infinity' }}>
+        <QuestHero theme={theme} badgeAccessibilityLabel="Badge" onBadgeTap={() => {}} />
+        <QuestTrailEnd theme={theme} line="2 more spots to go for the badge." />
+      </VStack>
+    </Specimen>
+  );
+}
+
+function QuestPiecesDemo() {
+  const [selected, setSelected] = useState<number | null>(2);
+  return (
+    <Specimen name="QuestStoryCircle · QuestSpotPin" note="A quest in the feed's stories row, and its numbered spots on the map (a check once photographed).">
+      <VStack spacing="xl">
+        <HStack alignment="top" spacing="xs">
+          <QuestStoryCircle title="Creek Walk" caption="2 of 4" theme="creek" accessibilityLabel="Quest" onTap={() => {}} />
+          <QuestStoryCircle title="After the Rain" caption="New quest" theme="rain" accessibilityLabel="Quest" onTap={() => {}} />
+          <QuestStoryCircle title="Dusk Watch" caption="New quest" theme="dusk" accessibilityLabel="Quest" onTap={() => {}} />
+        </HStack>
+        <HStack spacing="l">
+          {[1, 2, 3, 4].map((n) => (
+            <QuestSpotPin
+              key={n}
+              number={n}
+              tint="badgeCreek"
+              isDone={n === 1}
+              isSelected={selected === n}
+              accessibilityLabel={`Spot ${n}`}
+              onTap={() => setSelected(selected === n ? null : n)}
+            />
+          ))}
+        </HStack>
+      </VStack>
+    </Specimen>
+  );
+}
+
+function QuestSpotDemo() {
+  const [isPaused, setPaused] = useState(false);
+  return (
+    <Specimen
+      name="QuestSpotCard · QuestSpotRow"
+      note="The map card for a tapped spot, and a spot on the quest page. A weather warning turns the camera off."
+      controls={<Chip title={isPaused ? 'WARNING ON' : 'NO ALERT'} size="mini" onTap={() => setPaused((v) => !v)} />}
+    >
+      <VStack spacing="l" frame={{ maxWidth: 'infinity' }}>
+        <QuestSpotCard
+          eyebrow="Quest · Spot 3 of 4 · 310 M"
+          title="Wickson Natural Area"
+          prompt="Look for a sycamore leaning over the water. Its bark peels in patches."
+          footnote="Follow Strawberry Creek · 2 of 4 spots"
+          theme="creek"
+          photoUrl={null}
+          primaryTitle="Add photo"
+          isPrimaryEnabled={!isPaused}
+          alertNote={isPaused ? 'Flash Flood Warning. No new photos until it ends.' : null}
+          onPrimary={() => {}}
+          onViewQuest={() => {}}
+        />
+        <QuestSpotRow
+          number={3}
+          name="Wickson Natural Area"
+          prompt="Look for a sycamore leaning over the water."
+          detail="Strawberry Creek · 310 M"
+          tint="badgeCreek"
+          photoUrl={null}
+          canAddPhoto={!isPaused}
+          onTap={() => {}}
+          onAddPhoto={() => {}}
+        />
+      </VStack>
+    </Specimen>
+  );
+}
+
+function BadgeShelfDemo() {
+  return (
+    <Specimen name="BadgeShelf" note="Profile: earned badges first, newest leading; the rest undyed with their progress.">
+      <VStack frame={{ maxWidth: 'infinity' }}>
+        <BadgeShelf
+          title="Badges"
+          countLine="2 of 5 earned"
+          inset="none"
+          onSelect={() => {}}
+          items={seedBadges.map((badge, index) => ({
+            id: badge.id,
+            name: badge.name,
+            theme: badge.theme,
+            isEarned: index === 0 || index === 4,
+            caption: index === 0 ? 'Dec 2026' : index === 4 ? 'Oct 2026' : index === 2 ? '1 of 4' : 'Not started',
+          }))}
+        />
+      </VStack>
+    </Specimen>
+  );
+}
+
 /** Every presentational component, live and interactive, each with its own controls. */
 export function ComponentLibraryView() {
   return (
@@ -691,6 +840,13 @@ export function ComponentLibraryView() {
       <Group title="PLANT DETAIL">
         <ResultBadgeDemo />
         <DetailDemo />
+      </Group>
+      <Group title="QUESTS & BADGES">
+        <BadgePatchDemo />
+        <QuestSceneDemo />
+        <QuestPiecesDemo />
+        <QuestSpotDemo />
+        <BadgeShelfDemo />
       </Group>
       <Group title="SYSTEM & PLACEHOLDERS">
         <MapDemo />

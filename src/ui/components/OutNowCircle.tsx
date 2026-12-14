@@ -4,6 +4,18 @@ import type { GlyphArt } from '../glyphs';
 import { phaseTint } from '../seasonTints';
 import { spring } from '../motion';
 
+/** One "out now" story, ready to draw. Swift: `struct OutNowCircleModel: Identifiable`. */
+export interface OutNowCircleData {
+  id: string;
+  targetId: string;
+  title: string;
+  caption: string;
+  phase: SeasonalPhase;
+  photoUrl: string | null;
+  art: GlyphArt | null;
+  isCollected: boolean;
+}
+
 export interface OutNowCircleProps {
   title: string;
   /** e.g. "Just blooming", "After rain". */

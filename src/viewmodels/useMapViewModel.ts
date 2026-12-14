@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildingLabels } from '../logic/campusLabels';
 import { useAppStore } from './AppStore';
-import { makeAnimalDetailRoute, makePlantDetailRoute } from './useRootViewModel';
+import { makeAnimalDetailRoute, makePlantDetailRoute, makeQuestDetailRoute } from './useRootViewModel';
+import type { Quest, QuestSpot, QuestTheme } from '../models/Quest';
+import { badgeStyle } from '../ui/badgeStyles';
+import { findSpot, formatProgress, nextSpot, offeredQuests, questProgress, spotPhoto } from '../logic/quests';
+import { campusSeason } from '../logic/seasonality';
+import { calendarDay } from '../logic/demoTimeline';
 import type { CampusMapStyle, CampusModel, CampusModelState, CampusRaster, LocationState, MapCamera, MapPoint } from '../models/CampusMap';
 import type { Kingdom } from '../models/Animal';
 import type { AssetName } from '../ui/assets';
@@ -156,6 +161,31 @@ export interface MapIssueContent {
   photoUrl: string | null;
   answer: SiteCheckAnswer | null;
   checksNote: string;
+}
+
+/** A quest spot on the map. Swift: `struct MapQuestPin: Identifiable`. */
+export interface MapQuestPinItem {
+  id: string;
+  questId: string;
+  number: number;
+  tint: ColorToken;
+  isDone: boolean;
+  position: MapPoint;
+  accessibilityLabel: string;
+}
+
+/** The card for a tapped quest spot. Swift: computed properties on `MapViewModel`. */
+export interface MapQuestCardContent {
+  spotId: string;
+  eyebrow: string;
+  title: string;
+  prompt: string;
+  footnote: string;
+  theme: QuestTheme;
+  photoUrl: string | null;
+  primaryTitle: string;
+  isPrimaryEnabled: boolean;
+  alertNote: string | null;
 }
 
 /** Pin titles show only when the camera is close enough for them not to pile up. Swift: MapKit hides them the same way. */
@@ -375,6 +405,49 @@ export function useMapViewModel() {
   const selectedReport = state.siteReports.find((r) => r.id === selectedId) ?? null;
   const issue: MapIssueContent | null = selectedReport && !report ? issueContent(selectedReport) : null;
 
+  // Quests: spots for every quest on offer this season, plus one opened from its page even if it's finished.
+  // Under a warning they go, with the "?" pins: nothing on the map should send anyone out.
+  const presentedSeason = campusSeason(calendarDay(state.demoTimeline.dayOfYear).month);
+  const [extraQuestId, setExtraQuestId] = useState<string | null>(null);
+  const mapQuests: Quest[] = hidesMysteryPins
+    ? []
+    : [
+        ...offeredQuests(state.quests, state.questPhotos, presentedSeason),
+        ...state.quests.filter((q) => q.id === extraQuestId),
+      ].filter((quest, index, list) => list.findIndex((q) => q.id === quest.id) === index);
+  const questPins: MapQuestPinItem[] = mapQuests.flatMap((quest) =>
+    quest.spots.map((spot) => ({
+      id: spot.id,
+      questId: quest.id,
+      number: spot.number,
+      tint: badgeStyle[quest.theme].tint,
+      isDone: spotPhoto(state.questPhotos, spot.id) !== null,
+      position: toMapPoint(spot.coordinate),
+      accessibilityLabel: `${quest.title}, spot ${spot.number}: ${spot.name}`,
+    })),
+  );
+  const selectedQuestSpot = questPins.some((p) => p.id === selectedId) && selectedId ? findSpot(state.quests, selectedId) : null;
+  const questCard: MapQuestCardContent | null = selectedQuestSpot && !report ? questCardContent(selectedQuestSpot.quest, selectedQuestSpot.spot) : null;
+
+  function questCardContent(quest: Quest, spot: QuestSpot): MapQuestCardContent {
+    const photo = spotPhoto(state.questPhotos, spot.id);
+    const away = formatDistance(distance(toMapPoint(spot.coordinate), user));
+    const zone = zoneAt(toMapPoint(spot.coordinate), hazardZones);
+    return {
+      spotId: spot.id,
+      eyebrow: `Quest · Spot ${spot.number} of ${quest.spots.length} · ${away}`,
+      title: spot.name,
+      prompt: spot.prompt,
+      footnote: `${quest.title} · ${formatProgress(questProgress(quest, state.questPhotos))}`,
+      theme: quest.theme,
+      photoUrl: photo?.url ?? null,
+      primaryTitle: photo ? 'Retake photo' : 'Add photo',
+      // A watch with the spot inside a hazard area: don't send anyone there for a photo.
+      isPrimaryEnabled: !blocksDirections(alertState, zone),
+      alertNote: pinAlertNote(alertState, zone),
+    };
+  }
+
   const closeReport = () => {
     setReportStep('closed');
     setReportSelection([]);
@@ -387,8 +460,19 @@ export function useMapViewModel() {
   const { mapFocus } = state;
   useEffect(() => {
     if (!mapFocus) return;
+    const questTarget = (): { id: string; position: MapPoint } | null => {
+      if (mapFocus.kind !== 'quest') return null;
+      const quest = state.quests.find((q) => q.id === mapFocus.questId);
+      if (!quest) return null;
+      setExtraQuestId(quest.id);
+      // No spot named: the nearest one still to photograph, or the first if they're all done.
+      const spot = (mapFocus.spotId ? quest.spots.find((s) => s.id === mapFocus.spotId) : nextSpot(quest, state.questPhotos, user)) ?? quest.spots[0];
+      return spot ? { id: spot.id, position: toMapPoint(spot.coordinate) } : null;
+    };
     const target: { id: string; position: MapPoint } | null =
-      mapFocus.kind === 'report'
+      mapFocus.kind === 'quest'
+        ? questTarget()
+        : mapFocus.kind === 'report'
         ? state.siteReports.find((r) => r.id === mapFocus.reportId) ?? null
         : pins
             .filter((p) => p.kingdom === mapFocus.kingdom && p.targetId === mapFocus.id)
@@ -503,6 +587,8 @@ export function useMapViewModel() {
       selectedId,
       // The report card takes the bottom of the map while it is open.
       card: selectedPin && !report ? cardContent(selectedPin) : null,
+      questPins,
+      questCard,
       report,
       issue,
       reportPins,
@@ -511,7 +597,7 @@ export function useMapViewModel() {
       /** A fixed pin in the middle of the map while the student moves the map to the spot. */
       showsPlacementPin: reportStep === 'placing',
       /** The primary action on the map whenever no card is up. */
-      showsReportButton: !report && !selectedPin && !selectedReport,
+      showsReportButton: !report && !selectedPin && !selectedReport && !selectedQuestSpot,
     },
     actions: {
       openCamera: () => dispatch({ type: 'presentCamera' }),
@@ -531,6 +617,21 @@ export function useMapViewModel() {
         closeReport();
         setSelectedId(id);
         moveCamera(focused(camera, pin.position), true);
+      },
+      selectQuestSpot: (id: string) => {
+        const pin = questPins.find((p) => p.id === id);
+        if (!pin) return;
+        closeReport();
+        setSelectedId(id);
+        moveCamera(focused(camera, pin.position), true);
+      },
+      /** The camera, for the selected quest spot. */
+      photographQuestSpot: () => {
+        if (!selectedQuestSpot || !questCard?.isPrimaryEnabled) return;
+        dispatch({ type: 'presentCamera', questSpot: { questId: selectedQuestSpot.quest.id, spotId: selectedQuestSpot.spot.id } });
+      },
+      openSelectedQuest: () => {
+        if (selectedQuestSpot) dispatch({ type: 'push', route: makeQuestDetailRoute(selectedQuestSpot.quest.id) });
       },
       /** Opens the "Is it still there?" card for a maintenance request. */
       selectReportPin: (id: string) => {

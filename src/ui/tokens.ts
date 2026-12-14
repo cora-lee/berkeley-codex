@@ -118,6 +118,55 @@ export type ColorToken =
   | 'eventWorkshop'
   | 'eventTalk'
   | 'eventSurvey'
+  /** Quest badges: the twill rim of each embroidered patch, one per quest theme. */
+  | 'badgeCreek'
+  | 'badgeOak'
+  | 'badgeRain'
+  | 'badgePollinator'
+  | 'badgeDusk'
+  /** The cream fabric in the middle of a patch, under the stitch art. */
+  | 'badgeField'
+  /** Running-stitch thread sewn around a patch's rim. */
+  | 'badgeThread'
+  /** A badge not earned yet: undyed rim and thread. */
+  | 'badgeLockedRim'
+  | 'badgeLockedThread'
+  /** Quest page scene, one set per quest theme: the sky, the dithered haze low in it, the far hills and the near ground (water on the creek). */
+  | 'sceneSkyCreek'
+  | 'sceneHazeCreek'
+  | 'sceneHillCreek'
+  | 'sceneGroundCreek'
+  | 'sceneSkyRain'
+  | 'sceneHazeRain'
+  | 'sceneHillRain'
+  | 'sceneGroundRain'
+  | 'sceneSkyOak'
+  | 'sceneHazeOak'
+  | 'sceneHillOak'
+  | 'sceneGroundOak'
+  | 'sceneSkyPollinator'
+  | 'sceneHazePollinator'
+  | 'sceneHillPollinator'
+  | 'sceneGroundPollinator'
+  | 'sceneSkyDusk'
+  | 'sceneHazeDusk'
+  | 'sceneHillDusk'
+  | 'sceneGroundDusk'
+  /** Quest page scene: the things in it. */
+  | 'sceneSun'
+  | 'sceneMoon'
+  | 'sceneCloud'
+  | 'sceneStormCloud'
+  | 'sceneDrop'
+  | 'sceneSparkle'
+  | 'sceneFirefly'
+  | 'sceneLeafRust'
+  | 'sceneLeafGold'
+  | 'sceneBloomPink'
+  | 'sceneBloomGold'
+  | 'sceneStem'
+  | 'sceneReed'
+  | 'sceneTree'
   | 'timeNight'
   | 'timeTwilight'
   | 'timeDay';
@@ -221,6 +270,49 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     eventWorkshop: '#B8901A',
     eventTalk: '#6A4CB0',
     eventSurvey: '#3E6FB8',
+    badgeCreek: '#2C7C88',
+    badgeOak: '#5A772C',
+    badgeRain: '#4C6C84',
+    badgePollinator: '#C4870F',
+    badgeDusk: '#57489A',
+    badgeField: '#FBF5E6',
+    badgeThread: '#FFF6DF',
+    badgeLockedRim: '#E4E1D9',
+    badgeLockedThread: '#B9B4A8',
+    sceneSkyCreek: '#CDEBE8',
+    sceneHazeCreek: '#EAF6F1',
+    sceneHillCreek: '#8DB77A',
+    sceneGroundCreek: '#4F9BA6',
+    sceneSkyRain: '#A3B5C1',
+    sceneHazeRain: '#C6D2D8',
+    sceneHillRain: '#6A8A62',
+    sceneGroundRain: '#4A6B4C',
+    sceneSkyOak: '#F6E3B4',
+    sceneHazeOak: '#FBF0D2',
+    sceneHillOak: '#BFA65C',
+    sceneGroundOak: '#7E9447',
+    sceneSkyPollinator: '#CFE4F2',
+    sceneHazePollinator: '#F4F0DA',
+    sceneHillPollinator: '#A2C77E',
+    sceneGroundPollinator: '#6FA35A',
+    sceneSkyDusk: '#2D2A5E',
+    sceneHazeDusk: '#5B4A8C',
+    sceneHillDusk: '#1E1B3D',
+    sceneGroundDusk: '#15132B',
+    sceneSun: '#FFCB4F',
+    sceneMoon: '#FFF3C4',
+    sceneCloud: '#FFFFFF',
+    sceneStormCloud: '#6F808D',
+    sceneDrop: '#EEF6FB',
+    sceneSparkle: '#FFFFFF',
+    sceneFirefly: '#F7E36A',
+    sceneLeafRust: '#C4622D',
+    sceneLeafGold: '#D9A21E',
+    sceneBloomPink: '#EE7FA0',
+    sceneBloomGold: '#F5C542',
+    sceneStem: '#4E7E3E',
+    sceneReed: '#3E6B3A',
+    sceneTree: '#56722D',
     timeNight: '#2F3A4F',
     timeTwilight: '#E3A07A',
     timeDay: '#F2D58A',
@@ -321,6 +413,49 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     eventWorkshop: '#E2C24A',
     eventTalk: '#9278DA',
     eventSurvey: '#6E9BE0',
+    badgeCreek: '#3F9AA7',
+    badgeOak: '#7A9A46',
+    badgeRain: '#6E8DA6',
+    badgePollinator: '#D99E2B',
+    badgeDusk: '#7E6CCB',
+    badgeField: '#F3EBD6',
+    badgeThread: '#FFF3D6',
+    badgeLockedRim: '#2E2D2A',
+    badgeLockedThread: '#5C5A54',
+    sceneSkyCreek: '#12302F',
+    sceneHazeCreek: '#1C4441',
+    sceneHillCreek: '#2F5A3A',
+    sceneGroundCreek: '#1F5C66',
+    sceneSkyRain: '#1E2A33',
+    sceneHazeRain: '#2D3C46',
+    sceneHillRain: '#24392B',
+    sceneGroundRain: '#1A2E20',
+    sceneSkyOak: '#3A2E1A',
+    sceneHazeOak: '#504023',
+    sceneHillOak: '#4E4A25',
+    sceneGroundOak: '#36441F',
+    sceneSkyPollinator: '#1C2C3C',
+    sceneHazePollinator: '#2F3C3A',
+    sceneHillPollinator: '#2E4A2A',
+    sceneGroundPollinator: '#243E22',
+    sceneSkyDusk: '#14122E',
+    sceneHazeDusk: '#2A2350',
+    sceneHillDusk: '#0D0B20',
+    sceneGroundDusk: '#080714',
+    sceneSun: '#E8B84A',
+    sceneMoon: '#FFF0B8',
+    sceneCloud: '#56626D',
+    sceneStormCloud: '#3A4650',
+    sceneDrop: '#9DB8CC',
+    sceneSparkle: '#E8EEF2',
+    sceneFirefly: '#F2DC5A',
+    sceneLeafRust: '#D27A45',
+    sceneLeafGold: '#E0B13E',
+    sceneBloomPink: '#E07A98',
+    sceneBloomGold: '#E6B83A',
+    sceneStem: '#3F6A32',
+    sceneReed: '#5C8A50',
+    sceneTree: '#3D5A24',
     timeNight: '#3A4866',
     timeTwilight: '#B8704E',
     timeDay: '#C9A227',
@@ -588,6 +723,29 @@ export const metrics = {
   /** Out-now story circles (EXPLORATION): the ring, and the column that holds its two-line label. */
   outNowCircle: 64,
   outNowItemWidth: 76,
+  /** Quest badges: in a pin's card and the stories row, on the profile shelf, on a quest page, and when one is awarded. */
+  badgeSmall: 48,
+  badgeStory: 64,
+  badgeShelf: 76,
+  badgeHero: 132,
+  badgeAward: 220,
+  /** Width of a badge and its caption on the profile shelf. */
+  badgeShelfItemWidth: 88,
+  /** A numbered quest spot on the map. */
+  questSpotPin: 34,
+  /** The number badge leading a spot row on a quest page. */
+  questSpotNumber: 28,
+  /** Your photo of a spot, trailing its row. */
+  questSpotThumb: 52,
+  /** The little animated pixel scene at the top of a quest page, and the points per art pixel its sprites are drawn at. */
+  questSceneHeight: 240,
+  scenePixel: 3,
+  /** The scene's dithered haze, far hills and near ground (or creek), each a strip along its bottom edge. */
+  sceneHazeHeight: 84,
+  sceneHillsHeight: 66,
+  sceneGroundHeight: 36,
+  /** The scene again at the end of a quest page, cropped to its bottom: just the ground and what's on it. */
+  questSceneStripHeight: 96,
   /** Out-now codex tile (EXPLORATION): the four-column codex tile's width, so the stitch art keeps its proportions. */
   outNowTileWidth: 84,
   /** Out-now list row thumbnail (EXPLORATION). */
