@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { assets } from '../assets';
 import { metrics, radii, strokeWidths } from '../tokens';
-import { artFilter, colorVar } from '../theme';
+import { colorVar } from '../theme';
 import { spring } from '../motion';
 
 export interface ProgressBarProps {
@@ -39,7 +39,6 @@ export function ProgressBar({ value }: ProgressBarProps) {
           backgroundRepeat: 'repeat-x',
           backgroundSize: `${assets.ditherFill.width}px ${assets.ditherFill.height}px`,
           backgroundPosition: 'right center',
-          filter: artFilter,
         }}
       />
     </div>

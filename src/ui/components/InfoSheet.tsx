@@ -4,6 +4,7 @@ import { HStack, Image, ScrollView, Spacer, Text, VStack } from '../primitives';
 import { spring } from '../motion';
 import type { ColorToken } from '../tokens';
 import type { PlantStatusTone } from './PlantStatusCard';
+import { StatusMark, type StatusMarkSymbol } from './StatusMark';
 
 export interface InfoSheetProps {
   tone: PlantStatusTone;
@@ -18,7 +19,7 @@ export interface InfoSheetProps {
 }
 
 const tint: Record<PlantStatusTone, ColorToken> = { invasive: 'invasive', native: 'botanical', introduced: 'secondary' };
-const mark: Record<PlantStatusTone, string> = { invasive: '!', native: '✓', introduced: 'i' };
+const mark: Record<PlantStatusTone, StatusMarkSymbol> = { invasive: 'exclamation', native: 'check', introduced: 'info' };
 
 /**
  * Floating card at the bottom of a plant or animal profile: the status at a glance, tap to open every detail.
@@ -46,11 +47,7 @@ export function InfoSheet({ tone, title, subtitle, isExpanded, onToggle, childre
           accessibilityLabel={isExpanded ? 'Hide details' : `${title}. Show details`}
           whileTap={{ scale: 0.98 }}
         >
-          <VStack frame={{ width: 'icon', height: 'icon' }} background={tint[tone]} cornerRadius="full">
-            <Text style="caption" color="onAccent" frame={{ maxWidth: 'infinity' }} multilineTextAlignment="center">
-              {mark[tone]}
-            </Text>
-          </VStack>
+          <StatusMark symbol={mark[tone]} tint={tint[tone]} />
           <VStack alignment="leading" spacing="none" frame={{ maxWidth: 'infinity' }}>
             <Text style="subheadline" weight="semibold" color={tint[tone]} lineLimit={1}>
               {title}

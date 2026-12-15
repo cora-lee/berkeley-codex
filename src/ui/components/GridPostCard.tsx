@@ -15,7 +15,7 @@ export interface GridPostCardProps {
   author: string;
   /** "Nov 24, 2026"; null hides the line. */
   dateLine: string | null;
-  /** Creative Commons attribution; always visible. */
+  /** Creative Commons attribution, read by VoiceOver. The author line above credits the photographer on screen. */
   credit: string;
   /** Non-null while a graphic photo is covered. */
   coverMessage: string | null;
@@ -59,9 +59,6 @@ export function GridPostCard(props: GridPostCardProps) {
             {props.dateLine}
           </Text>
         )}
-        <Text style="caption2" color="tertiary" lineLimit={1} frame={{ maxWidth: 'infinity' }}>
-          {props.credit}
-        </Text>
       </VStack>
     </VStack>
   );

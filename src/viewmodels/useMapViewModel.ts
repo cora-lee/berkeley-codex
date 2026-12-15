@@ -4,14 +4,18 @@ import { useAppStore } from './AppStore';
 import { makeAnimalDetailRoute, makePlantDetailRoute, makeQuestDetailRoute } from './useRootViewModel';
 import type { Quest, QuestSpot, QuestTheme } from '../models/Quest';
 import { badgeStyle } from '../ui/badgeStyles';
-import { findSpot, formatProgress, nextSpot, offeredQuests, questProgress, spotPhoto } from '../logic/quests';
+import { badgeFor, earnedBadge, findSpot, formatProgress, nextSpot, offeredQuests, questProgress, spotPhoto } from '../logic/quests';
+import { formatRouteSummary, nextRouteSpot, pinState, splitRoute, walkedSpotCount } from '../logic/questMap';
+import { cameraForArt, fitCamera as fitArtCamera, PAINTED_MIN_DISTANCE, toArtPoint } from '../logic/illustratedMap';
+import type { QuestPinState, ViewportInsets } from '../models/IllustratedMap';
+import type { MapRouteOverlay } from '../ui/components/PaintedCampusMap';
 import { campusSeason } from '../logic/seasonality';
 import { calendarDay } from '../logic/demoTimeline';
-import type { CampusMapStyle, CampusModel, CampusModelState, CampusRaster, LocationState, MapCamera, MapPoint } from '../models/CampusMap';
+import type { CampusModel, CampusModelState, LocationState, MapCamera, MapPoint } from '../models/CampusMap';
 import type { Kingdom } from '../models/Animal';
 import type { AssetName } from '../ui/assets';
 import { assets } from '../ui/assets';
-import type { ColorToken } from '../ui/tokens';
+import { metrics, spacing, type ColorToken } from '../ui/tokens';
 import { glyphTint, plantArt, stitchAnimal, stitchPlant, type GlyphArt } from '../ui/glyphs';
 import { seedAnimalSightings } from '../logic/animalData';
 import { latestPerAnimal } from '../logic/sightings';
@@ -23,28 +27,27 @@ import {
   focused,
   formatDistance,
   initialCamera,
-  isFlatMapStyle,
-  mapStyleNames,
-  nextMapStyle,
-  usesCampusRaster,
   zoomed,
 } from '../logic/campusMap';
-import { RASTER_CELL_SIZE, rasterizeCampus } from '../logic/campusRaster';
 import { locationLabel, toMapPoint, watchLocation } from '../logic/location';
 import { formatCodexTag } from '../logic/codex';
 import { guideFor, heroPhoto, photoUrl } from '../logic/plantGuide';
 import { DEMO_USER_COORDINATE, seedSightings } from '../logic/sampleData';
 import {
   addedPhotos,
+  canSendRequest,
   checkThanks,
   formatChecks,
   formatPhotoCount,
-  formatProblems,
+  formatRequestNote,
+  formatRequestTag,
+  formatRequestTitle,
   formatSiteReference,
   formatSitePlace,
   formatSiteStatus,
   isLikelyFixed,
   makeSiteReport,
+  MAX_REQUEST_NOTE_LENGTH,
   MAX_SITE_REPORT_PHOTOS,
   nearestPlace,
   openRequestFor,
@@ -82,8 +85,8 @@ export interface MapPinItem {
   tint: ColorToken;
   title: string;
   position: MapPoint;
-  /** Someone asked for maintenance on this plant or animal and it isn't fixed yet. */
-  hasOpenRequest: boolean;
+  /** Someone asked for maintenance on this plant or animal and it isn't fixed yet: its problem, e.g. "fallen branch". */
+  requestTag: string | null;
 }
 
 export interface MapCardContent {
@@ -136,6 +139,9 @@ export interface MapReportContent {
   /** False when the request is about a plant or animal: its pin is the spot. */
   canChangeSpot: boolean;
   problems: { id: SiteProblem; label: string; isSelected: boolean }[];
+  /** What the student typed, in place of or as well as the problems. */
+  note: string;
+  noteMaxLength: number;
   recipient: string;
   canSend: boolean;
   photoUrls: string[];
@@ -156,6 +162,8 @@ export interface MapIssueContent {
   reportId: string;
   eyebrow: string;
   title: string;
+  /** The student's own words in quotes, when problems were picked as well; null otherwise. */
+  note: string | null;
   subtitle: string;
   footnote: string;
   photoUrl: string | null;
@@ -163,15 +171,45 @@ export interface MapIssueContent {
   checksNote: string;
 }
 
-/** A quest spot on the map. Swift: `struct MapQuestPin: Identifiable`. */
+/** A spot of the quest you picked. Swift: `struct MapQuestPin: Identifiable`. */
 export interface MapQuestPinItem {
   id: string;
   questId: string;
   number: number;
   tint: ColorToken;
   isDone: boolean;
+  /** Photographed, next along the route, or still ahead. */
+  state: QuestPinState;
+  /** Your photo of it, pinned where you took it, once there is one. */
+  photoUrl: string | null;
   position: MapPoint;
   accessibilityLabel: string;
+}
+
+/** A quest on the quests layer, pinned as its badge in the middle of its route. Swift: `struct MapQuestBadgePin: Identifiable`. */
+export interface MapQuestBadgePinItem {
+  id: string;
+  questId: string;
+  theme: QuestTheme;
+  /** "creek walk · 2/4" */
+  caption: string;
+  isEarned: boolean;
+  /** Dyed in its colours once you've started it or earned it; undyed while it's only on offer. */
+  isDyed: boolean;
+  position: MapPoint;
+  accessibilityLabel: string;
+}
+
+/** The card for a picked quest, before a spot is tapped. Swift: computed properties on `MapViewModel`. */
+export interface MapQuestOfferContent {
+  questId: string;
+  theme: QuestTheme;
+  isEarned: boolean;
+  eyebrow: string;
+  title: string;
+  summary: string;
+  routeLine: string;
+  primaryTitle: string;
 }
 
 /** The card for a tapped quest spot. Swift: computed properties on `MapViewModel`. */
@@ -186,6 +224,31 @@ export interface MapQuestCardContent {
   primaryTitle: string;
   isPrimaryEnabled: boolean;
   alertNote: string | null;
+}
+
+/**
+ * Framing a picked quest's route: clear of the chips and zoom control along the top and the card along the bottom,
+ * which the painting may run out under. The Map tab's map is about the size of Figma's (`questMapWidth` × `questMapHeight`).
+ */
+function requestTagFor(sightingId: string, reports: SiteReport[]): string | null {
+  const r = openRequestFor(sightingId, reports);
+  return r ? formatRequestTag(r.problems) : null;
+}
+
+const QUEST_MAP_VIEWPORT = { width: metrics.questMapWidth, height: metrics.questMapHeight };
+const QUEST_FIT_INSETS: ViewportInsets = {
+  top: spacing.l * 2 + metrics.zoomControlHeight,
+  bottom: metrics.mapCardClearance + spacing.m,
+  leading: spacing.xxxl,
+  trailing: spacing.xxxl,
+};
+const UNDER_CARD: ViewportInsets = { top: 0, bottom: metrics.mapCardClearance, leading: 0, trailing: 0 };
+const QUEST_FIT_MAX_ZOOM = 1.5;
+
+/** The middle of a quest's spots, where its badge pin stands. */
+function middleOf(points: MapPoint[]): MapPoint {
+  const n = Math.max(points.length, 1);
+  return { x: points.reduce((sum, p) => sum + p.x, 0) / n, y: points.reduce((sum, p) => sum + p.y, 0) / n };
 }
 
 /** Pin titles show only when the camera is close enough for them not to pile up. Swift: MapKit hides them the same way. */
@@ -218,15 +281,15 @@ export function useMapViewModel() {
   const demoPosition = useMemo(() => toMapPoint(DEMO_USER_COORDINATE), []);
   const user = location.status === 'live' ? location.position : demoPosition;
 
-  const [camera, setCamera] = useState<MapCamera>(() => initialCamera(demoPosition));
+  // The painted map is drawn north up.
+  const [camera, setCamera] = useState<MapCamera>(() => ({ ...initialCamera(demoPosition), heading: 0 }));
   const [isCameraAnimated, setCameraAnimated] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const hasCenteredOnFix = useRef(false);
-  // EXPLORATION: which pixel-style map is showing. Remove once a style is chosen.
-  const [mapStyle, setMapStyle] = useState<CampusMapStyle>('realistic');
   const [reportStep, setReportStep] = useState<SiteReportStep>('closed');
   const [reportPhotos, setReportPhotos] = useState<string[]>([]);
   const [reportSelection, setReportSelection] = useState<SiteProblem[]>([]);
+  const [reportNote, setReportNote] = useState('');
   /** A spot the student pinned by hand, or null to report where they are standing. */
   const [reportSpot, setReportSpot] = useState<MapPoint | null>(null);
   /** The plant or animal pin the request is about, or null for a request about a spot. */
@@ -234,7 +297,8 @@ export function useMapViewModel() {
 
   const moveCamera = (next: MapCamera, animated: boolean) => {
     setCameraAnimated(animated);
-    setCamera(next);
+    // The painting goes soft up close, so the map stops zooming in before then.
+    setCamera({ ...next, distance: Math.max(next.distance, PAINTED_MIN_DISTANCE) });
   };
 
   useEffect(() => {
@@ -278,7 +342,7 @@ export function useMapViewModel() {
           tint: glyphTint[species.glyph],
           title: species.commonName.toLowerCase(),
           position: toMapPoint(sighting.coordinate),
-          hasOpenRequest: openRequestFor(sighting.id, state.siteReports) !== null,
+          requestTag: requestTagFor(sighting.id, state.siteReports),
         },
       ];
     });
@@ -299,7 +363,7 @@ export function useMapViewModel() {
           tint: 'glyphAnimal',
           title: animal.commonName.toLowerCase(),
           position: toMapPoint(sighting.coordinate),
-          hasOpenRequest: openRequestFor(sighting.id, state.siteReports) !== null,
+          requestTag: requestTagFor(sighting.id, state.siteReports),
         },
       ];
     });
@@ -329,26 +393,35 @@ export function useMapViewModel() {
     // Runs when the set of zones changes; camera and user are read at that moment only.
   }, [hazardZoneIds]);
 
-  // The grid is built once per model, the first time a style needs it. Swift: a lazily computed property.
-  const needsRaster = usesCampusRaster(mapStyle);
-  const [raster, setRaster] = useState<CampusRaster | null>(null);
-  useEffect(() => {
-    if (needsRaster && !raster && modelState.status === 'ready') setRaster(rasterizeCampus(modelState.model, RASTER_CELL_SIZE));
-  }, [needsRaster, raster, modelState]);
-
+  // Building names aren't drawn on the painting; they name the nearest building in a maintenance request.
   const labels = useMemo(() => (modelState.status === 'ready' ? buildingLabels(modelState.model) : []), [modelState]);
 
   // The map opens with nothing selected; a card shows only for a tapped pin.
   const selectedPin = pins.find((p) => p.id === selectedId) ?? null;
 
-  // Pins that would pile up at this zoom merge into numbered bubbles. The selected pin always stands alone.
+  // Pins that would pile up at this zoom merge into numbered bubbles. The selected pin, and plants and animals waiting
+  // on a maintenance request, always stand alone, so their badge stays in sight.
   const radius = clusterRadius(camera.distance);
+  // The plants and animals chips pick which pins show. The selected pin stays, so a card never loses its pin.
+  const [shownKingdoms, setShownKingdoms] = useState<Kingdom[]>(['plants', 'animals']);
+  // The maintenance chip shows requests: "!" pins on spots, and the care tag on plants and animals waiting on one.
+  // While filing a request they always show, so the student can see whether it's already been reported.
+  const [showsMaintenance, setShowsMaintenance] = useState(true);
+  const showsRequests = showsMaintenance || reportStep !== 'closed';
   const shownPins = useMemo(
-    () => (hidesMysteryPins ? pins.filter((p) => p.kind !== 'mystery' || p.id === selectedId) : pins),
-    [pins, hidesMysteryPins, selectedId],
+    () =>
+      pins
+        .filter((p) => p.id === selectedId || (shownKingdoms.includes(p.kingdom) && !(hidesMysteryPins && p.kind === 'mystery')))
+        .map((p) => (showsRequests ? p : { ...p, requestTag: null })),
+    [pins, hidesMysteryPins, selectedId, shownKingdoms, showsRequests],
   );
   const grouping = useMemo(
-    () => clusterPins(shownPins, radius, new Set(selectedId ? [selectedId] : [])),
+    () =>
+      clusterPins(
+        shownPins,
+        radius,
+        new Set([...(selectedId ? [selectedId] : []), ...shownPins.filter((p) => p.requestTag !== null).map((p) => p.id)]),
+      ),
     [shownPins, radius, selectedId],
   );
   const clusters: MapClusterItem[] = grouping.clusters.map((cluster) => ({
@@ -383,20 +456,22 @@ export function useMapViewModel() {
           isSpotPinned,
           canChangeSpot: reportSubject === null,
           problems: problemsFor(subjectPin?.kingdom ?? null).map((p) => ({ ...p, isSelected: reportSelection.includes(p.id) })),
+          note: reportNote,
+          noteMaxLength: MAX_REQUEST_NOTE_LENGTH,
           recipient: CARE_RECIPIENT,
-          canSend: reportSelection.length > 0,
+          canSend: canSendRequest(reportSelection.length, reportNote),
           photoUrls: reportPhotos,
           canAddPhoto: reportPhotos.length < MAX_SITE_REPORT_PHOTOS,
           sentSummary: lastReport
-            ? [formatSiteReference(state.siteReports.length), formatProblems(lastReport.problems), lastReport.place, formatPhotoCount(lastReport.photoUrls.length)]
+            ? [formatSiteReference(state.siteReports.length), formatRequestTitle(lastReport.problems, lastReport.note), lastReport.place, formatPhotoCount(lastReport.photoUrls.length)]
                 .filter(Boolean)
                 .join(' · ')
             : '',
         };
   // Requests about a plant or animal badge that pin instead of getting their own.
-  const reportPins: MapReportPinItem[] = state.siteReports.filter((r) => r.subject === null).map((r) => ({
+  const reportPins: MapReportPinItem[] = state.siteReports.filter((r) => r.subject === null && (showsRequests || r.id === selectedId)).map((r) => ({
     id: r.id,
-    label: `${isLikelyFixed(r) ? 'Likely fixed' : 'Maintenance request'}: ${formatProblems(r.problems)}`,
+    label: `${isLikelyFixed(r) ? 'Likely fixed' : 'Maintenance request'}: ${formatRequestTitle(r.problems, r.note)}`,
     position: r.position,
     state: isLikelyFixed(r) ? 'likelyFixed' : 'open',
   }));
@@ -415,19 +490,85 @@ export function useMapViewModel() {
         ...offeredQuests(state.quests, state.questPhotos, presentedSeason),
         ...state.quests.filter((q) => q.id === extraQuestId),
       ].filter((quest, index, list) => list.findIndex((q) => q.id === quest.id) === index);
-  const questPins: MapQuestPinItem[] = mapQuests.flatMap((quest) =>
-    quest.spots.map((spot) => ({
-      id: spot.id,
+  // Quests layer: every quest on offer as a faint route in its badge colour, pinned as its badge. Picking one draws
+  // its route in ink, walked and still to walk, with your photos pinned where you took them.
+  const [showsQuests, setShowsQuests] = useState(true);
+  const [selectedQuestId, setSelectedQuestId] = useState<string | null>(null);
+  const isSpotDone = (spotId: string) => spotPhoto(state.questPhotos, spotId) !== null;
+  // The picked quest stays on the map with the layer off, or once it's finished.
+  const selectedQuest = hidesMysteryPins ? null : (state.quests.find((q) => q.id === selectedQuestId) ?? null);
+  // Picking a quest hides the rest of the layer, so its route reads on its own; letting go of it brings them back.
+  const layerQuests = showsQuests && !selectedQuest ? mapQuests : [];
+  const questSeed = (quest: Quest) => Math.max(0, state.quests.findIndex((q) => q.id === quest.id));
+  const questPoints = (quest: Quest) => quest.spots.map((s) => toMapPoint(s.coordinate));
+
+  const questBadgePins: MapQuestBadgePinItem[] = layerQuests.map((quest) => {
+    const progress = questProgress(quest, state.questPhotos);
+    return {
+      id: `badge-${quest.id}`,
       questId: quest.id,
-      number: spot.number,
-      tint: badgeStyle[quest.theme].tint,
-      isDone: spotPhoto(state.questPhotos, spot.id) !== null,
-      position: toMapPoint(spot.coordinate),
-      accessibilityLabel: `${quest.title}, spot ${spot.number}: ${spot.name}`,
-    })),
-  );
+      theme: quest.theme,
+      caption: `${quest.shortTitle.toLowerCase()} · ${progress.done}/${progress.total}`,
+      isEarned: earnedBadge(quest.badgeId, state.earnedBadges) !== null,
+      isDyed: progress.done > 0 || earnedBadge(quest.badgeId, state.earnedBadges) !== null,
+      position: middleOf(questPoints(quest)),
+      accessibilityLabel: `${quest.title}. ${formatProgress(progress)}.`,
+    };
+  });
+
+  const questRoutes: MapRouteOverlay[] = [
+    ...layerQuests.map(
+      (quest): MapRouteOverlay => ({ id: quest.id, walked: [], ahead: questPoints(quest), style: 'faint', tint: badgeStyle[quest.theme].tint, seed: questSeed(quest) }),
+    ),
+    ...(selectedQuest
+      ? [
+          {
+            id: selectedQuest.id,
+            ...splitRoute(questPoints(selectedQuest), walkedSpotCount(selectedQuest, isSpotDone), null),
+            style: 'ink',
+            tint: 'ink',
+            seed: questSeed(selectedQuest),
+          } satisfies MapRouteOverlay,
+        ]
+      : []),
+  ];
+
+  const questPins: MapQuestPinItem[] = (selectedQuest?.spots ?? []).map((spot) => ({
+    id: spot.id,
+    questId: spot.questId,
+    number: spot.number,
+    tint: badgeStyle[selectedQuest?.theme ?? 'creek'].tint,
+    isDone: isSpotDone(spot.id),
+    state: selectedQuest ? pinState(spot, selectedQuest, isSpotDone) : 'ahead',
+    photoUrl: spotPhoto(state.questPhotos, spot.id)?.url ?? null,
+    position: toMapPoint(spot.coordinate),
+    accessibilityLabel: `${selectedQuest?.title ?? ''}, spot ${spot.number}: ${spot.name}`,
+  }));
   const selectedQuestSpot = questPins.some((p) => p.id === selectedId) && selectedId ? findSpot(state.quests, selectedId) : null;
   const questCard: MapQuestCardContent | null = selectedQuestSpot && !report ? questCardContent(selectedQuestSpot.quest, selectedQuestSpot.spot) : null;
+  const questOffer: MapQuestOfferContent | null = selectedQuest && selectedId === null && !report ? questOfferContent(selectedQuest) : null;
+
+  function questOfferContent(quest: Quest): MapQuestOfferContent {
+    const progress = questProgress(quest, state.questPhotos);
+    const badgeName = badgeFor(quest, state.badges)?.name ?? '';
+    const isEarned = earnedBadge(quest.badgeId, state.earnedBadges) !== null;
+    return {
+      questId: quest.id,
+      theme: quest.theme,
+      isEarned,
+      eyebrow: progress.done === 0 ? `New quest · ${badgeName} badge` : `${formatProgress(progress)} · ${badgeName} badge`,
+      title: quest.title,
+      summary: quest.summary,
+      routeLine: formatRouteSummary(quest),
+      primaryTitle: progress.done === 0 ? 'Start quest' : progress.done === progress.total ? 'See spots' : 'Keep going',
+    };
+  }
+
+  /** Frames a quest's whole route above the card. */
+  function cameraForQuest(quest: Quest): MapCamera {
+    const art = fitArtCamera(quest.spots.map((s) => toArtPoint(s.coordinate)), QUEST_MAP_VIEWPORT, QUEST_FIT_INSETS, QUEST_FIT_MAX_ZOOM, UNDER_CARD);
+    return cameraForArt(camera, art);
+  }
 
   function questCardContent(quest: Quest, spot: QuestSpot): MapQuestCardContent {
     const photo = spotPhoto(state.questPhotos, spot.id);
@@ -451,6 +592,7 @@ export function useMapViewModel() {
   const closeReport = () => {
     setReportStep('closed');
     setReportSelection([]);
+    setReportNote('');
     setReportPhotos([]);
     setReportSpot(null);
     setReportPinId(null);
@@ -465,6 +607,7 @@ export function useMapViewModel() {
       const quest = state.quests.find((q) => q.id === mapFocus.questId);
       if (!quest) return null;
       setExtraQuestId(quest.id);
+      setSelectedQuestId(quest.id);
       // No spot named: the nearest one still to photograph, or the first if they're all done.
       const spot = (mapFocus.spotId ? quest.spots.find((s) => s.id === mapFocus.spotId) : nextSpot(quest, state.questPhotos, user)) ?? quest.spots[0];
       return spot ? { id: spot.id, position: toMapPoint(spot.coordinate) } : null;
@@ -499,7 +642,7 @@ export function useMapViewModel() {
   function openRequestSummary(pin: MapPinItem): string | null {
     const r = openRequestFor(pin.id, state.siteReports);
     if (!r) return null;
-    return `${formatProblems(r.problems)} · ${r.reportedAgo === 'now' ? 'just now' : `${r.reportedAgo} ago`}`;
+    return `${formatRequestTitle(r.problems, r.note)} · ${r.reportedAgo === 'now' ? 'just now' : `${r.reportedAgo} ago`}`;
   }
 
   function issueContent(r: SiteReport): MapIssueContent {
@@ -509,7 +652,8 @@ export function useMapViewModel() {
     return {
       reportId: r.id,
       eyebrow: `${isLikelyFixed(r) ? 'Likely fixed' : isMine ? 'Your request' : 'Maintenance'} · ${when}`,
-      title: formatProblems(r.problems),
+      title: formatRequestTitle(r.problems, r.note),
+      note: formatRequestNote(r.problems.length, r.note),
       subtitle: [r.subject?.name, formatSitePlace(r.place), formatDistance(distance(r.position, user))].filter(Boolean).join(' · '),
       footnote: `${isMine ? 'You' : `@${r.reportedBy}`} · ${formatSiteStatus(r.status)}`,
       photoUrl: r.photoUrls[0] ?? null,
@@ -573,11 +717,6 @@ export function useMapViewModel() {
       alert: alertBanner(alertState),
       hazardAreas,
       hazardLabels,
-      modelState,
-      mapStyle,
-      mapStyleLabel: `Style · ${mapStyleNames[mapStyle]}`,
-      raster,
-      labels,
       camera,
       isCameraAnimated,
       user,
@@ -587,8 +726,16 @@ export function useMapViewModel() {
       selectedId,
       // The report card takes the bottom of the map while it is open.
       card: selectedPin && !report ? cardContent(selectedPin) : null,
+      /** The quests layer chip. */
+      showsQuests,
+      showsPlants: shownKingdoms.includes('plants'),
+      showsAnimals: shownKingdoms.includes('animals'),
+      showsMaintenance,
+      questBadgePins,
+      questRoutes,
       questPins,
       questCard,
+      questOffer,
       report,
       issue,
       reportPins,
@@ -597,16 +744,10 @@ export function useMapViewModel() {
       /** A fixed pin in the middle of the map while the student moves the map to the spot. */
       showsPlacementPin: reportStep === 'placing',
       /** The primary action on the map whenever no card is up. */
-      showsReportButton: !report && !selectedPin && !selectedReport && !selectedQuestSpot,
+      showsReportButton: !report && !selectedPin && !selectedReport && !selectedQuestSpot && !questOffer,
     },
     actions: {
       openCamera: () => dispatch({ type: 'presentCamera' }),
-      /** EXPLORATION: step through the map styles. Flat styles look straight down. */
-      cycleMapStyle: () => {
-        const next = nextMapStyle(mapStyle);
-        setMapStyle(next);
-        if (isFlatMapStyle(next) !== isFlatMapStyle(mapStyle)) moveCamera({ ...camera, heading: isFlatMapStyle(next) ? 0 : 20 }, true);
-      },
       /** Continuous updates from map gestures. */
       setCamera: (next: MapCamera) => moveCamera(next, false),
       zoomIn: () => moveCamera(zoomed(camera, 'in'), true),
@@ -622,8 +763,40 @@ export function useMapViewModel() {
         const pin = questPins.find((p) => p.id === id);
         if (!pin) return;
         closeReport();
+        setSelectedQuestId(pin.questId);
         setSelectedId(id);
         moveCamera(focused(camera, pin.position), true);
+      },
+      /** Picks a quest from the layer: its route in ink, framed above its card. */
+      selectQuest: (questId: string) => {
+        const quest = state.quests.find((q) => q.id === questId);
+        if (!quest) return;
+        closeReport();
+        setSelectedId(null);
+        setSelectedQuestId(quest.id);
+        moveCamera(cameraForQuest(quest), true);
+      },
+      /** Shows or hides every quest on offer. The picked quest stays. */
+      toggleQuests: () => setShowsQuests((shows) => !shows),
+      /** Shows or hides maintenance requests; hiding them closes an open request's card. */
+      toggleMaintenance: () => {
+        setShowsMaintenance(!showsMaintenance);
+        if (showsMaintenance && selectedReport) setSelectedId(null);
+      },
+      /** Shows or hides the plant or animal pins; hiding the kind that's selected closes its card. */
+      toggleKingdom: (kingdom: Kingdom) => {
+        const isShown = shownKingdoms.includes(kingdom);
+        setShownKingdoms(isShown ? shownKingdoms.filter((k) => k !== kingdom) : [...shownKingdoms, kingdom]);
+        if (isShown && selectedPin?.kingdom === kingdom) setSelectedId(null);
+      },
+      /** "Start quest" / "Keep going": the next spot along the route, with its camera button. */
+      continueSelectedQuest: () => {
+        if (!selectedQuest) return;
+        const spot = nextRouteSpot(selectedQuest, isSpotDone) ?? selectedQuest.spots[0];
+        if (spot) setSelectedId(spot.id);
+      },
+      openSelectedQuestDetails: () => {
+        if (selectedQuest) dispatch({ type: 'push', route: makeQuestDetailRoute(selectedQuest.id) });
       },
       /** The camera, for the selected quest spot. */
       photographQuestSpot: () => {
@@ -657,6 +830,8 @@ export function useMapViewModel() {
       clearSelection: () => {
         // Placing is dragging the map; a stray tap shouldn't throw the report away.
         if (reportStep === 'placing') return;
+        // One tap puts down a tapped pin; with nothing tapped, it lets go of the picked quest.
+        if (selectedId === null && reportStep === 'closed') setSelectedQuestId(null);
         setSelectedId(null);
         closeReport();
       },
@@ -664,6 +839,7 @@ export function useMapViewModel() {
       startReport: () => {
         setSelectedId(null);
         setReportSelection([]);
+        setReportNote('');
         setReportPhotos([]);
         setReportSpot(null);
         setReportStep('choosing');
@@ -673,6 +849,7 @@ export function useMapViewModel() {
       requestMaintenanceForSelection: () => {
         if (!selectedPin) return;
         setReportSelection([]);
+        setReportNote('');
         setReportPhotos([]);
         setReportSpot(null);
         setReportPinId(selectedPin.id);
@@ -707,15 +884,17 @@ export function useMapViewModel() {
         moveCamera(focused(camera, user), true);
       },
       toggleReportProblem: (id: SiteProblem) => setReportSelection((selected) => toggledProblem(selected, id)),
+      /** The request in the student's own words, as well as or instead of the problem chips. */
+      setReportNote: (text: string) => setReportNote(text.slice(0, MAX_REQUEST_NOTE_LENGTH)),
       /** Photos picked from the library or taken with the camera. NATIVE: `PhotosPicker` — see NATIVE_TODO.md. */
       addReportPhotos: (urls: string[]) => setReportPhotos((current) => addedPhotos(current, urls)),
       removeReportPhoto: (index: number) => setReportPhotos((current) => current.filter((_, i) => i !== index)),
       /** NATIVE: upload to the backend, which files a Facilities work request — see NATIVE_TODO.md. */
       sendReport: () => {
-        if (reportSelection.length === 0) return;
+        if (!canSendRequest(reportSelection.length, reportNote)) return;
         const id = `site-${state.siteReports.length + 1}`;
         const source = reportSubject ? 'subject' : reportSpot ? 'pinned' : location.status === 'live' ? 'gps' : 'demoSpot';
-        dispatch({ type: 'reportSite', report: makeSiteReport(id, reportSelection, reportPosition, reportPlace, source, reportPhotos, state.user.handle, reportSubject) });
+        dispatch({ type: 'reportSite', report: makeSiteReport(id, reportSelection, reportNote, reportPosition, reportPlace, source, reportPhotos, state.user.handle, reportSubject) });
         setReportStep('sent');
       },
       closeReport,

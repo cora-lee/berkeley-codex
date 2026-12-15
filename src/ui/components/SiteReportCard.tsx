@@ -3,6 +3,7 @@ import type { SiteProblem } from '../../models/SiteReport';
 import { Chip } from './Chip';
 import { PillButton } from './PillButton';
 import { RaisedSurface } from './RaisedSurface';
+import { RequestNoteField } from './RequestNoteField';
 import { ReportPhotoStrip } from './ReportPhotoStrip';
 
 export interface SiteProblemOption {
@@ -23,6 +24,9 @@ export interface SiteReportCardProps {
   /** False for a request about a plant or animal, whose pin is the spot. */
   canChangeSpot?: boolean;
   problems: SiteProblemOption[];
+  /** What the student typed, in place of or as well as the problems. */
+  note: string;
+  noteMaxLength: number;
   recipient: string;
   canSend: boolean;
   photoUrls: string[];
@@ -30,6 +34,7 @@ export interface SiteReportCardProps {
   /** e.g. "#SR-0001 · Litter · Near Doe Library" */
   sentSummary: string;
   onToggle: (id: SiteProblem) => void;
+  onNoteChange: (text: string) => void;
   onChangeSpot: () => void;
   onConfirmSpot: () => void;
   onCancelSpot: () => void;
@@ -52,12 +57,15 @@ export function SiteReportCard({
   isSpotPinned,
   canChangeSpot = true,
   problems,
+  note,
+  noteMaxLength,
   recipient,
   canSend,
   photoUrls,
   canAddPhoto,
   sentSummary,
   onToggle,
+  onNoteChange,
   onChangeSpot,
   onConfirmSpot,
   onCancelSpot,
@@ -111,8 +119,8 @@ export function SiteReportCard({
                 </HStack>
               ))}
             </VStack>
+            <RequestNoteField placeholder="Or describe it in your own words" text={note} maxLength={noteMaxLength} onChange={onNoteChange} />
             <ReportPhotoStrip photoUrls={photoUrls} photoLabel="Report photo" canAdd={canAddPhoto} onAdd={onAddPhoto} onRemove={onRemovePhoto} />
-            {/* NATIVE: a note field with keyboard avoidance — see NATIVE_TODO.md */}
             <Text style="caption2" color="secondary">
               Sends this spot to {recipient}.
             </Text>

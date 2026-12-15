@@ -25,12 +25,6 @@ import { localIsoDate, timelineForNow } from './demoTimeline';
 import { defaultSettings } from './settings';
 
 /** Swift: `enum SessionState { case signedOut, signedIn }` */
-/** Which collection card is shown. Swift: `struct CardRef: Hashable`. */
-export interface CardRef {
-  kingdom: Kingdom;
-  id: string;
-}
-
 /**
  * What the Map tab should select and fly to: a species' or animal's nearest pin ("Find it" on a profile),
  * a maintenance request (a row on My Fawns' Maintenance tab), or a quest spot ("Show on map" on a quest).
@@ -59,8 +53,6 @@ export interface AppState {
   cameraQuestSpot: QuestSpotRef | null;
   /** Sunset photos the student posted, oldest first. Swift: uploaded to the backend with the evening's date. */
   ownSunsetPhotos: SunsetPhoto[];
-  /** Species or animal whose collection card is shown full screen, or null. */
-  presentedCard: CardRef | null;
   /** Profile photo tapped on a plant or animal page, shown enlarged; null when none. */
   presentedProfilePhoto: ProfilePhotoRef | null;
   /** Set by "Find it" on a profile; the Map tab selects the nearest pin for it, then clears it. */
@@ -118,11 +110,9 @@ export type AppAction =
   | { type: 'presentBadge'; badgeId: string }
   | { type: 'dismissBadge' }
   | { type: 'postSunsetPhoto'; photo: SunsetPhoto }
-  | { type: 'presentCard'; card: CardRef }
   | { type: 'showOnMap'; focus: MapFocus }
   | { type: 'clearMapFocus' }
   | { type: 'setProfileSection'; section: ProfileSection }
-  | { type: 'dismissCard' }
   | { type: 'presentProfilePhoto'; photo: ProfilePhotoRef }
   | { type: 'dismissProfilePhoto' }
   | { type: 'dismissCamera' }
@@ -161,7 +151,6 @@ export const initialAppState: AppState = {
   cameraPurpose: 'identify',
   cameraQuestSpot: null,
   ownSunsetPhotos: [],
-  presentedCard: null,
   presentedProfilePhoto: null,
   mapFocus: null,
   capturedPhotos: [],
@@ -224,8 +213,6 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       const tab = state.selectedTab;
       return { ...state, paths: { ...state.paths, [tab]: state.paths[tab].slice(0, -1) } };
     }
-    case 'presentCard':
-      return { ...state, presentedCard: action.card };
     case 'showOnMap':
       // Switch to the Map tab at its root; the map view model picks up `mapFocus`.
       return { ...state, selectedTab: 'map', paths: { ...state.paths, map: [] }, mapFocus: action.focus };
@@ -233,8 +220,6 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, mapFocus: null };
     case 'setProfileSection':
       return { ...state, profileSection: action.section };
-    case 'dismissCard':
-      return { ...state, presentedCard: null };
     case 'presentProfilePhoto':
       return { ...state, presentedProfilePhoto: action.photo };
     case 'dismissProfilePhoto':

@@ -191,12 +191,15 @@ export function CameraScreen() {
                   <CareReportCard
                     step={state.careStep}
                     conditions={state.careOptions}
+                    note={state.careNote}
+                    noteMaxLength={state.careNoteMaxLength}
                     recipient={state.careRecipient}
                     detectedSummary={state.careDetectedSummary}
                     sentSummary={state.careSentSummary}
                     canSend={state.canSendCare}
                     onStart={actions.startCareReport}
                     onToggle={actions.toggleCareCondition}
+                    onNoteChange={actions.setCareNote}
                     onSend={actions.sendCareReport}
                     onCancel={actions.cancelCareReport}
                     onApprove={actions.approveCareReport}

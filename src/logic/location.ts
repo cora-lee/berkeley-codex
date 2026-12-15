@@ -15,6 +15,12 @@ export function toMapPoint(coordinate: GeoCoordinate, origin: GeoCoordinate = CA
   };
 }
 
+/** Campus-map meters → latitude / longitude. The inverse of `toMapPoint`. */
+export function fromMapPoint(point: MapPoint, origin: GeoCoordinate = CAMPUS_ORIGIN): GeoCoordinate {
+  const longitudeScale = METERS_PER_DEGREE_LONGITUDE_AT_EQUATOR * Math.cos((origin.latitude * Math.PI) / 180);
+  return { latitude: origin.latitude + point.y / METERS_PER_DEGREE_LATITUDE, longitude: origin.longitude + point.x / longitudeScale };
+}
+
 /** The area the 3D model covers, in campus-map meters. */
 const MAPPED_AREA = { minX: -790, maxX: 840, minY: -545, maxY: 490 } as const;
 

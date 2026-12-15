@@ -12,7 +12,8 @@ import type { CameraPhase, FocusPoint, IdentificationResult } from '../models/Ca
 import type { DetailRowData } from '../models/DetailRow';
 import type { CareCondition, CareReportStep } from '../models/CareReport';
 import type { PendingPhoto, PhotoReviewStep, PhotoReviewTone } from '../models/PhotoReview';
-import { CARE_RECIPIENT, careConditions, formatCareReference, formatConditions, makeCareReport, toggledCondition } from '../logic/careReport';
+import { CARE_RECIPIENT, careConditions, formatCareReference, formatCareTitle, formatConditions, makeCareReport, toggledCondition } from '../logic/careReport';
+import { canSendRequest, MAX_REQUEST_NOTE_LENGTH } from '../logic/siteReport';
 import {
   analyzePhoto,
   formatPhotoCount,
@@ -55,6 +56,7 @@ export function useCameraViewModel() {
   const [result, setResult] = useState<IdentificationResult | null>(null);
   const [careStep, setCareStep] = useState<CareReportStep>('idle');
   const [careSelection, setCareSelection] = useState<CareCondition[]>([]);
+  const [careNote, setCareNote] = useState('');
   /** Approved photos of this plant so far, first one is the one identified. Swift: `[UIImage]`. */
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   /** New photos the quality check flagged some of: the student approves its call or edits which are kept. */
@@ -110,6 +112,7 @@ export function useCameraViewModel() {
   const resetCare = () => {
     setCareStep('idle');
     setCareSelection([]);
+    setCareNote('');
   };
 
   const sentReport = app.careReports[app.careReports.length - 1];
@@ -124,9 +127,9 @@ export function useCameraViewModel() {
 
   /** NATIVE: POST the photo, GPS fix and conditions to the backend, which files a Facilities Services work request. */
   const sendCareReport = () => {
-    if (!result || careSelection.length === 0) return;
+    if (!result || !canSendRequest(careSelection.length, careNote)) return;
     const id = `care-${app.careReports.length + 1}`;
-    dispatch({ type: 'reportCare', report: makeCareReport(id, result.speciesId, result.foundAt, careSelection) });
+    dispatch({ type: 'reportCare', report: makeCareReport(id, result.speciesId, result.foundAt, careSelection, careNote) });
     setCareStep('sent');
   };
 
@@ -225,13 +228,15 @@ export function useCameraViewModel() {
       primaryActionTitle: result?.isNewEntry ? 'Add to Codex' : photoCount > 1 ? `Add ${photoCount} photos` : 'Add photo',
       careStep,
       careOptions: careConditions.map((c) => ({ id: c.id, label: c.label, isSelected: careSelection.includes(c.id) })),
+      careNote,
+      careNoteMaxLength: MAX_REQUEST_NOTE_LENGTH,
       careRecipient: CARE_RECIPIENT,
-      canSendCare: careSelection.length > 0,
+      canSendCare: canSendRequest(careSelection.length, careNote),
       /** What the app spotted, e.g. "Dry soil". */
       careDetectedSummary: result ? formatConditions(result.careSigns) : '',
       careSentSummary:
         careStep === 'sent' && sentReport
-          ? `${formatCareReference(app.careReports.length)} · ${formatConditions(sentReport.conditions)} · ${sentReport.place}`
+          ? `${formatCareReference(app.careReports.length)} · ${formatCareTitle(sentReport.conditions, sentReport.note)} · ${sentReport.place}`
           : '',
     },
     actions: {
@@ -291,6 +296,8 @@ export function useCameraViewModel() {
         const condition = careConditions.find((c) => c.id === id);
         if (condition) setCareSelection((selected) => toggledCondition(selected, condition.id));
       },
+      /** The report in the student's own words, as well as or instead of the condition chips. */
+      setCareNote: (text: string) => setCareNote(text.slice(0, MAX_REQUEST_NOTE_LENGTH)),
       cancelCareReport: resetCare,
       sendCareReport,
       /** The app's suggested report, sent as is. */

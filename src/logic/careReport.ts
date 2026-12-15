@@ -14,8 +14,8 @@ export function toggledCondition(selected: CareCondition[], condition: CareCondi
   return selected.includes(condition) ? selected.filter((c) => c !== condition) : [...selected, condition];
 }
 
-export function makeCareReport(id: string, speciesId: string, place: string, conditions: CareCondition[]): CareReport {
-  return { id, speciesId, place, conditions, recipient: CARE_RECIPIENT, status: 'sent', reportedAgo: 'now' };
+export function makeCareReport(id: string, speciesId: string, place: string, conditions: CareCondition[], note: string): CareReport {
+  return { id, speciesId, place, conditions, note: note.trim(), recipient: CARE_RECIPIENT, status: 'sent', reportedAgo: 'now' };
 }
 
 /** e.g. "#CR-0042" */
@@ -25,4 +25,9 @@ export function formatCareReference(count: number): string {
 
 export function formatConditions(conditions: CareCondition[]): string {
   return careConditions.filter((c) => conditions.includes(c.id)).map((c) => c.label).join(' · ');
+}
+
+/** A care report's title: the conditions picked, or what the student typed when they picked none. */
+export function formatCareTitle(conditions: CareCondition[], note: string): string {
+  return formatConditions(conditions) || note.trim() || 'Needs care';
 }

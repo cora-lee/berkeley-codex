@@ -13,7 +13,7 @@ export interface MapBuildingLabelProps {
 }
 
 /**
- * A building's name drawn on the map: dark on light (light on dark in dark mode), always over its own
+ * A building's name drawn on the map: dark on light, always over its own
  * backdrop colour so it reads on roofs, lawns, dither and stitches alike. Swift: a `Text` with stacked shadows
  * or a `.background(.mapLabelHalo, in: .rect(cornerRadius:))`, placed like a non-interactive `Annotation`.
  */

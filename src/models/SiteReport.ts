@@ -49,6 +49,8 @@ export type SiteCheckAnswer = 'stillThere' | 'gone';
 export interface SiteReport {
   id: string;
   problems: SiteProblem[];
+  /** What the student typed, in their own words; "" when they only picked problems. */
+  note: string;
   /** Where the problem is, in campus-map meters: where the student stood, or the spot they pinned. */
   position: MapPoint;
   /** Nearest named building, e.g. "Doe Library", or "Campus". */

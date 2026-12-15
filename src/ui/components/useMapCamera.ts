@@ -11,8 +11,12 @@ export interface MapAnnotation {
   position: MapPoint;
   /** Which point of the content sits on the coordinate. */
   anchor: 'bottom' | 'center';
+  /** `max` draws above every default annotation whatever its depth, like MapKit's `zPriority = .max`. */
+  zPriority?: MapAnnotationZPriority;
   content: ReactNode;
 }
+
+export type MapAnnotationZPriority = 'default' | 'max';
 
 export interface MapCameraValues {
   centerX: MotionValue<number>;
@@ -31,13 +35,18 @@ interface MapCameraOptions {
   canvasHostRef: RefObject<HTMLDivElement>;
   onCameraChange: (camera: MapCamera) => void;
   onBackgroundTap: () => void;
+  /**
+   * How a drag of (dx, dy) points moves the camera. Defaults to `panned`, which assumes the ground is drawn to scale;
+   * the painted map isn't (its painting is stretched north–south), so it supplies its own to keep the ground under the finger.
+   */
+  panBy?: (camera: MapCamera, dx: number, dy: number, metersPerPoint: number) => MapCamera;
 }
 
 /**
  * Camera motion and map gestures shared by every map renderer.
  * NATIVE: MapKit's `Map` owns its camera and gestures; this whole hook disappears — see NATIVE_TODO.md.
  */
-export function useMapCamera({ camera, isCameraAnimated, containerRef, canvasHostRef, onCameraChange, onBackgroundTap }: MapCameraOptions) {
+export function useMapCamera({ camera, isCameraAnimated, containerRef, canvasHostRef, onCameraChange, onBackgroundTap, panBy = panned }: MapCameraOptions) {
   // Renderers write the current scale here every frame, so drags move the ground under the finger.
   const metersPerPointRef = useRef(1);
 
@@ -84,7 +93,7 @@ export function useMapCamera({ camera, isCameraAnimated, containerRef, canvasHos
           onCameraChange(clampCamera({ ...current(), heading: heading.get() - dx * 0.4, pitch: pitch.get() + dy * 0.25 }));
           return;
         }
-        onCameraChange(panned(current(), dx, dy, metersPerPointRef.current));
+        onCameraChange(panBy(current(), dx, dy, metersPerPointRef.current));
       },
       // Two-finger pinch on a phone, trackpad pinch on a Mac (Safari gesture events, or ctrl + wheel elsewhere).
       // `movement` is [scale since the pinch began, degrees turned] on every device, unlike `da`, whose first value
@@ -124,10 +133,18 @@ export function useMapCamera({ camera, isCameraAnimated, containerRef, canvasHos
  * Moves an annotation's view to its projected screen point. `depth` is 0 (near) … 1 (far); nearer annotations draw on top.
  * Swift: MapKit lays out annotations itself.
  */
-export function placeAnnotation(node: HTMLDivElement, x: number, y: number, anchor: MapAnnotation['anchor'], isVisible: boolean, depth: number) {
+export function placeAnnotation(
+  node: HTMLDivElement,
+  x: number,
+  y: number,
+  anchor: MapAnnotation['anchor'],
+  isVisible: boolean,
+  depth: number,
+  zPriority: MapAnnotationZPriority = 'default',
+) {
   node.style.visibility = isVisible ? 'visible' : 'hidden';
   node.style.transform = `translate(${x}px, ${y}px) translate(-50%, ${anchor === 'bottom' ? '-100%' : '-50%'})`;
-  node.style.zIndex = String(Math.round((1 - depth) * 100000));
+  node.style.zIndex = String(Math.round((1 - depth) * 100000) + (zPriority === 'max' ? 200000 : 0));
 }
 
 /** Keeps heading animations on the short way round. */

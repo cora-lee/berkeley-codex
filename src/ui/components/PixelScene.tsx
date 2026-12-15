@@ -84,7 +84,7 @@ function BottomStrip({ children }: { children: ReactNode }) {
  * falling leaves, pollen, fireflies, fog). Used for each quest (`questScenes`) and for today on the feed
  * (`todayScene`). Purely decorative, and hidden from VoiceOver.
  * Draws one frame for `time`; wrap it in a `TimelineView` to animate it. Every sprite is a one-colour template tinted
- * from tokens, so the whole scene follows light and dark mode.
+ * from tokens.
  * Swift: `ZStack(alignment: .bottom) { … }` inside `TimelineView`, sprites placed with `.position` in a `GeometryReader`
  * and drawn with `.interpolation(.none)`; `.accessibilityHidden(true)` on the decoration.
  */

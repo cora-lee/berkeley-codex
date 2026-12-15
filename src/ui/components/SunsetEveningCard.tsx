@@ -11,8 +11,6 @@ import { PostHeader } from './PostHeader';
 export interface SunsetCardPage extends PhotoPagerPage {
   authorHandle: string;
   place: string;
-  /** Attribution that must stay visible, e.g. "Photo: Yiyi Zhang · Unsplash". */
-  credit: string;
 }
 
 export interface SunsetCardAction {
@@ -100,16 +98,11 @@ export function SunsetEveningCard({
               {statusLine}
             </Text>
           </HStack>
+          {/* The poster's handle credits the photo. */}
           {current && (
-            <>
-              <Text style="subheadline">
-                <b>@{current.authorHandle}</b> {current.place}
-              </Text>
-              {/* Attribution must stay visible; kept off the photo, as on other posts. */}
-              <Text style="caption2" color="tertiary" lineLimit={1} frame={{ maxWidth: 'infinity' }}>
-                {current.credit}
-              </Text>
-            </>
+            <Text style="subheadline">
+              <b>@{current.authorHandle}</b> {current.place}
+            </Text>
           )}
           {action && (
             <VStack padding={{ top: 'xs' }} frame={{ maxWidth: 'infinity' }}>

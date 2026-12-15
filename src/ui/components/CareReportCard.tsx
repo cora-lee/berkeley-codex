@@ -2,6 +2,7 @@ import { HStack, Text, VStack } from '../primitives';
 import type { CareReportStep } from '../../models/CareReport';
 import { Chip } from './Chip';
 import { PillButton } from './PillButton';
+import { RequestNoteField } from './RequestNoteField';
 
 export interface CareConditionOption {
   id: string;
@@ -12,6 +13,9 @@ export interface CareConditionOption {
 export interface CareReportCardProps {
   step: CareReportStep;
   conditions: CareConditionOption[];
+  /** What the student typed, in place of or as well as the conditions. */
+  note: string;
+  noteMaxLength: number;
   recipient: string;
   /** What the app spotted in the photos, e.g. "Dry soil"; shown in the `suggested` step. */
   detectedSummary: string;
@@ -20,6 +24,7 @@ export interface CareReportCardProps {
   canSend: boolean;
   onStart: () => void;
   onToggle: (id: string) => void;
+  onNoteChange: (text: string) => void;
   onSend: () => void;
   onCancel: () => void;
   /** Sends the suggested report as is. */
@@ -31,12 +36,15 @@ export interface CareReportCardProps {
 export function CareReportCard({
   step,
   conditions,
+  note,
+  noteMaxLength,
   recipient,
   detectedSummary,
   sentSummary,
   canSend,
   onStart,
   onToggle,
+  onNoteChange,
   onSend,
   onCancel,
   onApprove,
@@ -99,6 +107,7 @@ export function CareReportCard({
               </HStack>
             ))}
           </VStack>
+          <RequestNoteField placeholder="Or describe it in your own words" text={note} maxLength={noteMaxLength} onChange={onNoteChange} />
           <Text style="caption2" color="secondary">
             Sends this photo and location to {recipient}.
           </Text>

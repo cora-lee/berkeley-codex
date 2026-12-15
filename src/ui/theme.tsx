@@ -1,25 +1,20 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { colors, type ColorScheme, type ColorToken } from './tokens';
+import { colors, type ColorToken } from './tokens';
 
 export const colorVar = (token: ColorToken): string => `var(--color-${token})`;
 
-export const artFilter = 'var(--art-filter)';
-
-function schemeVariables(scheme: ColorScheme): CSSProperties {
-  // Black-on-white dither art is inverted in dark mode. Swift: a dark-appearance variant in the asset catalog.
-  const vars: Record<string, string> = { colorScheme: scheme, '--art-filter': scheme === 'dark' ? 'invert(1)' : 'none' };
-  for (const [token, value] of Object.entries(colors[scheme])) {
+function paletteVariables(): CSSProperties {
+  const vars: Record<string, string> = { colorScheme: 'light' };
+  for (const [token, value] of Object.entries(colors)) {
     vars[`--color-${token}`] = value;
   }
   return vars as CSSProperties;
 }
 
-interface ColorSchemeScopeProps {
-  scheme: ColorScheme;
-  children: ReactNode;
-}
-
-/** SwiftUI `.preferredColorScheme(_:)` / `.environment(\.colorScheme, _)`. */
-export function ColorSchemeScope({ scheme, children }: ColorSchemeScopeProps) {
-  return <div style={{ display: 'contents', ...schemeVariables(scheme) }}>{children}</div>;
+/**
+ * Sets the palette for everything inside. The app is light only: ink on paper.
+ * Swift: `.preferredColorScheme(.light)` on the root view.
+ */
+export function ThemeScope({ children }: { children: ReactNode }) {
+  return <div style={{ display: 'contents', ...paletteVariables() }}>{children}</div>;
 }

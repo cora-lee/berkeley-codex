@@ -5,7 +5,6 @@ import type {
   CampusPathKind,
   CampusSpace,
   CampusSpaceKind,
-  CampusMapStyle,
   MapCamera,
   MapPoint,
 } from '../models/CampusMap';
@@ -98,34 +97,9 @@ export function formatDistance(meters: number): string {
   return `${Math.max(10, Math.round(meters / 10) * 10)} M`;
 }
 
-// ─── Styles ──────────────────────────────────────────────────────────────────
-// EXPLORATION: pixel-style alternatives to the realistic map. Keep the one that wins, delete the rest.
-
-export const mapStyles: CampusMapStyle[] = ['realistic', 'pixel3D', 'inkDither', 'dotMatrix', 'crossStitch', 'illustrated'];
-
-export const mapStyleNames: Record<CampusMapStyle, string> = {
-  realistic: 'Realistic',
-  pixel3D: 'Pixel 3D',
-  inkDither: 'Ink dither',
-  dotMatrix: 'Dot matrix',
-  crossStitch: 'Cross-stitch',
-  illustrated: 'Illustrated',
-};
-
-/** Flat styles ignore pitch and draw straight down. */
-export const isFlatMapStyle = (style: CampusMapStyle): boolean =>
-  style === 'dotMatrix' || style === 'crossStitch' || style === 'illustrated';
-
-/** Styles drawn from the sampled grid rather than the vector outlines. */
-export const usesCampusRaster = (style: CampusMapStyle): boolean => style === 'dotMatrix' || style === 'crossStitch';
-
-export function nextMapStyle(style: CampusMapStyle): CampusMapStyle {
-  return mapStyles[(mapStyles.indexOf(style) + 1) % mapStyles.length] ?? 'realistic';
-}
-
 // ─── Camera ──────────────────────────────────────────────────────────────────
 
-/** Vertical field of view of the 3D camera, degrees. Flat styles use the same scale so zoom feels identical. */
+/** Vertical field of view of the 3D camera, degrees. The painted map converts camera distance with the same scale. */
 export const FIELD_OF_VIEW = 36;
 
 /** Ground meters covered by one screen point at the camera's distance. */

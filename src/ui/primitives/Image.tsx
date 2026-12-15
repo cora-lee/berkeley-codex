@@ -1,7 +1,7 @@
 import { motion, type MotionStyle } from 'framer-motion';
 import { assets, type AssetName } from '../assets';
 import { metrics, type ColorToken, type MetricToken } from '../tokens';
-import { artFilter, colorVar } from '../theme';
+import { colorVar } from '../theme';
 import { resolveModifiers, tapProps, useAxis, type MotionModifiers, type ViewModifiers } from './modifiers';
 
 export interface ImageProps extends ViewModifiers, Pick<MotionModifiers, 'animate' | 'initial' | 'transition' | 'style'> {
@@ -81,7 +81,6 @@ export function Image({
       style={{
         ...base,
         objectFit: !resizable || contentMode === 'stretch' ? 'fill' : contentMode === 'fit' ? 'contain' : 'cover',
-        filter: asset.invertsInDark ? artFilter : undefined,
         ...style,
       } as MotionStyle}
     />

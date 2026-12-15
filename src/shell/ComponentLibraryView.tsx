@@ -642,6 +642,7 @@ function SiteIssueDemo() {
         <SiteIssueCard
           eyebrow="Maintenance · 2h ago"
           title="Litter"
+          note="“Overflowing bin by the steps”"
           subtitle="Near Sproul Plaza · 120 M"
           footnote="@sproul_sam · Sent to grounds team"
           photoUrl={null}
