@@ -5,22 +5,36 @@ import { PrototypeView } from './shell/PrototypeView';
 import { ComponentLibraryView } from './shell/ComponentLibraryView';
 import { ExplorationsView } from './shell/ExplorationsView';
 import { CodexLibraryView } from './shell/CodexLibraryView';
+import { LandingView } from './shell/LandingView';
 import { Segmented } from './shell/ShellControls';
 
-type Page = 'prototype' | 'components' | 'explorations' | 'codex';
+type Page = 'landing' | 'prototype' | 'components' | 'explorations' | 'codex';
 
+/** `#/` is the public landing page; the prototype and its libraries live under `#/ui`. */
 const PAGE_HASH: Record<Page, string> = {
-  prototype: '#/',
-  components: '#/components',
-  explorations: '#/explorations',
-  codex: '#/codex',
+  landing: '#/',
+  prototype: '#/ui',
+  components: '#/ui/components',
+  explorations: '#/ui/explorations',
+  codex: '#/ui/codex',
+};
+
+/** Links from before the move to `#/ui` still land on the same page. */
+const LEGACY_HASH: Record<string, Page> = {
+  '#/components': 'components',
+  '#/explorations': 'explorations',
+  '#/codex': 'codex',
 };
 
 const readPage = (): Page => {
-  if (window.location.hash === PAGE_HASH.components) return 'components';
-  if (window.location.hash === PAGE_HASH.explorations) return 'explorations';
-  if (window.location.hash === PAGE_HASH.codex) return 'codex';
-  return 'prototype';
+  const hash = window.location.hash.replace(/\/$/, '').toLowerCase();
+  const legacy = LEGACY_HASH[hash];
+  if (legacy) {
+    window.history.replaceState(null, '', PAGE_HASH[legacy]);
+    return legacy;
+  }
+  const match = (Object.keys(PAGE_HASH) as Page[]).find((page) => page !== 'landing' && PAGE_HASH[page] === hash);
+  return match ?? 'landing';
 };
 
 const prefersDark = () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -36,6 +50,18 @@ export function App() {
   }, []);
 
   const isPhone = window.innerWidth <= 500;
+
+  if (page === 'landing') {
+    return (
+      // Always ink on paper: the Figma guide's first rule is "blue on white", and it has no dark version yet.
+      <ColorSchemeScope scheme="light">
+        {/* Full-height column so the landing view's spacers can center it, like a SwiftUI root view. */}
+        <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+          <LandingView />
+        </div>
+      </ColorSchemeScope>
+    );
+  }
 
   return (
     <ColorSchemeScope scheme={scheme}>

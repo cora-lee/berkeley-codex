@@ -158,28 +158,28 @@ export interface AlertBannerContent {
 
 const WHAT_TO_DO: Record<WeatherHazard, Record<'watch' | 'warning', string>> = {
   flood: {
-    warning: 'Flooding is happening or about to. Stay indoors and away from Strawberry Creek. Exploring can wait.',
-    watch: 'Flooding is possible today. If you go out, stay off the creek paths and keep to higher ground.',
+    warning: 'Flooding now or soon. Stay indoors, away from Strawberry Creek.',
+    watch: 'Flooding possible. Keep to higher ground, away from the creek paths.',
   },
   wind: {
-    warning: 'Strong gusts can bring down branches. Stay indoors, and well away from the Eucalyptus Grove.',
-    watch: 'Gusty today. Keep clear of the Eucalyptus Grove and other big trees.',
+    warning: 'Falling branches likely. Stay indoors, away from the Eucalyptus Grove.',
+    watch: 'Gusty. Keep clear of the Eucalyptus Grove and big trees.',
   },
   smoke: {
-    warning: 'The air is unhealthy to breathe. Stay indoors with the windows shut.',
-    watch: 'The air may bother sensitive lungs. Keep any time outside short.',
+    warning: 'Unhealthy air. Stay indoors with windows shut.',
+    watch: 'Air may bother sensitive lungs. Keep outings short.',
   },
   heat: {
-    warning: 'Dangerous heat. Stay somewhere cool and drink water.',
-    watch: 'A hot afternoon. If you go out, go early or late, stay in the shade and bring water.',
+    warning: 'Dangerous heat. Stay cool and drink water.',
+    watch: 'Hot afternoon. Go early or late, in shade, with water.',
   },
 };
 
 const AFTERMATH: Record<WeatherHazard, string> = {
-  flood: 'Creek paths may be washed out or slippery for a while. If you see damage, request maintenance on the map.',
-  wind: 'Branches may still be down or hanging loose. If you see one, request maintenance on the map.',
-  smoke: 'The air is clearing. Ease back into time outside.',
-  heat: 'It has cooled off. Plants may look stressed; a care report helps the grounds team.',
+  flood: 'Creek paths may be washed out. See damage? Request maintenance on the map.',
+  wind: 'Branches may still be loose. See one? Request maintenance on the map.',
+  smoke: 'Air is clearing. Ease back outside.',
+  heat: 'Cooler now. Report stressed plants to help the grounds team.',
 };
 
 /** Shown at the top of the feed, map and events while an alert is on or just ended. */
@@ -205,16 +205,16 @@ export function alertBanner(state: CampusAlertState): AlertBannerContent | null 
 }
 
 const CAUTION_HEADLINE: Record<WeatherHazard, string> = {
-  flood: 'Flooding is possible today. Plenty to find away from the creek, on higher ground.',
-  wind: 'Gusty today. Look out on the open lawns, not under the big trees.',
-  smoke: 'Hazy air today. Keep any looking short, or watch from a window.',
-  heat: 'Hot this afternoon. Early morning and dusk are the times to look, in the shade.',
+  flood: 'Flooding possible. Look on higher ground, away from the creek.',
+  wind: 'Gusty. The open lawns are safest.',
+  smoke: 'Hazy air. Keep it short, or watch from a window.',
+  heat: 'Hot afternoon. Look at dawn or dusk, in the shade.',
 };
 
 /** Just after an alert ends, the usual "after rain" nudge would send people to soft banks and loose branches. */
 const AFTERMATH_HEADLINE: Record<WeatherHazard, string | null> = {
-  flood: 'The flood has passed, but creek banks stay soft for a day or two. Look from the paths, not the water’s edge.',
-  wind: 'Branches can still come down after a windstorm. Look on the open lawns for now.',
+  flood: 'Flood’s over. Creek banks stay soft for a day or two; keep to the paths.',
+  wind: 'Branches can still fall. Stick to the open lawns.',
   smoke: null,
   heat: null,
 };
@@ -228,7 +228,7 @@ export function alertHeadline(state: CampusAlertState): string | null {
   const alert = activeAlert(state);
   if (!alert) return null;
   return alert.level === 'warning'
-    ? 'Not a day for looking. Everything out there will still be there once this passes.'
+    ? 'Stay in today. Nature will wait.'
     : CAUTION_HEADLINE[alert.hazard];
 }
 
@@ -236,8 +236,8 @@ export function alertHeadline(state: CampusAlertState): string | null {
 export function pinAlertNote(state: CampusAlertState, zone: HazardZone | null): string | null {
   const alert = activeAlert(state);
   if (!alert) return null;
-  if (alert.level === 'warning') return `${alert.event}. Directions are off until it ends.`;
-  return zone ? `In the ${zone.name} ${alert.hazard === 'flood' ? 'flood' : 'risk'} area. Directions are off.` : null;
+  if (alert.level === 'warning') return `${alert.event}. Directions off until it ends.`;
+  return zone ? `In the ${zone.name} ${alert.hazard === 'flood' ? 'flood' : 'risk'} area. Directions off.` : null;
 }
 
 /** True when the map should not route anyone to this spot. */
@@ -252,9 +252,9 @@ export function blocksDirections(state: CampusAlertState, zone: HazardZone | nul
 export function eventAlertNote(event: CampusEvent, state: CampusAlertState, today: string): string | null {
   const alert = activeAlert(state);
   if (!alert || event.date !== today || event.startMinute >= alert.endMinute) return null;
-  if (alert.level === 'warning') return `${alert.event}. Check with the host before you go.`;
+  if (alert.level === 'warning') return `${alert.event}. Check with the host.`;
   const zone = zoneForPlace(event.place, activeHazardZones(state));
-  return zone ? `${alert.event}: this meets by ${zone.name}. Check with the host.` : null;
+  return zone ? `${alert.event}: meets by ${zone.name}. Check with the host.` : null;
 }
 
 const HAZARD_RISK: Record<WeatherHazard, string> = {

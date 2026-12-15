@@ -1,5 +1,5 @@
 import { useAppStore } from './AppStore';
-import type { CampusConditions, DayPhase, OutNowItem, Seasonality, SkyCondition } from '../models/Seasonality';
+import type { CampusConditions, DayPhase, OutNowItem, Seasonality, SkyCondition, TodaySky } from '../models/Seasonality';
 import type { CodexGridItem } from '../ui/components/CodexGrid';
 import type { OutNowCircleData } from '../ui/components/OutNowCircle';
 import type { OutNowTileData } from '../ui/components/OutNowTileRow';
@@ -7,6 +7,7 @@ import type { OutNowListRowData } from '../ui/components/OutNowListRow';
 import type { SeasonLegendItem } from '../ui/components/SeasonCalendarCard';
 import type { SeasonStripCellData } from '../ui/components/SeasonStrip';
 import {
+  campusSeason,
   currentWindow,
   formatConditions,
   formatSeasonEyebrow,
@@ -242,7 +243,7 @@ export function useSeasonalityViewModel(conditions: CampusConditions, focusId: s
       toFind
         .slice(0, 2)
         .map(({ s, window }) => `${nameOf(s.id)}: ${window.detail.toLowerCase()}, until ${monthLong(windowBounds(window).last)}.`)
-        .join(' ') || 'Everything in season is already in your codex.',
+        .join(' ') || 'You’ve found everything in season.',
   };
 
   /* ---------- map card ---------- */
@@ -291,6 +292,8 @@ export function useSeasonalityViewModel(conditions: CampusConditions, focusId: s
   return {
     state: {
       season: formatSeasonLine(month),
+      /** What the today scene draws: the sky now, the time of day and the campus season. */
+      todaySky: { sky: conditions.sky, dayPhase: conditions.dayPhase, season: campusSeason(month) } satisfies TodaySky,
       seasonEyebrow: formatSeasonEyebrow(month),
       conditionsLine: formatConditions(conditions),
       sky: conditions.sky,

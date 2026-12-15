@@ -374,7 +374,7 @@ export function useMapViewModel() {
           placeTitle: reportSubject ? reportSubject.name : formatSitePlace(reportPlace),
           locationNote:
             reportStep === 'placing'
-              ? 'Move the map to put the pin on the spot'
+              ? 'Drag the map to place the pin'
               : reportSubject
                 ? `${formatSitePlace(reportPlace)} · ${formatDistance(distance(reportPosition, user))}`
                 : reportSpot

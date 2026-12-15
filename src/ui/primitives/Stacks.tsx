@@ -1,9 +1,11 @@
 import { Children, type CSSProperties, type ReactNode } from 'react';
 import { motion, type MotionStyle } from 'framer-motion';
 import { spacing as spacingScale, type SpacingToken } from '../tokens';
+import { DrawnShape } from './DrawnShape';
 import {
   AxisContext,
   resolveModifiers,
+  hasDrawnShape,
   tapProps,
   useAxis,
   type MotionModifiers,
@@ -61,10 +63,13 @@ export function VStack({ alignment = 'center', ...props }: StackProps & { alignm
         alignItems: horizontalToFlex[alignment],
         gap: spacingScale[spacing],
         minWidth: 0,
-        ...resolveModifiers(modifiers, parentAxis),
+        ...resolveModifiers(modifiers, parentAxis, true),
         ...style,
       } as MotionStyle}
     >
+      {hasDrawnShape(modifiers) && (
+        <DrawnShape stroke={modifiers.stroke} background={modifiers.background} drawn={modifiers.drawn} cornerRadius={modifiers.cornerRadius} />
+      )}
       <AxisContext.Provider value="vertical">{children}</AxisContext.Provider>
     </motion.div>
   );
@@ -84,10 +89,13 @@ export function HStack({ alignment = 'center', ...props }: StackProps & { alignm
         alignItems: verticalToFlex[alignment],
         gap: spacingScale[spacing],
         minWidth: 0,
-        ...resolveModifiers(modifiers, parentAxis),
+        ...resolveModifiers(modifiers, parentAxis, true),
         ...style,
       } as MotionStyle}
     >
+      {hasDrawnShape(modifiers) && (
+        <DrawnShape stroke={modifiers.stroke} background={modifiers.background} drawn={modifiers.drawn} cornerRadius={modifiers.cornerRadius} />
+      )}
       <AxisContext.Provider value="horizontal">{children}</AxisContext.Provider>
     </motion.div>
   );
@@ -123,10 +131,13 @@ export function ZStack({ alignment = 'center', ...props }: Omit<StackProps, 'spa
         gridTemplateRows: 'minmax(0, 1fr)',
         isolation: 'isolate',
         minWidth: 0,
-        ...resolveModifiers(modifiers, parentAxis),
+        ...resolveModifiers(modifiers, parentAxis, true),
         ...style,
       } as MotionStyle}
     >
+      {hasDrawnShape(modifiers) && (
+        <DrawnShape stroke={modifiers.stroke} background={modifiers.background} drawn={modifiers.drawn} cornerRadius={modifiers.cornerRadius} />
+      )}
       <AxisContext.Provider value="z">
         {Children.map(children, (child, index) =>
           child === null || child === undefined || child === false ? null : (

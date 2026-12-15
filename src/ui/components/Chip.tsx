@@ -1,5 +1,5 @@
 import { HStack, Text } from '../primitives';
-import { RaisedSurface } from './RaisedSurface';
+import { spring } from '../motion';
 
 export type ChipVariant = 'filled' | 'outline';
 export type ChipSize = 'small' | 'mini';
@@ -11,20 +11,23 @@ export interface ChipProps {
   onTap?: () => void;
 }
 
-/** Small capsule tag. Figma: "Button / #003", "Button / NEW ENTRY ✦", "Button / LEAF · DETECTED". */
+/** Small capsule tag: a drawn ink outline on paper (reads on photos too), or filled ink. Figma: "Chip / ✓ in your codex"; "Button / #003", "Button / NEW ENTRY ✦", "Button / LEAF · DETECTED". */
 export function Chip({ title, variant = 'outline', size = 'small', onTap }: ChipProps) {
   const isFilled = variant === 'filled';
   return (
-    <RaisedSurface
+    <HStack
+      padding={size === 'small' ? { vertical: 'xs', horizontal: 'm' } : { vertical: 'xxxs', horizontal: 's' }}
       cornerRadius="full"
-      background={isFilled ? 'primary' : 'secondaryBackground'}
+      background={isFilled ? 'accent' : 'background'}
+      drawn
+      stroke={isFilled ? undefined : { color: 'primary', width: 'regular' }}
       onTap={onTap}
+      whileTap={onTap ? { scale: 0.95 } : undefined}
+      transition={spring('snappy')}
     >
-      <HStack padding={size === 'small' ? { vertical: 'xxs', horizontal: 'm' } : { vertical: 'xxxs', horizontal: 's' }}>
-        <Text style="caption" weight="semibold" color={isFilled ? 'background' : 'primary'} lineLimit={1}>
-          {title}
-        </Text>
-      </HStack>
-    </RaisedSurface>
+      <Text style="caption" color={isFilled ? 'onAccent' : 'primary'} textCase="lowercase" lineLimit={1}>
+        {title}
+      </Text>
+    </HStack>
   );
 }

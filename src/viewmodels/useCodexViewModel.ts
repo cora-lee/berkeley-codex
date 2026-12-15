@@ -1,5 +1,5 @@
 import { useAppStore } from './AppStore';
-import { makeEventDetailRoute, makePlantDetailRoute, makeQuestDetailRoute } from './useRootViewModel';
+import { makeEventDetailRoute, makePlantDetailRoute, makeQuestDetailRoute, makeSettingsRoute } from './useRootViewModel';
 import { badgeShelf, formatShelfCaption } from '../logic/quests';
 import type { BadgeShelfItemData } from '../ui/components/BadgeShelf';
 import { eventRow, type EventRowState } from './useEventsViewModel';
@@ -163,13 +163,13 @@ export function useCodexViewModel() {
       sortLabel: sortLabel(state.codexSort),
       maintenanceSummary: formatMaintenanceSummary(requests),
       maintenanceRows,
-      maintenanceEmptyLine: 'Spot litter, a broken sprinkler or a thirsty plant? Send a request from the map and follow it here.',
+      maintenanceEmptyLine: 'Spot litter or a broken sprinkler? Report it from the map.',
       upcomingEvents,
       pastEvents,
-      eventsEmptyLine: "Events you're going to or hosting show up here.",
+      eventsEmptyLine: 'Your events show up here.',
     },
     actions: {
-      openCamera: () => dispatch({ type: 'presentCamera' }),
+      openSettings: () => dispatch({ type: 'push', route: makeSettingsRoute() }),
       cycleSort: () => dispatch({ type: 'setSort', sort: nextSort(state.codexSort) }),
       selectSection: (next: ProfileSection) => dispatch({ type: 'setProfileSection', section: next }),
       // Collected entries open as a collection card; undiscovered plants go to their entry, undiscovered animals do nothing yet.

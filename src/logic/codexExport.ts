@@ -252,7 +252,7 @@ export function stitchSwift(illustrations: CodexIllustration[], patterns: Record
   });
 
   return `// CodexStitches.swift
-// Generated from the Fawn prototype's full codex page (#/codex). Regenerate there rather than editing by hand.
+// Generated from the Fawn prototype's full codex page (#/ui/codex). Regenerate there rather than editing by hand.
 //
 // Each pattern is a cross-stitch grid: one character per cell, "." is bare cloth.
 // StitchView draws it the way the prototype's SVGs do: a "+" in each cell, one fill per thread.

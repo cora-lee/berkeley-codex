@@ -2,7 +2,7 @@
 export type AppTab = 'feed' | 'map' | 'events' | 'codex';
 
 /**
- * Swift: `enum Route: Hashable { case plantDetail(speciesId: String), animalDetail(animalId: String), eventDetail(eventId: String), sunsetDetail, photoPost(PostProfile, photoId: String), questDetail(questId: String) }`
+ * Swift: `enum Route: Hashable { case plantDetail(speciesId: String), animalDetail(animalId: String), eventDetail(eventId: String), sunsetDetail, photoPost(PostProfile, photoId: String), questDetail(questId: String), settings }`
  * — pushed onto a NavigationStack.
  */
 export interface PlantDetailRoute {
@@ -50,4 +50,10 @@ export interface QuestDetailRoute {
   questId: string;
 }
 
-export type Route = PlantDetailRoute | AnimalDetailRoute | EventDetailRoute | SunsetDetailRoute | PhotoPostRoute | QuestDetailRoute;
+/** The student's settings, pushed from their profile. */
+export interface SettingsRoute {
+  id: string;
+  kind: 'settings';
+}
+
+export type Route = PlantDetailRoute | AnimalDetailRoute | EventDetailRoute | SunsetDetailRoute | PhotoPostRoute | QuestDetailRoute | SettingsRoute;

@@ -33,6 +33,11 @@ export function makeQuestDetailRoute(questId: string): Route {
   return { id: `route-${routeCounter}`, kind: 'questDetail', questId };
 }
 
+export function makeSettingsRoute(): Route {
+  routeCounter += 1;
+  return { id: `route-${routeCounter}`, kind: 'settings' };
+}
+
 export function useRootViewModel() {
   const { state, dispatch } = useAppStore();
   return {

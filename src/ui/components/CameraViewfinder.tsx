@@ -18,7 +18,7 @@ export interface CameraViewfinderProps {
 }
 
 /**
- * Live camera preview with corner brackets and a tap-to-focus ring.
+ * Live camera preview in a drawn ink frame (Figma "CAMERA"), true colour, with a tap-to-focus ring and the hint at the bottom.
  * Web: the browser camera via getUserMedia; a still photo until it starts or if it is unavailable.
  * NATIVE: AVCaptureVideoPreviewLayer. See NATIVE_TODO.md.
  */
@@ -40,8 +40,8 @@ export function CameraViewfinder({ videoRef, isLive, hint, exposureLabel, focusP
     >
       <ZStack
         frame={{ maxWidth: 'infinity', height: 'viewfinderHeight' }}
-        cornerRadius="xxxl"
-        stroke={{ width: 'hairline' }}
+        cornerRadius="xl"
+        stroke={{ color: 'primary', width: 'regular' }}
         clipped
       >
         {!isLive && <Image name="photoViewfinder" resizable contentMode="fill" />}
@@ -54,8 +54,6 @@ export function CameraViewfinder({ videoRef, isLive, hint, exposureLabel, focusP
           aria-label="Camera preview"
           style={{ width: '100%', height: '100%', objectFit: 'cover', display: isLive ? 'block' : 'none' }}
         />
-        <Image name="vignetteDither" resizable contentMode="fill" allowsHitTesting={false} />
-        <Image name="brackets" resizable contentMode="fill" allowsHitTesting={false} />
         <motion.div
           key={`${focusPoint.x}-${focusPoint.y}`}
           initial={{ x: ringOffset.x, y: ringOffset.y, scale: 1.35, opacity: 0.4 }}
@@ -65,12 +63,12 @@ export function CameraViewfinder({ videoRef, isLive, hint, exposureLabel, focusP
         >
           <Image name="focusRing" resizable contentMode="fit" />
         </motion.div>
-        <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ vertical: 'huge' }} allowsHitTesting={false}>
-          <Chip title={hint} />
-          <Spacer />
-          <Text style="caption2" tracking="label" color="overlayText">
+        <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ top: 'l', bottom: 'xl' }} allowsHitTesting={false}>
+          <Text style="caption2" color="overlayText">
             {exposureLabel}
           </Text>
+          <Spacer />
+          <Chip title={hint} />
         </VStack>
       </ZStack>
     </div>

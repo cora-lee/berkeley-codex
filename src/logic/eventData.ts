@@ -57,7 +57,7 @@ const seeds: SeedEvent[] = [
     startMinute: 10 * 60,
     durationMinutes: 120,
     place: 'Grinnell Natural Area, by the footbridge',
-    details: 'Planted twelve young bay laurels and coast live oaks where the ivy came out last month, then mulched and watered them in.',
+    details: 'Planted twelve young bay laurels and oaks where the ivy came out.',
     bring: null,
     goingCount: 18,
     photos: [
@@ -77,8 +77,8 @@ const seeds: SeedEvent[] = [
     startMinute: 15 * 60 + 30,
     durationMinutes: 90,
     place: 'Observatory Hill, top of the path from the Campanile',
-    details: 'An easy loop listening for juncos, towhees and the resident red-tailed hawks. Binoculars to share; beginners very welcome.',
-    bring: 'Warm layer. Binoculars if you have them.',
+    details: 'An easy loop for juncos, towhees and red-tailed hawks. Beginners welcome.',
+    bring: 'Warm layer, binoculars if you have them.',
     goingCount: 14,
     photos: [
       { name: 'birdWalkGroup', kind: 'promo', addedBy: 'campusbirders' },
@@ -94,9 +94,8 @@ const seeds: SeedEvent[] = [
     startMinute: 10 * 60,
     durationMinutes: 120,
     place: 'Grinnell Natural Area, by the footbridge',
-    details:
-      'English ivy is smothering the creek bank. We clear a section, bag it for green waste and mark spots for spring planting. Gloves and tools provided.',
-    bring: 'Closed-toe shoes and clothes that can get muddy.',
+    details: 'Clear smothering ivy from the creek bank. Gloves and tools provided.',
+    bring: 'Closed-toe shoes and old clothes.',
     goingCount: 23,
     photos: [
       { name: 'strawberryCreekIvyBanks', kind: 'promo', addedBy: 'strawberrycreekcrew' },
@@ -112,7 +111,7 @@ const seeds: SeedEvent[] = [
     startMinute: 15 * 60,
     durationMinutes: 60,
     place: 'Memorial Glade, north edge',
-    details: 'Grabbers, bags and gloves provided. We split into teams for the Glade, Faculty Glade and the creek path.',
+    details: 'Teams sweep the Glade, Faculty Glade and creek path. Gear provided.',
     bring: null,
     goingCount: 9,
     photos: [
@@ -129,7 +128,7 @@ const seeds: SeedEvent[] = [
     startMinute: 17 * 60,
     durationMinutes: 90,
     place: 'Student garden by Wurster Hall',
-    details: 'Clean and sort poppy, lupine and yarrow seed from this year’s beds, then take a packet home. We also sow trays for the spring plant sale.',
+    details: 'Clean poppy, lupine and yarrow seed, then take a packet home.',
     bring: null,
     goingCount: 18,
     photos: [
@@ -146,7 +145,7 @@ const seeds: SeedEvent[] = [
     startMinute: 9 * 60,
     durationMinutes: 180,
     place: 'Eucalyptus Grove, west entrance',
-    details: 'Photograph every plant, fungus, bug and bird you can find along the creek and add them to the codex. Prizes for the rarest find.',
+    details: 'Log every plant, bug and bird along the creek. Prize for the rarest find.',
     bring: 'A charged phone.',
     goingCount: 31,
     photos: [
@@ -163,7 +162,7 @@ const seeds: SeedEvent[] = [
     startMinute: 18 * 60,
     durationMinutes: 60,
     place: 'Valley Life Sciences Building, room 2040',
-    details: 'How a single oak supports hundreds of species, how to tell a healthy one from a stressed one, and where to find the oldest ones on campus.',
+    details: 'How one oak supports hundreds of species, and where the oldest grow on campus.',
     bring: null,
     goingCount: 42,
     photos: [
@@ -180,7 +179,7 @@ const seeds: SeedEvent[] = [
     startMinute: 10 * 60,
     durationMinutes: 150,
     place: 'Grinnell Natural Area, by the footbridge',
-    details: 'Follow-up to the ivy pull: we plant sedges, snowberry and California rose where the ivy came out. Rain or shine unless it pours.',
+    details: 'Sedges, snowberry and California rose go in where the ivy came out.',
     bring: 'Closed-toe shoes, a water bottle.',
     goingCount: 16,
     photos: [
@@ -197,7 +196,7 @@ const seeds: SeedEvent[] = [
     startMinute: 11 * 60,
     durationMinutes: 90,
     place: 'Eucalyptus Grove, west entrance',
-    details: 'Looking (not picking) for the fungi that pop up after the first big storms. Bring a phone for the codex.',
+    details: 'Spot and photograph fungi after the first big storms.',
     bring: null,
     goingCount: 7,
     photos: [
@@ -214,7 +213,7 @@ const seeds: SeedEvent[] = [
     startMinute: 9 * 60 + 30,
     durationMinutes: 120,
     place: 'Strawberry Creek at the Life Sciences Addition',
-    details: 'Half the group clears trash from the channel, half tests the water for temperature, turbidity and dissolved oxygen.',
+    details: 'Half clears trash from the creek, half tests the water.',
     bring: 'Rain boots if you have them.',
     goingCount: 12,
     photos: [
@@ -231,7 +230,7 @@ const seeds: SeedEvent[] = [
     startMinute: 13 * 60,
     durationMinutes: 120,
     place: 'Grounds yard, Oxford Street entrance',
-    details: 'Learn safe winter pruning on the practice shrubs, then help shape the young redbuds by the West Circle.',
+    details: 'Learn winter pruning, then shape the young redbuds by West Circle.',
     bring: null,
     goingCount: 10,
     photos: [

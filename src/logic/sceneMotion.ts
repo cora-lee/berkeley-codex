@@ -81,6 +81,16 @@ function cycle(time: number, period: number, seed: number, index: number): numbe
   return fract(random(seed, index, 1) + time / pace);
 }
 
+/** Bright most of a cycle (`t` 0…1), then a quick dim and back: in frames, not a fade. */
+function twinkleOpacity(t: number): number {
+  return t < 0.6 ? 1 : t < 0.72 ? 0.45 : t < 0.84 ? 0.15 : 0.45;
+}
+
+/** A sparkle that stays put and twinkles on its own beat; `offset` (0…1) staggers sparkles side by side. */
+export function sparkleOpacity(period: number, offset: number, time: number): number {
+  return twinkleOpacity(fract(time / period + offset));
+}
+
 const still = { opacity: 1, flipped: false, quarterTurns: 0, lift: 0, shift: 0 };
 
 function fieldPose(spec: FieldSpec, index: number, time: number): SpritePose {
@@ -105,11 +115,8 @@ function fieldPose(spec: FieldSpec, index: number, time: number): SpritePose {
       };
     case 'drift':
       return { ...still, x: lerp(band.leading - 0.25, band.trailing + 0.25, t), y: down(r(3)), variant };
-    case 'twinkle': {
-      // Bright most of the time, then a quick dim and back: in frames, not a fade.
-      const opacity = t < 0.6 ? 1 : t < 0.72 ? 0.45 : t < 0.84 ? 0.15 : 0.45;
-      return { ...still, x: across(r(0)), y: down(r(3)), opacity, variant };
-    }
+    case 'twinkle':
+      return { ...still, x: across(r(0)), y: down(r(3)), opacity: twinkleOpacity(t), variant };
     case 'blink': {
       const wander = time / spec.wanderPeriod;
       const opacity = t < 0.5 ? 1 : t < 0.62 ? 0.4 : 0;

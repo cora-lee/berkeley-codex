@@ -6,10 +6,10 @@ export interface SubjectAvatarProps {
   art: GlyphArt | null;
 }
 
-/** Small circular outlined avatar on a post: a plant's dither art or an animal's stitch art. Figma: "Box". */
+/** Small drawn box on a post holding a plant's or animal's stitch art. Figma: "Box". */
 export function SubjectAvatar({ art }: SubjectAvatarProps) {
   return (
-    <ZStack frame={{ width: 'avatarSmall', height: 'avatarSmall' }} background="surface" cornerRadius="full" stroke={{ width: 'hairline' }} clipped>
+    <ZStack frame={{ width: 'avatarSmall', height: 'avatarSmall' }} background="surface" cornerRadius="s" stroke={{ width: 'regular' }}>
       {art ? (
         <Image name={art.name} scale={art.scale} />
       ) : (

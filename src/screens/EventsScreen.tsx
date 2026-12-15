@@ -16,7 +16,7 @@ import { useEventsViewModel } from '../viewmodels/useEventsViewModel';
 export function EventsScreen() {
   const { state, actions } = useEventsViewModel();
   return (
-    <TopBarScrollView title={state.title} actionTitle="Add" actionIcon="iconAdd" onAction={actions.addEvent}>
+    <TopBarScrollView title={state.title} actionTitle="add event +" onAction={actions.addEvent}>
       <VStack spacing="none">
         <TopBarSpacer />
         <FilterChipBar options={state.filters} onSelect={actions.selectFilter} />

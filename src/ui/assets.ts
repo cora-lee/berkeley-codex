@@ -47,9 +47,12 @@ export const assets = {
   /** Events tab: a calendar page with a sprout. SF Symbol stand-in: `calendar`. */
   iconCalendar: asset('icon-calendar.svg', 22, 22, true),
   iconMap: asset('icon-map.svg', 22, 22, true),
+  iconPin: asset('icon-pin.svg', 20, 20, true),
   iconProfile: asset('icon-profile.svg', 22, 22, true),
   iconShare: asset('icon-share.svg', 20, 20, true),
   iconSpin: asset('icon-spin.svg', 18, 18, true),
+  /** Opens Settings from the profile. SF Symbol stand-in: `gearshape`. */
+  iconSettings: asset('icon-settings.svg', 20, 20, true),
 
   skyPixels: asset('sky-pixels.svg', 393, 140, false, true),
   groundDither: asset('ground-dither.svg', 345, 350, false, true),

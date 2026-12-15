@@ -11,36 +11,42 @@ export interface ScreenHeaderProps {
   onAction?: () => void;
   /** Icon-only action (Instagram's "+" new post). Used instead of `actionTitle` when set. */
   actionIcon?: AssetName;
+  /** A bare icon button before the trailing action, such as Settings on the profile. */
+  secondaryIcon?: AssetName;
+  secondaryLabel?: string;
+  onSecondary?: () => void;
 }
 
 /**
- * Top bar: back chevron or a large title on the leading edge, an icon or button on the trailing edge (Instagram style).
+ * Top bar: back arrow or a lowercase hand-lettered title on the leading edge, a drawn outline button on the trailing edge.
  * Swift: `.toolbar { ToolbarItem(placement: .topBarLeading) … }` with a custom title view.
  */
-export function ScreenHeader({ title, onBack, actionTitle, onAction, actionIcon }: ScreenHeaderProps) {
+export function ScreenHeader({ title, onBack, actionTitle, onAction, actionIcon, secondaryIcon, secondaryLabel, onSecondary }: ScreenHeaderProps) {
   return (
     <HStack padding={{ horizontal: 'l' }} frame={{ maxWidth: 'infinity' }} spacing="m">
       {onBack && <IconButton icon="iconBack" accessibilityLabel="Back" onTap={onBack} />}
       {title && (
-        <Text style={onBack ? 'headline' : 'title'} lineLimit={1}>
+        <Text style={onBack ? 'headline' : 'title'} textCase="lowercase" lineLimit={1}>
           {title}
         </Text>
       )}
       <Spacer />
+      {secondaryIcon && onSecondary && <IconButton icon={secondaryIcon} accessibilityLabel={secondaryLabel ?? 'More'} onTap={onSecondary} />}
       {actionIcon && onAction ? (
+        // Figma "Button / OPEN CAMERA +": a drawn ink outline with the label in the hand.
         <HStack
           spacing="xs"
-          padding={{ horizontal: 'm', vertical: 's' }}
-          background="accent"
-          cornerRadius="full"
+          padding={{ horizontal: 'l', vertical: 's' }}
+          stroke={{ color: 'primary', width: 'regular' }}
+          cornerRadius="m"
           onTap={onAction}
           accessibilityLabel={actionTitle ?? 'Action'}
           whileTap={{ scale: 0.94 }}
           transition={spring('snappy')}
         >
-          <Image name={actionIcon} foreground="onAccent" />
+          <Image name={actionIcon} foreground="primary" />
           {actionTitle && (
-            <Text style="subheadline" weight="semibold" color="onAccent">
+            <Text style="headline" textCase="lowercase">
               {actionTitle}
             </Text>
           )}

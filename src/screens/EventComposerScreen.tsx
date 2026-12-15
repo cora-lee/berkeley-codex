@@ -116,7 +116,7 @@ export function EventComposerScreen() {
             <TextField placeholder="Tell people what to expect" text={draft.details} onChange={actions.setDetails} axis="vertical" lineLimit={4} />
           </FormSection>
 
-          <FormSection title="Photos" footer="Optional. Show people what to expect; you can add more until it starts.">
+          <FormSection title="Photos" footer="Optional. Add more any time before it starts.">
             <ReportPhotoStrip
               photoUrls={draft.photoUrls}
               photoLabel="Event photo"

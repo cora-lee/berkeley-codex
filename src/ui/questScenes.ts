@@ -1,91 +1,12 @@
 import type { QuestTheme } from '../models/Quest';
-import type { CritterMotion, FieldMotion, SceneBand, ScenePoint } from '../logic/sceneMotion';
-import type { AssetName } from './assets';
-import type { PixelLoop } from './motion';
-import type { ColorToken } from './tokens';
-
-/** A list with at least one entry. Swift: a non-optional first element plus the rest. */
-export type NonEmpty<T> = [T, ...T[]];
-
-/** A sprite that stays put: the sun, a tree, a clump of reeds. */
-export interface SceneProp {
-  asset: AssetName;
-  tint: ColorToken;
-  at: ScenePoint;
-  scale: number;
-  flipped: boolean;
-}
-
-/** A crowd of the same sprite moving together: rain, leaves, stars. */
-export interface SceneField {
-  asset: AssetName;
-  /** Each sprite takes one of these, picked by its `variant`. */
-  tints: NonEmpty<ColorToken>;
-  /** Sizes to pick from the same way, as multiples of the art's size. */
-  scales: NonEmpty<number>;
-  /** Flowers stand on a stem drawn under the head. */
-  stem: { asset: AssetName; tint: ColorToken } | null;
-  motion: FieldMotion;
-  count: number;
-  band: SceneBand;
-  loop: PixelLoop;
-  seed: number;
-}
-
-/** The quest's animal, the same stitch art as on its badge, going about its business. */
-export interface SceneCritter {
-  asset: AssetName;
-  motion: CritterMotion;
-  home: ScenePoint;
-  loop: PixelLoop;
-  scale: number;
-  /** The art faces left, so "facing the way it's moving" flips the other way. */
-  artFacesLeft: boolean;
-}
-
-/** Back to front: sky, haze, `backdrop`, `skyFields`, far hills, ground, `props`, critter, the badge, `frontFields`. */
-export interface QuestSceneRecipe {
-  sky: ColorToken;
-  haze: ColorToken;
-  hills: ColorToken;
-  ground: { asset: AssetName; tint: ColorToken };
-  backdrop: SceneProp[];
-  skyFields: SceneField[];
-  props: SceneProp[];
-  critter: SceneCritter;
-  frontFields: SceneField[];
-}
-
-const band = (top: number, bottom: number, leading = 0, trailing = 1): SceneBand => ({ top, bottom, leading, trailing });
-
-const prop = (asset: AssetName, tint: ColorToken, x: number, y: number, scale = 1, flipped = false): SceneProp => ({
-  asset,
-  tint,
-  at: { x, y },
-  scale,
-  flipped,
-});
-
-const field = (
-  asset: AssetName,
-  tints: NonEmpty<ColorToken>,
-  motion: FieldMotion,
-  count: number,
-  where: SceneBand,
-  loop: PixelLoop,
-  seed: number,
-  options: { scales?: NonEmpty<number>; stem?: SceneField['stem'] } = {},
-): SceneField => ({ asset, tints, scales: options.scales ?? [1], stem: options.stem ?? null, motion, count, band: where, loop, seed });
-
-const clouds = (tint: ColorToken, count: number, seed: number, scales: NonEmpty<number> = [1, 0.67]) =>
-  field('sceneCloud', [tint], 'drift', count, band(0.08, 0.34), 'drift', seed, { scales });
+import { band, clouds, field, prop, type SceneRecipe } from './sceneRecipe';
 
 /**
  * Each quest's little world, drawn at the top of its page. The far hills and ground are the bottom 66 and 36 points
  * of a 240-point scene, so anything standing on the ground sits around y 0.85…0.95.
- * Swift: `extension QuestTheme { var scene: QuestSceneRecipe }`.
+ * Swift: `extension QuestTheme { var scene: SceneRecipe }`.
  */
-export const questScenes: Record<QuestTheme, QuestSceneRecipe> = {
+export const questScenes: Record<QuestTheme, SceneRecipe> = {
   // Strawberry Creek on a clear day: a mallard paddling among the reeds, light sliding down the water.
   creek: {
     sky: 'sceneSkyCreek',

@@ -17,10 +17,10 @@ export function PostHeader({ avatar, handle, subtitle, onOpen, onMore }: PostHea
     <HStack spacing="m" frame={{ maxWidth: 'infinity' }}>
       <SubjectAvatar art={avatar} />
       <VStack alignment="leading" spacing="none" frame={{ maxWidth: 'infinity' }} onTap={onOpen}>
-        <Text style="subheadline" weight="semibold" lineLimit={1}>
-          {handle}
+        <Text style="headline" lineLimit={1}>
+          @{handle}
         </Text>
-        <Text style="caption" lineLimit={1}>
+        <Text style="caption" color="secondary" lineLimit={1}>
           {subtitle}
         </Text>
       </VStack>

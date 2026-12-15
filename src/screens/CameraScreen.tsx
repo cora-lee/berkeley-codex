@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { HStack, SafeAreaInset, ScrollView, Spacer, Text, VStack, ZStack } from '../ui/primitives';
 import { ScreenHeader } from '../ui/components/ScreenHeader';
+import { TitleBar } from '../ui/components/TitleBar';
 import { CameraViewfinder } from '../ui/components/CameraViewfinder';
 import { CameraControlButton } from '../ui/components/CameraControlButton';
 import { ShutterButton } from '../ui/components/ShutterButton';
@@ -40,7 +41,15 @@ export function CameraScreen() {
     if (frame) actions.takePhotos([frame]);
     else cameraInput.current?.click();
   };
-  const header = <ScreenHeader actionTitle="Close" onAction={actions.close} />;
+  // Figma "CAMERA": × on the left, "identify" in the middle, flash on the right.
+  // Figma: "identify" while framing, "looking closely" while analysing.
+  const header = (
+    <TitleBar
+      title={state.phase === 'analyzing' ? 'looking closely' : 'identify'}
+      leading={{ icon: 'iconClose', accessibilityLabel: 'Close', onTap: actions.close }}
+      trailing={{ icon: 'iconFlash', tint: state.isFlashOn ? 'primary' : 'secondary', accessibilityLabel: state.isFlashOn ? 'Flash on' : 'Flash', onTap: actions.toggleFlash }}
+    />
+  );
   // Adding another angle: the back chevron returns to the result instead of throwing the batch away.
   const viewfinderHeader = state.isAddingToBatch ? <ScreenHeader title="Add more photos" onBack={actions.backToResult} /> : header;
 
@@ -71,16 +80,15 @@ export function CameraScreen() {
               </VStack>
               <Spacer />
               <HStack alignment="top" frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'huge', bottom: 'xl' }}>
-                <VStack padding={{ top: 'm' }}>
+                <VStack frame={{ width: 'controlButton' }} padding={{ top: 'm' }}>
                   <CameraControlButton icon="iconGallery" label="Library" onTap={() => libraryInput.current?.click()} />
                 </VStack>
                 <Spacer />
                 {/* NATIVE: haptic — UIImpactFeedbackGenerator(style: .medium) on shutter */}
                 <ShutterButton onTap={shoot} />
                 <Spacer />
-                <VStack padding={{ top: 'm' }}>
-                  <CameraControlButton icon="iconFlash" label="Flash" isActive={state.isFlashOn} onTap={actions.toggleFlash} />
-                </VStack>
+                {/* Flash lives in the title bar (Figma); this keeps the shutter centred. */}
+                <VStack frame={{ width: 'controlButton' }} />
               </HStack>
               <SafeAreaInset edge="bottom" />
             </VStack>

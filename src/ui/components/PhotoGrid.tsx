@@ -15,17 +15,18 @@ export interface PhotoGridProps {
 }
 
 /**
- * Edge-to-edge square photo grid with hairline gaps, like an Instagram profile. Tapping a tile opens it as a post.
- * Swift: `LazyVGrid` of 3 flexible columns, spacing 2, each tile a `NavigationLink(value: Route.photoPost)`.
+ * Square photos with rounded corners and small gaps (Figma "photos"). Tapping a tile opens it as a post.
+ * Swift: `LazyVGrid` of 3 flexible columns, spacing 8, each tile a `NavigationLink(value: Route.photoPost)`.
  */
 export function PhotoGrid({ items, onSelect }: PhotoGridProps) {
   return (
-    <LazyVGrid columns={3} spacing="xxxs">
+    <LazyVGrid columns={3} spacing="s" padding={{ horizontal: 'xxl', top: 's' }}>
       {items.map((item) => (
         <RemoteImage
           key={item.id}
           url={item.photoUrl}
           aspectRatio={1}
+          cornerRadius="s"
           description={item.isObscured ? `Sensitive photo. ${item.credit}` : item.credit}
           blur={item.isObscured ? 'sensitive' : 'none'}
           onTap={() => onSelect(item.id)}

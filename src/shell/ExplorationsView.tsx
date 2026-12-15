@@ -270,6 +270,9 @@ function SeasonalityExplorations() {
               <TodayStoriesHeader
                 season={state.season}
                 conditions={state.conditionsLine}
+                sky={state.todaySky}
+                actionTitle={null}
+                onAction={() => undefined}
                 headline={state.headline}
                 quests={[]}
                 items={state.outNow}

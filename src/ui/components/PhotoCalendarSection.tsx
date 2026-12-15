@@ -14,7 +14,7 @@ export interface PhotoCalendarMonth {
 
 export interface PhotoCalendarSectionProps {
   months: PhotoCalendarMonth[];
-  /** "Photos from every year, by the month they were taken. Seen most in April." */
+  /** "Every year’s photos, by month. Busiest in April." */
   caption: string;
   /** "April" */
   monthTitle: string;

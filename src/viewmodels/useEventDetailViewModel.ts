@@ -81,7 +81,7 @@ function detailState(event: CampusEvent, today: string, nowMinute: number): Even
     recapPhotos: recaps.map(photoItem),
     recapCountLine: formatRecapCount(recaps),
     canAddRecap: started && canAdd,
-    recapEmptyLine: canAdd ? 'Add your photos so people can see how it went.' : 'No photos yet.',
+    recapEmptyLine: canAdd ? 'Add photos of how it went.' : 'No photos yet.',
     recapCreditLine: formatCredits(recaps),
   };
 }

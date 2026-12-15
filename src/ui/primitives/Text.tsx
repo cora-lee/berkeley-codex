@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { motion, type MotionStyle } from 'framer-motion';
 import {
-  fontFamily,
-  fontWeights,
+  fontFamilies,
+  fontWeightFor,
   metrics,
   textStyles,
   tracking as trackingScale,
   type ColorToken,
+  type FontDesignToken,
   type FontWeightToken,
   type TextStyleToken,
   type TrackingToken,
@@ -17,11 +18,14 @@ import { resolveModifiers, tapProps, useAxis, type MotionModifiers, type ViewMod
 export interface TextProps extends Omit<ViewModifiers, 'foreground'>, Pick<MotionModifiers, 'animate' | 'initial' | 'transition' | 'layout'> {
   children: ReactNode;
   style?: TextStyleToken;
+  /** Overrides the style's typeface, keeping its size (SwiftUI `.custom(_:size:relativeTo:)`). */
+  design?: FontDesignToken;
   color?: ColorToken;
   weight?: FontWeightToken;
   tracking?: TrackingToken;
   italic?: boolean;
-  textCase?: 'uppercase';
+  /** SwiftUI `.textCase(_:)`. */
+  textCase?: 'uppercase' | 'lowercase';
   multilineTextAlignment?: 'leading' | 'center' | 'trailing';
   lineLimit?: number;
   /** Outline around the glyphs, for text drawn straight onto busy art such as the map. */
@@ -34,9 +38,10 @@ const textAlign = { leading: 'left', center: 'center', trailing: 'right' } as co
 export function Text({
   children,
   style = 'body',
+  design: designOverride,
   color = 'primary',
   weight,
-  tracking = 'none',
+  tracking,
   italic = false,
   textCase,
   multilineTextAlignment = 'leading',
@@ -50,6 +55,7 @@ export function Text({
 }: TextProps) {
   const parentAxis = useAxis();
   const textStyle = textStyles[style];
+  const design = designOverride ?? textStyle.design;
   return (
     <motion.span
       initial={initial}
@@ -58,12 +64,12 @@ export function Text({
       layout={layout}
       {...tapProps(modifiers)}
       style={{
-        fontFamily,
+        fontFamily: fontFamilies[design],
         fontSize: textStyle.size,
         lineHeight: textStyle.lineHeight === 'normal' ? 'normal' : `${textStyle.lineHeight}px`,
-        fontWeight: fontWeights[weight ?? textStyle.weight],
+        fontWeight: fontWeightFor(design, weight ?? textStyle.weight),
         fontStyle: italic ? 'italic' : 'normal',
-        letterSpacing: `${trackingScale[tracking]}em`,
+        letterSpacing: `${tracking ? trackingScale[tracking] : (textStyle.tracking ?? 0)}em`,
         textTransform: textCase,
         textAlign: textAlign[multilineTextAlignment],
         color: colorVar(color),
@@ -77,7 +83,9 @@ export function Text({
         minWidth: 0,
         // Truncating text never grows past the width its stack offers (SwiftUI's proposed width).
         maxWidth: lineLimit ? '100%' : undefined,
-        userSelect: 'none',
+        // Selectable so copy can be lifted out of the prototype. Swift: `.textSelection(.enabled)` only where wanted.
+        userSelect: 'text',
+        WebkitUserSelect: 'text',
         ...resolveModifiers(modifiers, parentAxis),
       } as MotionStyle}
     >

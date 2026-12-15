@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Divider, SafeAreaInset, VStack, ZStack } from '../ui/primitives';
+import { SafeAreaInset, VStack, ZStack } from '../ui/primitives';
 import { NavigationStack } from '../ui/navigation/NavigationStack';
 import { FullScreenCover } from '../ui/navigation/FullScreenCover';
 import { TabBar } from '../ui/components/TabBar';
@@ -23,6 +23,7 @@ import { EventComposerScreen } from './EventComposerScreen';
 import { PhotoPostScreen } from './PhotoPostScreen';
 import { QuestDetailScreen } from './QuestDetailScreen';
 import { BadgeScreen } from './BadgeScreen';
+import { SettingsScreen } from './SettingsScreen';
 
 const tabs: AppTab[] = ['feed', 'map', 'events', 'codex'];
 
@@ -47,6 +48,8 @@ function destination(route: Route) {
       return <PhotoPostScreen profile={route.profile} photoId={route.photoId} />;
     case 'questDetail':
       return <QuestDetailScreen questId={route.questId} />;
+    case 'settings':
+      return <SettingsScreen />;
   }
 }
 
@@ -111,8 +114,8 @@ export function RootView() {
                 animate={{ y: isTabBarHidden ? metrics.tabBarClearance : 0 }}
                 transition={spring('navigation')}
               >
-                <VStack frame={{ maxWidth: 'infinity' }} background="background">
-                  <Divider />
+                {/* Figma: the drawn tab bar floats over the content, centred above the home indicator. */}
+                <VStack frame={{ maxWidth: 'infinity' }} padding={{ bottom: 's' }} allowsHitTesting={false}>
                   <TabBar tabs={tabs} selection={state.selectedTab} onSelect={actions.selectTab} />
                   <SafeAreaInset edge="bottom" />
                 </VStack>

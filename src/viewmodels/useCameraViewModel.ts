@@ -197,7 +197,7 @@ export function useCameraViewModel() {
       exposureLabel: 'ISO 200  ·  1/250  ·  ƒ1.8',
       hint:
         app.cameraPurpose === 'sunset'
-          ? 'Frame the sky. Your photo joins tonight’s sunset'
+          ? 'Frame the sky for tonight’s sunset'
           : questSpot
             ? `Spot ${questSpot.number} · ${questSpot.name}`
             : isAddingToBatch

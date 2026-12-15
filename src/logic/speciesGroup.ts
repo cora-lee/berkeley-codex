@@ -50,15 +50,15 @@ export function nativeStatusBody(group: SpeciesGroup, status: NativeStatus): str
   switch (status) {
     case 'endemic':
       return isPlant
-        ? 'Grows wild only in California. A good plant to protect and to plant.'
+        ? 'Grows wild only in California. Great to plant and protect.'
         : 'Grows wild only in California. Leave it where it grows.';
     case 'native':
       return isPlant
-        ? 'Grows wild in California. A good plant to protect and to plant.'
-        : 'Grows wild in California, part of the life of the soil, wood and bark here. Leave it where it grows.';
+        ? 'Grows wild in California. Great to plant and protect.'
+        : 'Grows wild in California. Leave it where it grows.';
     case 'introduced':
       return isPlant
-        ? 'Brought here from elsewhere and planted. Cal-IPC does not list it as invasive in California.'
-        : 'Arrived from elsewhere, often on the roots of planted trees.';
+        ? 'Planted here from elsewhere. Cal-IPC does not rate it invasive.'
+        : 'Arrived from elsewhere, often on planted tree roots.';
   }
 }

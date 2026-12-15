@@ -1,4 +1,4 @@
-import { HStack, Image, VStack } from '../primitives';
+import { HStack, Image, VStack, ZStack } from '../primitives';
 import { spring } from '../motion';
 import type { AppTab } from '../../models/Navigation';
 import type { AssetName } from '../assets';
@@ -24,31 +24,35 @@ export interface TabBarProps {
 }
 
 /**
- * Flat, full-width tab bar with a hairline on top, like Instagram. The selected icon is full strength, the rest dimmed.
- * Swift: standard `TabView` with `.toolbarBackground(.visible, for: .tabBar)`.
+ * Figma "Tab bar": a small drawn ink capsule floating over the content. The selected tab is a filled ink pill that
+ * slides between tabs. Swift: custom tab bar overlay; the pill uses `matchedGeometryEffect`.
  */
 export function TabBar({ tabs = ['feed', 'map', 'events', 'codex'], selection, onSelect }: TabBarProps) {
   return (
-    <HStack frame={{ maxWidth: 'infinity' }} background="background">
+    <HStack spacing="xxs" padding="xxs" background="background" drawn cornerRadius="full" stroke={{ color: 'primary', width: 'regular' }}>
       {tabs.map((tab) => {
         const isSelected = tab === selection;
         return (
-          <VStack
+          <ZStack
             key={tab}
-            frame={{ maxWidth: 'infinity' }}
-            padding={{ vertical: 'm' }}
+            frame={{ width: 'tabItemWidth', height: 'tabItemHeight' }}
             onTap={() => onSelect(tab)}
             accessibilityLabel={tabLabels[tab]}
           >
-            <VStack
-              initial={false}
-              animate={{ opacity: isSelected ? 1 : 0.45, scale: isSelected ? 1 : 0.94 }}
-              whileTap={{ scale: 0.84 }}
-              transition={spring('bouncy')}
-            >
-              <Image name={tabIcons[tab]} foreground="primary" />
+            {isSelected && (
+              <VStack
+                frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
+                background="accent"
+                drawn
+                cornerRadius="full"
+                layoutId="tabSelection"
+                transition={spring('snappy')}
+              />
+            )}
+            <VStack whileTap={{ scale: 0.84 }} transition={spring('bouncy')}>
+              <Image name={tabIcons[tab]} width="iconMedium" height="iconMedium" foreground={isSelected ? 'onAccent' : 'primary'} />
             </VStack>
-          </VStack>
+          </ZStack>
         );
       })}
     </HStack>

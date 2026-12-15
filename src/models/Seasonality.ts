@@ -76,6 +76,13 @@ export interface CampusConditions {
   dayPhase: DayPhase;
 }
 
+/** What the sky over campus looks like right now, for the feed's pixel scene. Swift: `struct TodaySky`. */
+export interface TodaySky {
+  sky: SkyCondition;
+  dayPhase: DayPhase;
+  season: CampusSeason;
+}
+
 /** Where a window stands this month. Swift: `enum SeasonalStatus`. */
 export type SeasonalStatus = 'starting' | 'peak' | 'ending' | 'offSeason';
 

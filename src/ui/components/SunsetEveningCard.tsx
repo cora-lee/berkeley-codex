@@ -24,11 +24,11 @@ export interface SunsetEveningCardProps {
   avatar: GlyphArt;
   /** "sunset" */
   handle: string;
-  /** "Tonight · 4:52 pm", "Last night · 4:51 pm". */
+  /** "Tonight" or "Last night": the status line carries the time. */
   subtitle: string;
   /** Shows the Live tag while posting is open. */
   isLive: boolean;
-  /** e.g. "5 people posted so far. Open until 5:22 pm." */
+  /** e.g. "5 people posted · until 6 pm", "Next sunset at 4:52 pm". */
   statusLine: string;
   /** Everyone's photos, in the order they came in. Empty shows `emptyMessage` instead of the pager. */
   pages: SunsetCardPage[];
@@ -42,7 +42,8 @@ export interface SunsetEveningCardProps {
 
 /**
  * The daily sunset in the feed: one post that holds everyone's photo of the same evening, swiped through.
- * Swift: a `VStack` of `PostHeader`, a paging `TabView` of photos, the poster of the photo on screen, and a button.
+ * Swift: a `VStack` of `PostHeader`, a paging `TabView` of photos, the poster of the photo on screen, and a button,
+ * with `.overlay(DrawnRoundedRectangle().stroke())` like `PostCard`.
  */
 export function SunsetEveningCard({
   avatar,
@@ -62,56 +63,66 @@ export function SunsetEveningCard({
   const noop = () => {};
 
   return (
-    <VStack alignment="leading" spacing="none" frame={{ maxWidth: 'infinity' }}>
-      <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', vertical: 's' }}>
+    // Framed like a post so it sits apart from the feed, outlined in ink rather than the posts' rule: it's the day's shared post.
+    <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'xl', bottom: 'm' }}>
+      <VStack
+        alignment="leading"
+        spacing="m"
+        frame={{ maxWidth: 'infinity' }}
+        padding="m"
+        cornerRadius="xxl"
+        stroke={{ color: 'primary', width: 'regular' }}
+      >
         <PostHeader avatar={avatar} handle={handle} subtitle={subtitle} onOpen={onOpen} onMore={noop} />
-      </VStack>
 
-      {pages.length > 0 ? (
-        <PhotoPager pages={pages} selectedIndex={Math.min(index, pages.length - 1)} onSelect={setIndex} />
-      ) : (
-        <VStack padding="xl" background="secondaryBackground" frame={{ maxWidth: 'infinity' }}>
-          <Text style="subheadline" color="secondary" multilineTextAlignment="center">
-            {emptyMessage}
-          </Text>
-        </VStack>
-      )}
-
-      <VStack alignment="leading" spacing="xs" frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', top: 's', bottom: 'l' }}>
-        {pages.length > 1 && (
-          <HStack frame={{ maxWidth: 'infinity' }}>
-            <PageDots dots={pages.map((p) => ({ id: p.id, tone: 'good' }))} selectedIndex={Math.min(index, pages.length - 1)} />
-          </HStack>
-        )}
-        <HStack spacing="s" alignment="firstTextBaseline" frame={{ maxWidth: 'infinity' }}>
-          {isLive && <Chip title="Live" variant="filled" />}
-          {/* NATIVE: daily sunset reminder, a local notification 15 minutes before sunset — see NATIVE_TODO.md */}
-          <Text style="subheadline" weight="semibold" frame={{ maxWidth: 'infinity' }}>
-            {statusLine}
-          </Text>
-        </HStack>
-        {current && (
-          <>
-            <Text style="subheadline">
-              <b>@{current.authorHandle}</b> {current.place}
+        {pages.length > 0 ? (
+          <VStack frame={{ maxWidth: 'infinity' }} cornerRadius="l" clipped>
+            <PhotoPager pages={pages} selectedIndex={Math.min(index, pages.length - 1)} onSelect={setIndex} />
+          </VStack>
+        ) : (
+          <VStack padding="xl" background="secondaryBackground" cornerRadius="l" frame={{ maxWidth: 'infinity' }}>
+            <Text style="subheadline" color="secondary" multilineTextAlignment="center">
+              {emptyMessage}
             </Text>
-            {/* Attribution must stay visible; kept off the photo, as on other posts. */}
-            <Text style="caption2" color="tertiary" lineLimit={1} frame={{ maxWidth: 'infinity' }}>
-              {current.credit}
-            </Text>
-          </>
-        )}
-        {action && (
-          <VStack padding={{ top: 'xs' }} frame={{ maxWidth: 'infinity' }}>
-            <PillButton
-              title={action.title}
-              variant={action.isEnabled ? 'primary' : 'secondary'}
-              isEnabled={action.isEnabled}
-              fullWidth
-              onTap={onAction}
-            />
           </VStack>
         )}
+
+        <VStack alignment="leading" spacing="xs" frame={{ maxWidth: 'infinity' }}>
+          {pages.length > 1 && (
+            <HStack frame={{ maxWidth: 'infinity' }}>
+              <PageDots dots={pages.map((p) => ({ id: p.id, tone: 'good' }))} selectedIndex={Math.min(index, pages.length - 1)} />
+            </HStack>
+          )}
+          <HStack spacing="s" alignment="firstTextBaseline" frame={{ maxWidth: 'infinity' }}>
+            {isLive && <Chip title="Live" variant="filled" />}
+            {/* NATIVE: daily sunset reminder, a local notification 15 minutes before sunset — see NATIVE_TODO.md */}
+            <Text style="subheadline" weight="semibold" frame={{ maxWidth: 'infinity' }}>
+              {statusLine}
+            </Text>
+          </HStack>
+          {current && (
+            <>
+              <Text style="subheadline">
+                <b>@{current.authorHandle}</b> {current.place}
+              </Text>
+              {/* Attribution must stay visible; kept off the photo, as on other posts. */}
+              <Text style="caption2" color="tertiary" lineLimit={1} frame={{ maxWidth: 'infinity' }}>
+                {current.credit}
+              </Text>
+            </>
+          )}
+          {action && (
+            <VStack padding={{ top: 'xs' }} frame={{ maxWidth: 'infinity' }}>
+              <PillButton
+                title={action.title}
+                variant={action.isEnabled ? 'primary' : 'secondary'}
+                isEnabled={action.isEnabled}
+                fullWidth
+                onTap={onAction}
+              />
+            </VStack>
+          )}
+        </VStack>
       </VStack>
     </VStack>
   );

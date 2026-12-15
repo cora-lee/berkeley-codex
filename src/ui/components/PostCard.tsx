@@ -39,58 +39,66 @@ export interface PostCardProps {
   onRevealPhoto: () => void;
 }
 
-/** An Instagram-style post: header, edge-to-edge square photo, actions, likes, caption, field lines. */
+/**
+ * Figma "Post": a drawn card holding the header, the photo inset with rounded corners (true colour, never tinted),
+ * then actions, likes, caption and field lines. Swift: a `VStack` with `.overlay(DrawnRoundedRectangle().stroke())`.
+ */
 export function PostCard(props: PostCardProps) {
   const noop = () => {};
   return (
-    <VStack alignment="leading" spacing="none" frame={{ maxWidth: 'infinity' }}>
-      <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', vertical: 's' }}>
+    <VStack frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'xl', bottom: 'm' }}>
+      <VStack
+        alignment="leading"
+        spacing="m"
+        frame={{ maxWidth: 'infinity' }}
+        padding="m"
+        cornerRadius="xxl"
+        stroke={{ color: 'separator', width: 'regular' }}
+      >
         <PostHeader avatar={props.avatar} handle={props.handle} subtitle={props.location} onOpen={props.onOpen} onMore={noop} />
-      </VStack>
-      <PostPhoto
-        photo={props.photo}
-        subjectName={props.subjectName}
-        subjectTint={props.tint}
-        tags={props.tags}
-        tagStyle={props.tagStyle}
-        onOpen={props.onOpen}
-        onOpenTag={props.onOpenTag}
-        onDoubleTap={props.onDoubleTapLike}
-        coverMessage={props.coverMessage}
-        onReveal={props.onRevealPhoto}
-      />
-      <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }} padding={{ horizontal: 'm', top: 's', bottom: 'l' }}>
-        <PostActionBar
-          isLiked={props.isLiked}
-          isBookmarked={props.isBookmarked}
-          onLike={props.onLike}
-          onComment={noop}
-          onShare={noop}
-          onBookmark={props.onBookmark}
+        <PostPhoto
+          photo={props.photo}
+          subjectName={props.subjectName}
+          subjectTint={props.tint}
+          tags={props.tags}
+          tagStyle={props.tagStyle}
+          onOpen={props.onOpen}
+          onOpenTag={props.onOpenTag}
+          onDoubleTap={props.onDoubleTapLike}
+          coverMessage={props.coverMessage}
+          onReveal={props.onRevealPhoto}
         />
-        <Text style="subheadline" weight="semibold">
-          {props.likesLine}
-        </Text>
-        <HStack spacing="xxs" alignment="firstTextBaseline">
-          <Text style="subheadline">
-            <b>@{props.author}</b>
-            {props.caption !== null && ` ${props.caption}`}
+        <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }}>
+          <PostActionBar
+            isLiked={props.isLiked}
+            isBookmarked={props.isBookmarked}
+            onLike={props.onLike}
+            onComment={noop}
+            onShare={noop}
+            onBookmark={props.onBookmark}
+          />
+          <Text style="caption">{props.likesLine}</Text>
+          <HStack spacing="xxs" alignment="firstTextBaseline">
+            <Text style="body">
+              <b>@{props.author}</b>
+              {props.caption !== null && ` ${props.caption}`}
+            </Text>
+          </HStack>
+          {props.fieldLines.map((line) => (
+            <Text key={line} style="body" color="secondary">
+              {line}
+            </Text>
+          ))}
+          <Text style="caption" color="secondary">
+            {props.postedAgo}
           </Text>
-        </HStack>
-        {props.fieldLines.map((line) => (
-          <Text key={line} style="subheadline" color="secondary">
-            {line}
-          </Text>
-        ))}
-        <Text style="caption" color="secondary">
-          {props.postedAgo}
-        </Text>
-        {/* Creative Commons attribution, which must stay visible; kept off the photo. */}
-        {props.photo.kind === 'remote' && (
-          <Text style="caption2" color="tertiary" lineLimit={1} frame={{ maxWidth: 'infinity' }}>
-            {props.photo.credit}
-          </Text>
-        )}
+          {/* Creative Commons attribution, which must stay visible; kept off the photo. */}
+          {props.photo.kind === 'remote' && (
+            <Text style="caption2" color="tertiary" lineLimit={1} frame={{ maxWidth: 'infinity' }}>
+              {props.photo.credit}
+            </Text>
+          )}
+        </VStack>
       </VStack>
     </VStack>
   );

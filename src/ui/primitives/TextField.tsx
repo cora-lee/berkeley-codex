@@ -1,5 +1,5 @@
 import type { MotionStyle } from 'framer-motion';
-import { fontFamily, fontWeights, textStyles, type TextStyleToken } from '../tokens';
+import { fontFamilies, fontWeightFor, textStyles, type TextStyleToken } from '../tokens';
 import { colorVar } from '../theme';
 import { resolveModifiers, useAxis, type ViewModifiers } from './modifiers';
 
@@ -37,10 +37,11 @@ export function TextField({
   const parentAxis = useAxis();
   const textStyle = textStyles[style];
   const css = {
-    fontFamily,
+    fontFamily: fontFamilies[textStyle.design],
     fontSize: textStyle.size,
+    letterSpacing: `${textStyle.tracking ?? 0}em`,
     lineHeight: textStyle.lineHeight === 'normal' ? 'normal' : `${textStyle.lineHeight}px`,
-    fontWeight: fontWeights[textStyle.weight],
+    fontWeight: fontWeightFor(textStyle.design, textStyle.weight),
     color: colorVar('primary'),
     caretColor: colorVar('accent'),
     background: 'transparent',

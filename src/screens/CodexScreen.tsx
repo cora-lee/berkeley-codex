@@ -20,7 +20,12 @@ export function CodexScreen() {
   const { state, actions } = useCodexViewModel();
 
   return (
-    <TopBarScrollView title={state.title} actionTitle="Camera" actionIcon="iconCamera" onAction={actions.openCamera}>
+    <TopBarScrollView
+      title={state.title}
+      secondaryIcon="iconSettings"
+      secondaryLabel="Settings"
+      onSecondary={actions.openSettings}
+    >
       <VStack alignment="leading" spacing="none" padding={{ top: 's' }}>
         <TopBarSpacer />
         <VStack alignment="leading" padding={{ horizontal: 'xl' }} frame={{ maxWidth: 'infinity' }}>

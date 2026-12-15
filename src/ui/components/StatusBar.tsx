@@ -6,12 +6,12 @@ import { HStack, Image, Spacer, Text } from '../primitives';
 export function StatusBar({ time = '9:41' }: { time?: string }) {
   return (
     <HStack frame={{ maxWidth: 'infinity' }} padding={{ top: 'l', leading: 'xxxl', trailing: 'xxl' }} allowsHitTesting={false}>
-      <Text style="body" weight="light">
+      <Text style="callout" weight="semibold">
         {time}
       </Text>
       <Spacer />
       <HStack spacing="s">
-        <Text style="footnote">5G</Text>
+        <Text style="caption">5g</Text>
         <Image name="battery" />
       </HStack>
     </HStack>
