@@ -75,7 +75,6 @@ function sunsetPages(evening: SunsetEvening): SunsetCardPage[] {
     description: `Sunset by @${p.authorHandle}, ${p.place}`,
     authorHandle: p.authorHandle,
     place: p.place,
-    credit: p.photo.kind === 'remote' ? p.photo.credit : '',
   }));
 }
 

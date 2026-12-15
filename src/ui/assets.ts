@@ -1,21 +1,18 @@
 // Asset catalog. Each entry maps 1:1 to an Xcode asset (Assets.xcassets/<name>).
-// `template: true` = monochrome art rendered with `.renderingMode(.template)` so it follows the color scheme.
+// `template: true` = monochrome art rendered with `.renderingMode(.template)` so it takes its tint from a color token.
 
 export interface AssetDescriptor {
   src: string;
   width: number;
   height: number;
   template: boolean;
-  /** Black/white dither art that needs a dark-appearance variant. */
-  invertsInDark: boolean;
 }
 
-const asset = (file: string, width: number, height: number, template = false, invertsInDark = false): AssetDescriptor => ({
+const asset = (file: string, width: number, height: number, template = false): AssetDescriptor => ({
   src: `${import.meta.env.BASE_URL}assets/${file}`,
   width,
   height,
   template,
-  invertsInDark,
 });
 
 export const assets = {
@@ -54,16 +51,16 @@ export const assets = {
   /** Opens Settings from the profile. SF Symbol stand-in: `gearshape`. */
   iconSettings: asset('icon-settings.svg', 20, 20, true),
 
-  skyPixels: asset('sky-pixels.svg', 393, 140, false, true),
-  groundDither: asset('ground-dither.svg', 345, 350, false, true),
-  pixelClouds: asset('pixel-clouds.svg', 345, 350, false, true),
+  skyPixels: asset('sky-pixels.svg', 393, 140),
+  groundDither: asset('ground-dither.svg', 345, 350),
+  pixelClouds: asset('pixel-clouds.svg', 345, 350),
   illustrationOak: asset('illustration-oak.svg', 130, 173, true),
 
   ditherPlantOakSmall: asset('dither-plant-oak-small.svg', 16, 21.3333, true),
   ditherPlantPoppySmall: asset('dither-plant-poppy-small.svg', 16, 21.3333, true),
   ditherPlantOak: asset('dither-plant-oak.svg', 30, 40, true),
   ditherPlantPalm: asset('dither-plant-palm.svg', 90, 120, true),
-  ditherFill: asset('dither-fill-analysis.svg', 214, 6, false, true),
+  ditherFill: asset('dither-fill-analysis.svg', 214, 6),
 
   stitchGround: asset('stitch-ground.svg', 54, 64),
   stitchPlantOak: asset('stitch-plant-oak.svg', 32, 42.7),
@@ -186,6 +183,11 @@ export const assets = {
 
   haloDither: asset('halo-dither.svg', 250, 250, true),
   resultRing: asset('result-ring.png', 184, 184),
+  /**
+   * EXPLORATION (quests on the map): the hand-painted campus map from Figma "MAP VIEW" ("image 6"), cropped to the map.
+   * Not to survey scale: place things on it with `toArtPoint` in src/logic/illustratedMap.ts.
+   */
+  campusIllustration: asset('campus-illustrated.jpg', 1404, 823),
 } satisfies Record<string, AssetDescriptor>;
 
 export type AssetName = keyof typeof assets;

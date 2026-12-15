@@ -1,5 +1,5 @@
 import { useAppStore } from './AppStore';
-import { makeEventDetailRoute, makePlantDetailRoute, makeQuestDetailRoute, makeSettingsRoute } from './useRootViewModel';
+import { makeAnimalDetailRoute, makeEventDetailRoute, makePlantDetailRoute, makeQuestDetailRoute, makeSettingsRoute } from './useRootViewModel';
 import { badgeShelf, formatShelfCaption } from '../logic/quests';
 import type { BadgeShelfItemData } from '../ui/components/BadgeShelf';
 import { eventRow, type EventRowState } from './useEventsViewModel';
@@ -172,21 +172,14 @@ export function useCodexViewModel() {
       openSettings: () => dispatch({ type: 'push', route: makeSettingsRoute() }),
       cycleSort: () => dispatch({ type: 'setSort', sort: nextSort(state.codexSort) }),
       selectSection: (next: ProfileSection) => dispatch({ type: 'setProfileSection', section: next }),
-      // Collected entries open as a collection card; undiscovered plants go to their entry, undiscovered animals do nothing yet.
+      // Every plant opens its entry; animals open theirs once collected, and undiscovered ones do nothing yet.
       openEntry: (targetId: string) => {
         if (section === 'animals') {
           const item = animals.find((a) => a.animal.id === targetId);
-          if (item && item.entry.status === 'collected' && item.animal.glyph) {
-            dispatch({ type: 'presentCard', card: { kingdom: 'animals', id: targetId } });
-          }
+          if (item && item.entry.status === 'collected') dispatch({ type: 'push', route: makeAnimalDetailRoute(targetId) });
           return;
         }
-        const isCollected = state.codex.some((e) => e.speciesId === targetId && e.status === 'collected');
-        dispatch(
-          isCollected
-            ? { type: 'presentCard', card: { kingdom: 'plants', id: targetId } }
-            : { type: 'push', route: makePlantDetailRoute(targetId) },
-        );
+        dispatch({ type: 'push', route: makePlantDetailRoute(targetId) });
       },
       /** A request from the map opens the map on its pin; one sent from the camera opens the plant. */
       openMaintenance: (destination: MaintenanceDestination) =>

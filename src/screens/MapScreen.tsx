@@ -1,22 +1,24 @@
 import { AnimatePresence } from 'framer-motion';
 import { spring } from '../ui/motion';
-import { lazy, Suspense, useRef } from 'react';
+import { useRef } from 'react';
 import { readImageFiles } from '../platform/camera';
-import { SafeAreaInset, Text, VStack, ZStack } from '../ui/primitives';
-import { metrics, spacing } from '../ui/tokens';
+import { HStack, SafeAreaInset, Spacer, VStack, ZStack } from '../ui/primitives';
 import { ScreenHeader } from '../ui/components/ScreenHeader';
 import type { MapAnnotation } from '../ui/components/useMapCamera';
-import { CampusMapCanvas } from '../ui/components/CampusMapCanvas';
 import { MapSpeciesPin } from '../ui/components/MapSpeciesPin';
 import { MapMysteryPin } from '../ui/components/MapMysteryPin';
 import { MapClusterPin } from '../ui/components/MapClusterPin';
-import { UserLocationDot } from '../ui/components/UserLocationDot';
 import { MapZoomControl } from '../ui/components/MapZoomControl';
 import { NearestPlantCard } from '../ui/components/NearestPlantCard';
 import { Chip } from '../ui/components/Chip';
 import { PillButton } from '../ui/components/PillButton';
 import { MapReportPin } from '../ui/components/MapReportPin';
-import { QuestSpotPin } from '../ui/components/QuestSpotPin';
+import { QuestTrailPin } from '../ui/components/QuestTrailPin';
+import { QuestPhotoPin } from '../ui/components/QuestPhotoPin';
+import { QuestBadgePin } from '../ui/components/QuestBadgePin';
+import { QuestOfferCard } from '../ui/components/QuestOfferCard';
+import { MapInkYouDot } from '../ui/components/MapInkYouDot';
+import { PaintedCampusMap } from '../ui/components/PaintedCampusMap';
 import { QuestSpotCard } from '../ui/components/QuestSpotCard';
 import { SiteReportCard } from '../ui/components/SiteReportCard';
 import { SiteIssueCard } from '../ui/components/SiteIssueCard';
@@ -25,11 +27,9 @@ import { WeatherAlertBanner } from '../ui/components/WeatherAlertBanner';
 import { useMapViewModel } from '../viewmodels/useMapViewModel';
 
 /**
- * Figma: "MAP VIEW" (Wireframes › Section 3 — Dithered). A 3D campus with plant pins and the nearest find.
- * Swift: `Map(position:) { Annotation… UserAnnotation() }` with overlays for zoom and the card.
+ * Figma: "MAP VIEW". The painted campus with plant pins, the quests layer and the nearest find.
+ * Swift: the painting in a `ZStack` with annotations placed by the geo→art fit, plus overlays for zoom and the card.
  */
-// three.js is only needed once the map is on screen; keep it out of the first bundle.
-const CampusMapScene = lazy(() => import('../ui/components/CampusMapScene').then((m) => ({ default: m.CampusMapScene })));
 
 export function MapScreen() {
   const { state, actions } = useMapViewModel();
@@ -65,14 +65,14 @@ export function MapScreen() {
             title={pin.title}
             showsTitle={state.showsPinTitles}
             isSelected={pin.id === state.selectedId}
-            hasOpenRequest={pin.hasOpenRequest}
+            requestTag={pin.requestTag}
             onTap={() => actions.selectPin(pin.id)}
           />
         ) : (
           <MapMysteryPin
             label={pin.kingdom === 'animals' ? 'Undiscovered animal' : 'Undiscovered plant'}
             isSelected={pin.id === state.selectedId}
-            hasOpenRequest={pin.hasOpenRequest}
+            requestTag={pin.requestTag}
             onTap={() => actions.selectPin(pin.id)}
           />
         ),
@@ -103,16 +103,35 @@ export function MapScreen() {
         />
       ),
     })),
+    // The quests layer: each quest on offer as its badge, in the middle of its route.
+    ...state.questBadgePins.map((pin): MapAnnotation => ({
+      id: pin.id,
+      position: pin.position,
+      anchor: 'center',
+      zPriority: 'max',
+      content: (
+        <QuestBadgePin
+          theme={pin.theme}
+          caption={pin.caption}
+          isSelected={pin.isDyed}
+          accessibilityLabel={pin.accessibilityLabel}
+          onTap={() => actions.selectQuest(pin.questId)}
+        />
+      ),
+    })),
+    // The picked quest: your photos pinned where you took them, ink dots for the spots still to find.
     ...state.questPins.map((pin): MapAnnotation => ({
       id: pin.id,
       position: pin.position,
       anchor: 'center',
-      content: (
-        <QuestSpotPin
+      zPriority: 'max',
+      content: pin.photoUrl ? (
+        <QuestPhotoPin number={pin.number} photoUrl={pin.photoUrl} description={pin.accessibilityLabel} onTap={() => actions.selectQuestSpot(pin.id)} />
+      ) : (
+        <QuestTrailPin
           number={pin.number}
-          tint={pin.tint}
-          isDone={pin.isDone}
-          isSelected={pin.id === state.selectedId}
+          state={pin.state}
+          tint="ink"
           accessibilityLabel={pin.accessibilityLabel}
           onTap={() => actions.selectQuestSpot(pin.id)}
         />
@@ -121,22 +140,8 @@ export function MapScreen() {
     ...(state.reportSpotPin
       ? [{ id: 'reportSpot', position: state.reportSpotPin, anchor: 'center', content: <MapReportPin label="Report spot" /> } satisfies MapAnnotation]
       : []),
-    { id: 'user', position: state.user, anchor: 'center', content: <UserLocationDot /> },
+    { id: 'user', position: state.user, anchor: 'center', content: <MapInkYouDot /> },
   ];
-
-  // Building names keep clear of the controls along the top and the card along the bottom.
-  const labelInsets = {
-    top: spacing.l + metrics.zoomControlHeight,
-    bottom: state.report
-      ? state.report.step === 'placing'
-        ? metrics.mapCardClearance
-        : metrics.mapReportClearance
-      : state.issue
-        ? metrics.mapIssueClearance
-        : state.card || state.questCard
-          ? metrics.mapCardClearance
-          : metrics.mapReportButtonClearance,
-  };
 
   return (
     <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
@@ -146,6 +151,14 @@ export function MapScreen() {
         {state.alert && (
           <WeatherAlertBanner tone={state.alert.response} title={state.alert.title} body={state.alert.body} source={state.alert.source} />
         )}
+        {/* Layer chips: which pins and routes show. Swift: toggle-style `Button`s in an `HStack` above the `Map`. */}
+        <HStack spacing="xs" frame={{ maxWidth: 'infinity' }}>
+          <Chip title="plants" variant={state.showsPlants ? 'filled' : 'outline'} onTap={() => actions.toggleKingdom('plants')} />
+          <Chip title="animals" variant={state.showsAnimals ? 'filled' : 'outline'} onTap={() => actions.toggleKingdom('animals')} />
+          <Chip title="quests" variant={state.showsQuests ? 'filled' : 'outline'} onTap={actions.toggleQuests} />
+          <Chip title="maintenance" variant={state.showsMaintenance ? 'filled' : 'outline'} onTap={actions.toggleMaintenance} />
+          <Spacer />
+        </HStack>
         <ZStack
           frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
           background="mapGround"
@@ -153,44 +166,15 @@ export function MapScreen() {
           stroke={{ width: 'hairline' }}
           clipped
         >
-          {state.modelState.status === 'ready' ? (
-            state.mapStyle === 'dotMatrix' || state.mapStyle === 'crossStitch' || state.mapStyle === 'illustrated' ? (
-              state.mapStyle !== 'illustrated' && !state.raster ? (
-                <MapStatus text="Stitching campus…" />
-              ) : (
-                <CampusMapCanvas
-                  model={state.modelState.model}
-                  raster={state.raster}
-                  rendering={state.mapStyle}
-                  camera={state.camera}
-                  isCameraAnimated={state.isCameraAnimated}
-                  annotations={annotations}
-                  labels={state.labels}
-                  labelInsets={labelInsets}
-                  hazardAreas={state.hazardAreas}
-                  onCameraChange={actions.setCamera}
-                  onBackgroundTap={actions.clearSelection}
-                />
-              )
-            ) : (
-              <Suspense fallback={<MapStatus text="LOADING CAMPUS…" />}>
-                <CampusMapScene
-                  model={state.modelState.model}
-                  rendering={state.mapStyle === 'pixel3D' ? 'pixel' : state.mapStyle === 'inkDither' ? 'inkDither' : 'realistic'}
-                  camera={state.camera}
-                  isCameraAnimated={state.isCameraAnimated}
-                  annotations={annotations}
-                  labels={state.labels}
-                  labelInsets={labelInsets}
-                  hazardAreas={state.hazardAreas}
-                  onCameraChange={actions.setCamera}
-                  onBackgroundTap={actions.clearSelection}
-                />
-              </Suspense>
-            )
-          ) : (
-            <MapStatus text={state.modelState.status === 'loading' ? 'Loading campus…' : 'Campus map unavailable'} />
-          )}
+          <PaintedCampusMap
+            camera={state.camera}
+            isCameraAnimated={state.isCameraAnimated}
+            annotations={annotations}
+            routes={state.questRoutes}
+            hazardAreas={state.hazardAreas}
+            onCameraChange={actions.setCamera}
+            onBackgroundTap={actions.clearSelection}
+          />
           {/* The stroke sits above the scene so the rounded edge stays crisp. */}
           <VStack
             frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }}
@@ -198,12 +182,6 @@ export function MapScreen() {
             stroke={{ width: 'hairline' }}
             allowsHitTesting={false}
           />
-          <ZStack alignment="topLeading" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
-            <VStack alignment="leading" spacing="xs" padding={{ top: 'l', leading: 'm' }}>
-              {/* EXPLORATION: map style switcher. Remove once a style is chosen. */}
-              <Chip title={state.mapStyleLabel} size="mini" onTap={actions.cycleMapStyle} />
-            </VStack>
-          </ZStack>
           <ZStack alignment="topTrailing" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} allowsHitTesting={false}>
             <VStack padding={{ top: 'l', trailing: 'm' }}>
               <MapZoomControl onZoomIn={actions.zoomIn} onZoomOut={actions.zoomOut} />
@@ -234,12 +212,15 @@ export function MapScreen() {
                     isSpotPinned={state.report.isSpotPinned}
                     canChangeSpot={state.report.canChangeSpot}
                     problems={state.report.problems}
+                    note={state.report.note}
+                    noteMaxLength={state.report.noteMaxLength}
                     recipient={state.report.recipient}
                     canSend={state.report.canSend}
                     photoUrls={state.report.photoUrls}
                     canAddPhoto={state.report.canAddPhoto}
                     sentSummary={state.report.sentSummary}
                     onToggle={actions.toggleReportProblem}
+                    onNoteChange={actions.setReportNote}
                     onChangeSpot={actions.changeReportSpot}
                     onConfirmSpot={actions.confirmReportSpot}
                     onCancelSpot={actions.cancelReportSpot}
@@ -304,6 +285,28 @@ export function MapScreen() {
                   />
                 </VStack>
               )}
+              {state.questOffer && (
+                <VStack
+                  key={state.questOffer.questId}
+                  frame={{ maxWidth: 'infinity' }}
+                  padding={{ horizontal: 'm', bottom: 'xl' }}
+                  initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1, transition: spring('reveal') }}
+                  exit={{ opacity: 0, y: 10, scale: 0.98, transition: spring('snappy') }}
+                >
+                  <QuestOfferCard
+                    theme={state.questOffer.theme}
+                    isEarned={state.questOffer.isEarned}
+                    eyebrow={state.questOffer.eyebrow}
+                    title={state.questOffer.title}
+                    summary={state.questOffer.summary}
+                    routeLine={state.questOffer.routeLine}
+                    primaryTitle={state.questOffer.primaryTitle}
+                    onPrimary={actions.continueSelectedQuest}
+                    onDetails={actions.openSelectedQuestDetails}
+                  />
+                </VStack>
+              )}
               {state.issue && (
                 <VStack
                   key={state.issue.reportId}
@@ -316,6 +319,7 @@ export function MapScreen() {
                   <SiteIssueCard
                     eyebrow={state.issue.eyebrow}
                     title={state.issue.title}
+                    note={state.issue.note}
                     subtitle={state.issue.subtitle}
                     footnote={state.issue.footnote}
                     photoUrl={state.issue.photoUrl}
@@ -345,13 +349,5 @@ export function MapScreen() {
       {/* NATIVE: PhotosPicker / camera for report photos — see NATIVE_TODO.md. */}
       <input ref={photoInput} type="file" accept="image/*" multiple hidden onChange={() => void onPhotosPicked()} />
     </VStack>
-  );
-}
-
-function MapStatus({ text }: { text: string }) {
-  return (
-    <Text style="caption" tracking="label" color="secondary">
-      {text}
-    </Text>
   );
 }

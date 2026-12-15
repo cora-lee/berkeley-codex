@@ -1,5 +1,6 @@
 import { HStack, Text, VStack } from '../primitives';
 import type { ColorToken } from '../tokens';
+import { StatusMark, type StatusMarkSymbol } from './StatusMark';
 
 /** Swift: `enum PlantStatusTone { case invasive, native, introduced }` */
 export type PlantStatusTone = 'invasive' | 'native' | 'introduced';
@@ -15,10 +16,10 @@ export interface PlantStatusCardProps {
   source?: string;
 }
 
-const palette: Record<PlantStatusTone, { tint: ColorToken; fill: ColorToken; mark: string }> = {
-  invasive: { tint: 'invasive', fill: 'invasiveBackground', mark: '!' },
-  native: { tint: 'botanical', fill: 'botanicalBackground', mark: '✓' },
-  introduced: { tint: 'secondary', fill: 'surface', mark: 'i' },
+const palette: Record<PlantStatusTone, { tint: ColorToken; fill: ColorToken; mark: StatusMarkSymbol }> = {
+  invasive: { tint: 'invasive', fill: 'invasiveBackground', mark: 'exclamation' },
+  native: { tint: 'botanical', fill: 'botanicalBackground', mark: 'check' },
+  introduced: { tint: 'secondary', fill: 'surface', mark: 'info' },
 };
 
 /** Is it native, introduced, or invasive — the first thing a student should know about a plant. */
@@ -34,11 +35,7 @@ export function PlantStatusCard({ tone, title, body, action, source }: PlantStat
       cornerRadius="l"
       stroke={{ color: colors.tint, width: tone === 'invasive' ? 'emphasis' : 'hairline' }}
     >
-      <VStack frame={{ width: 'icon', height: 'icon' }} background={colors.tint} cornerRadius="full">
-        <Text style="caption" weight="regular" color="onAccent" frame={{ maxWidth: 'infinity' }} multilineTextAlignment="center">
-          {colors.mark}
-        </Text>
-      </VStack>
+      <StatusMark symbol={colors.mark} tint={colors.tint} />
       <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }}>
         <Text style="subheadline" weight="semibold" color={colors.tint}>
           {title}

@@ -117,7 +117,7 @@ export function useAnimalDetailViewModel(animalId: string) {
       /** The presented month, ringed on the calendar tab. */
       currentMonth: calendarDay(state.demoTimeline.dayOfYear).month,
       // Where it's been seen lives in the profile's map tab now, so the button is the card or the camera.
-      primaryTitle: isCollected && animal?.glyph ? 'View card' : 'Open camera',
+      primaryTitle: 'Open camera',
     },
     actions: {
       back: () => dispatch({ type: 'pop' }),
@@ -131,10 +131,7 @@ export function useAnimalDetailViewModel(animalId: string) {
           photo: { url: photo.mediumUrl, placeholderUrl: photo.smallUrl, description: animal.commonName },
         });
       },
-      primary: () =>
-        isCollected && animal?.glyph
-          ? dispatch({ type: 'presentCard', card: { kingdom: 'animals', id: animalId } })
-          : dispatch({ type: 'presentCamera' }),
+      primary: () => dispatch({ type: 'presentCamera' }),
     },
   };
 }

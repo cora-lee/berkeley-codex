@@ -45,32 +45,6 @@ export interface CampusModel {
 }
 
 /**
- * How the campus is drawn. EXPLORATION: pixel-style alternatives to the realistic 3D map; keep one, drop the rest.
- * Swift: `enum CampusMapStyle: CaseIterable`.
- */
-export type CampusMapStyle = 'realistic' | 'pixel3D' | 'inkDither' | 'dotMatrix' | 'crossStitch' | 'illustrated';
-
-/** What fills one square of the campus grid. Swift: `enum CampusTileKind: UInt8`. */
-export type CampusTileKind = 'ground' | 'lawn' | 'woods' | 'water' | 'walkway' | 'road' | 'building';
-
-/**
- * The campus sampled onto a square grid, for the flat pixel styles.
- * Row 0 is the southern edge; `tiles[row * columns + column]`.
- * Swift: `struct CampusRaster { let cellSize: Double; let origin: MapPoint; let columns, rows: Int; let tiles: [CampusTileKind]; let heights: [Double] }`
- */
-export interface CampusRaster {
-  /** Meters per tile side. */
-  cellSize: number;
-  /** South-west corner of tile (0, 0). */
-  origin: MapPoint;
-  columns: number;
-  rows: number;
-  tiles: CampusTileKind[];
-  /** Roof height in meters for building tiles, 0 elsewhere. */
-  heights: number[];
-}
-
-/**
  * A building name drawn on the map. Labels are ranked once; which ones show is decided per frame by collision.
  * Swift: `struct CampusLabel: Identifiable`.
  */

@@ -10,6 +10,8 @@ export interface CareReport {
   speciesId: string;
   place: string;
   conditions: CareCondition[];
+  /** What the student typed, in their own words; "" when they only picked conditions. */
+  note: string;
   /** Who the report goes to, e.g. "UC Berkeley Facilities Services · Grounds". */
   recipient: string;
   status: CareReportStatus;

@@ -1,5 +1,5 @@
 import type { CampusLabel, CampusModel, MapPoint } from '../models/CampusMap';
-import { polygonArea, polygonContains, segments } from './campusRaster';
+import { polygonArea, polygonContains, segments } from './campusGeometry';
 
 // ─── Which buildings get a name ──────────────────────────────────────────────
 

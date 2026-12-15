@@ -92,12 +92,6 @@ export function PostCard(props: PostCardProps) {
           <Text style="caption" color="secondary">
             {props.postedAgo}
           </Text>
-          {/* Creative Commons attribution, which must stay visible; kept off the photo. */}
-          {props.photo.kind === 'remote' && (
-            <Text style="caption2" color="tertiary" lineLimit={1} frame={{ maxWidth: 'infinity' }}>
-              {props.photo.credit}
-            </Text>
-          )}
         </VStack>
       </VStack>
     </VStack>

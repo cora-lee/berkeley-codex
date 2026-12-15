@@ -67,7 +67,7 @@ export const headlineScenarios: HeadlineScenario[] = [
     id: 'drizzle-night',
     when: { sky: ['drizzle'], dayPhase: ['night'] },
     names: RAIN_ANIMALS,
-    line: 'Drizzle after dark: prime time for the {names}.',
+    line: 'Drizzle after dark is prime time for the {names}.',
   },
   {
     id: 'wet-dusk',

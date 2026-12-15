@@ -1,5 +1,6 @@
 import { HStack, Text, VStack } from '../primitives';
 import type { ColorToken } from '../tokens';
+import { StatusMark, type StatusMarkSymbol } from './StatusMark';
 
 /** Swift: `enum AlertBannerTone { case stayIn, caution, allClear }` */
 export type AlertBannerTone = 'stayIn' | 'caution' | 'allClear';
@@ -14,10 +15,10 @@ export interface WeatherAlertBannerProps {
   source: string;
 }
 
-const palette: Record<AlertBannerTone, { tint: ColorToken; fill: ColorToken; mark: string }> = {
-  stayIn: { tint: 'alertSevere', fill: 'alertSevereBackground', mark: '!' },
-  caution: { tint: 'alertCaution', fill: 'alertCautionBackground', mark: '!' },
-  allClear: { tint: 'botanical', fill: 'botanicalBackground', mark: '✓' },
+const palette: Record<AlertBannerTone, { tint: ColorToken; fill: ColorToken; mark: StatusMarkSymbol }> = {
+  stayIn: { tint: 'alertSevere', fill: 'alertSevereBackground', mark: 'exclamation' },
+  caution: { tint: 'alertCaution', fill: 'alertCautionBackground', mark: 'exclamation' },
+  allClear: { tint: 'botanical', fill: 'botanicalBackground', mark: 'check' },
 };
 
 /**
@@ -39,11 +40,7 @@ export function WeatherAlertBanner({ tone, title, body, source }: WeatherAlertBa
       stroke={{ color: colors.tint, width: tone === 'stayIn' ? 'emphasis' : 'hairline' }}
       accessibilityLabel={`${title}. ${body}`}
     >
-      <VStack frame={{ width: 'icon', height: 'icon' }} background={colors.tint} cornerRadius="full">
-        <Text style="caption" weight="semibold" color="onAccent" frame={{ maxWidth: 'infinity' }} multilineTextAlignment="center">
-          {colors.mark}
-        </Text>
-      </VStack>
+      <StatusMark symbol={colors.mark} tint={colors.tint} />
       <VStack alignment="leading" spacing="xxs" frame={{ maxWidth: 'infinity' }}>
         <Text style="subheadline" weight="semibold" color={colors.tint}>
           {title}

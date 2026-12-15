@@ -28,7 +28,7 @@ This is a **React prototype of a future native iOS app**. The final app will be 
 - Typography uses SF-style text styles only: `largeTitle`, `title`, `title2`, `title3`, `headline`, `body`, `callout`, `subheadline`, `footnote`, `caption`, `caption2`.
 - Colors use semantic names: `primary`, `secondary`, `tertiary`, `background`, `secondaryBackground`, `accent`, `separator`, `destructive`.
 - Spacing and corner radii come from the tokens file (`src/ui/tokens.ts`), which is the single source of truth and will later be used to generate Swift equivalents.
-- Support light and dark mode through tokens from the start.
+- The app is light only (ink on paper); there is no dark mode. Colours still come only from tokens.
 
 ### 5. Data models that port to Swift structs
 - Strict TypeScript. No `any`, no untyped objects, no loose optional bags.

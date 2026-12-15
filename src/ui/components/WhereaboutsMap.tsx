@@ -49,7 +49,6 @@ export function WhereaboutsMap({ model, statusText, camera, isCameraAnimated, pi
         <Suspense fallback={<Status text="Loading campus…" />}>
           <CampusMapScene
             model={model}
-            rendering="realistic"
             camera={camera}
             isCameraAnimated={isCameraAnimated}
             annotations={annotations}

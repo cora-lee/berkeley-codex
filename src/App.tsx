@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { ColorScheme } from './ui/tokens';
-import { ColorSchemeScope, colorVar } from './ui/theme';
+import { ThemeScope, colorVar } from './ui/theme';
 import { PrototypeView } from './shell/PrototypeView';
 import { ComponentLibraryView } from './shell/ComponentLibraryView';
 import { ExplorationsView } from './shell/ExplorationsView';
@@ -10,20 +9,48 @@ import { Segmented } from './shell/ShellControls';
 
 type Page = 'landing' | 'prototype' | 'components' | 'explorations' | 'codex';
 
-/** `#/` is the public landing page; the prototype and its libraries live under `#/ui`. */
+/**
+ * `#/` is the public landing page. The prototype and the codex live under `#/ui`; the component library and the
+ * design explorations are a separate section under `#/design`.
+ */
 const PAGE_HASH: Record<Page, string> = {
   landing: '#/',
   prototype: '#/ui',
-  components: '#/ui/components',
-  explorations: '#/ui/explorations',
   codex: '#/ui/codex',
+  components: '#/design',
+  explorations: '#/design/explorations',
 };
 
-/** Links from before the move to `#/ui` still land on the same page. */
+type Section = 'ui' | 'design';
+
+/** Each section's header: its name and the pages it switches between. */
+const SECTIONS: Record<Section, { label: string; pages: { value: Page; label: string }[] }> = {
+  ui: {
+    label: 'FAWN · PROTOTYPE',
+    pages: [
+      { value: 'prototype', label: 'PROTOTYPE' },
+      { value: 'codex', label: 'CODEX' },
+    ],
+  },
+  design: {
+    label: 'FAWN · DESIGN',
+    pages: [
+      { value: 'components', label: 'COMPONENTS' },
+      { value: 'explorations', label: 'EXPLORATIONS' },
+    ],
+  },
+};
+
+const sectionOf = (page: Exclude<Page, 'landing'>): Section => (page === 'components' || page === 'explorations' ? 'design' : 'ui');
+
+/** Older links still land on the same page. */
 const LEGACY_HASH: Record<string, Page> = {
   '#/components': 'components',
   '#/explorations': 'explorations',
   '#/codex': 'codex',
+  '#/ui/components': 'components',
+  '#/ui/explorations': 'explorations',
+  '#/design/components': 'components',
 };
 
 const readPage = (): Page => {
@@ -37,11 +64,8 @@ const readPage = (): Page => {
   return match ?? 'landing';
 };
 
-const prefersDark = () => window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-
 export function App() {
   const [page, setPage] = useState<Page>(readPage);
-  const [scheme, setScheme] = useState<ColorScheme>(() => (prefersDark() ? 'dark' : 'light'));
 
   useEffect(() => {
     const onHash = () => setPage(readPage());
@@ -53,18 +77,20 @@ export function App() {
 
   if (page === 'landing') {
     return (
-      // Always ink on paper: the Figma guide's first rule is "blue on white", and it has no dark version yet.
-      <ColorSchemeScope scheme="light">
+      <ThemeScope>
         {/* Full-height column so the landing view's spacers can center it, like a SwiftUI root view. */}
         <div style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
           <LandingView />
         </div>
-      </ColorSchemeScope>
+      </ThemeScope>
     );
   }
 
+  const section = SECTIONS[sectionOf(page)];
+
   return (
-    <ColorSchemeScope scheme={scheme}>
+    // Light only: ink on paper, the Figma guide's first rule.
+    <ThemeScope>
       <div style={{ minHeight: '100%', background: colorVar('secondaryBackground'), color: colorVar('primary') }}>
         {!(isPhone && page === 'prototype') && (
           <header
@@ -79,27 +105,14 @@ export function App() {
               margin: '0 auto',
             }}
           >
-            <span style={{ fontSize: 11, fontWeight: 200, letterSpacing: '0.2em' }}>FAWN · PROTOTYPE</span>
+            <span style={{ fontSize: 11, fontWeight: 200, letterSpacing: '0.2em' }}>{section.label}</span>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <Segmented
-                options={[
-                  { value: 'prototype', label: 'PROTOTYPE' },
-                  { value: 'components', label: 'COMPONENTS' },
-                  { value: 'explorations', label: 'EXPLORATIONS' },
-                  { value: 'codex', label: 'CODEX' },
-                ]}
+                options={section.pages}
                 value={page}
                 onChange={(next) => {
                   window.location.hash = PAGE_HASH[next];
                 }}
-              />
-              <Segmented
-                options={[
-                  { value: 'light', label: 'LIGHT' },
-                  { value: 'dark', label: 'DARK' },
-                ]}
-                value={scheme}
-                onChange={setScheme}
               />
             </div>
           </header>
@@ -114,6 +127,6 @@ export function App() {
           <CodexLibraryView />
         )}
       </div>
-    </ColorSchemeScope>
+    </ThemeScope>
   );
 }

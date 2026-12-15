@@ -14,7 +14,6 @@ import { CodexScreen } from './CodexScreen';
 import { CameraScreen } from './CameraScreen';
 import { AnimalDetailScreen } from './AnimalDetailScreen';
 import { PlantDetailScreen } from './PlantDetailScreen';
-import { CollectibleCardScreen } from './CollectibleCardScreen';
 import { ProfilePhotoScreen } from './ProfilePhotoScreen';
 import { EventsScreen } from './EventsScreen';
 import { EventDetailScreen } from './EventDetailScreen';
@@ -124,7 +123,6 @@ export function RootView() {
           </motion.div>
         )}
       </AnimatePresence>
-      <CollectibleCardScreen />
       <ProfilePhotoScreen />
       <FullScreenCover isPresented={state.isCameraPresented}>
         <CameraScreen />

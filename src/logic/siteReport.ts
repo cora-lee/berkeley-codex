@@ -67,6 +67,7 @@ export function nearestPlace(point: MapPoint, labels: CampusLabel[]): string {
 export function makeSiteReport(
   id: string,
   problems: SiteProblem[],
+  note: string,
   position: MapPoint,
   place: string,
   locationSource: SiteLocationSource,
@@ -77,6 +78,7 @@ export function makeSiteReport(
   return {
     id,
     problems,
+    note: note.trim(),
     position,
     place,
     subject,
@@ -117,6 +119,33 @@ export function formatSitePlace(place: string): string {
 /** In the order the student picked them, e.g. "Dry soil · Wilting". */
 export function formatProblems(problems: SiteProblem[]): string {
   return problems.map((p) => problemLabels.get(p) ?? p).join(' · ');
+}
+
+/**
+ * The short tag on a plant or animal pin waiting on a request: its first problem, e.g. "fallen branch", or
+ * "needs care" when the student only typed a note.
+ */
+export function formatRequestTag(problems: SiteProblem[]): string {
+  const first = problems[0];
+  return (first ? (problemLabels.get(first) ?? first) : 'Needs care').toLowerCase();
+}
+
+/** Longest note a student can type on a request. */
+export const MAX_REQUEST_NOTE_LENGTH = 280;
+
+/** A request can go once a problem is picked or a few words are typed. */
+export function canSendRequest(pickedCount: number, note: string): boolean {
+  return pickedCount > 0 || note.trim().length > 0;
+}
+
+/** A request's title: the problems picked, or what the student typed when they picked none. */
+export function formatRequestTitle(problems: SiteProblem[], note: string): string {
+  return formatProblems(problems) || note.trim() || 'Maintenance request';
+}
+
+/** The typed note in quotes, for under the title; null when the note is the title or there is none. */
+export function formatRequestNote(pickedCount: number, note: string): string | null {
+  return pickedCount > 0 && note.trim() ? `“${note.trim()}”` : null;
 }
 
 /** The newest open request about this pin's plant or animal, if any. */

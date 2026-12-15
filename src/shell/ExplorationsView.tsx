@@ -24,49 +24,12 @@ import { TodayListCard } from '../ui/components/TodayListCard';
 import { TodayPhotoCard } from '../ui/components/TodayPhotoCard';
 import { SeasonalGoalCard } from '../ui/components/SeasonalGoalCard';
 import { Segmented, ShellButton } from './ShellControls';
+import { Board, Label, Phone } from './ExplorationChrome';
+import { QuestMapExplorations } from './QuestMapExplorations';
 
 /* ---------- dev chrome ---------- */
 
-const PANEL_HEIGHT = 600;
 const STYLE_PANEL_HEIGHT = 470;
-
-function Board({ title, question, children }: { title: string; question: string; children: ReactNode }) {
-  return (
-    <section style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 32 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <h2 style={{ margin: 0, fontSize: 11, fontWeight: 200, letterSpacing: '0.2em' }}>{title}</h2>
-        <span style={{ fontSize: 12, fontWeight: 300, color: colorVar('secondary'), maxWidth: 720, lineHeight: 1.5 }}>{question}</span>
-      </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'flex-start' }}>{children}</div>
-    </section>
-  );
-}
-
-/** A phone-width slice of a screen, so each concept is judged at real size. */
-function Phone({ label, note, height = PANEL_HEIGHT, children }: { label: string; note: string; height?: number; children: ReactNode }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: metrics.deviceWidth }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <span style={{ fontSize: 13, fontWeight: 400 }}>{label}</span>
-        <span style={{ fontSize: 11, fontWeight: 200, color: colorVar('secondary'), lineHeight: 1.5 }}>{note}</span>
-      </div>
-      <div
-        style={{
-          width: metrics.deviceWidth,
-          height,
-          borderRadius: 32,
-          outline: `1px solid ${colorVar('separator')}`,
-          overflow: 'hidden',
-          background: colorVar('background'),
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        {children}
-      </div>
-    </div>
-  );
-}
 
 /** Stands in for the feed posts under a header concept. */
 function MorePosts() {
@@ -106,10 +69,6 @@ function FeedSlice({ bleed = false, children }: { bleed?: boolean; children: Rea
       </VStack>
     </ScrollView>
   );
-}
-
-function Label({ children }: { children: ReactNode }) {
-  return <span style={{ fontSize: 10, fontWeight: 300, letterSpacing: '0.12em', color: colorVar('secondary') }}>{children}</span>;
 }
 
 /** Dev table: one row per weather combo, the line it gets, and the scenario that wrote it. */
@@ -449,6 +408,17 @@ export function ExplorationsView() {
   return (
     <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 16px 48px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span style={{ fontSize: 14, fontWeight: 300 }}>Quests on the map</span>
+        <p style={{ margin: 0, fontSize: 11, fontWeight: 200, color: colorVar('secondary'), maxWidth: 720, lineHeight: 1.6 }}>
+          Quests drawn on the hand-painted campus map from Figma (MAP VIEW, Ink Blue on Paper): how you find one, walk it,
+          arrive at a spot, and see the route on the quest's page. Pick a quest and how many spots are photographed; every
+          concept updates. The painting isn't to scale, so spot positions are fitted to the roads around campus and are
+          approximate. Your position is simulated (NATIVE: Core Location).
+        </p>
+      </div>
+      <QuestMapExplorations />
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 48 }}>
         <span style={{ fontSize: 14, fontWeight: 300 }}>Seasons &amp; conditions</span>
         <p style={{ margin: 0, fontSize: 11, fontWeight: 200, color: colorVar('secondary'), maxWidth: 720, lineHeight: 1.6 }}>
           What is in season on campus, and how today's weather and light change what is worth looking for. Seasons follow

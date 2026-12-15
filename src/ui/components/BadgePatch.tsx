@@ -21,7 +21,7 @@ export interface BadgePatchProps {
 
 /**
  * A quest badge as an embroidered patch: a dyed twill rim, a running stitch sewn around it, a cream field,
- * and the quest's stitch art in the middle. Every layer is tinted from tokens, so it follows light and dark mode.
+ * and the quest's stitch art in the middle. Every layer is tinted from tokens.
  * Swift: `ZStack { rim.foregroundStyle(tint); field; stitch.foregroundStyle(thread); Image(emblem) }`.
  */
 export function BadgePatch({ theme, size, isDyed, accessibilityLabel }: BadgePatchProps) {

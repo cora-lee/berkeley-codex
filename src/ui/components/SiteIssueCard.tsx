@@ -6,8 +6,10 @@ import { RaisedSurface } from './RaisedSurface';
 export interface SiteIssueCardProps {
   /** e.g. "Maintenance · 2h ago" */
   eyebrow: string;
-  /** What's wrong, e.g. "Litter · Flooding" */
+  /** What's wrong, e.g. "Litter · Flooding", or the student's own words when they picked no problems. */
   title: string;
+  /** The student's own words in quotes, when problems were picked as well; null hides it. */
+  note: string | null;
   /** e.g. "Near Sproul Plaza · 120 m" */
   subtitle: string;
   /** Who sent it and where it stands, e.g. "@sproul_sam · Grounds team has it" */
@@ -26,7 +28,7 @@ export interface SiteIssueCardProps {
  * The chosen answer is filled; tapping the other one changes it.
  * Swift: a card in `.safeAreaInset(edge: .bottom)` over the `Map`, with two buttons for the answer.
  */
-export function SiteIssueCard({ eyebrow, title, subtitle, footnote, photoUrl, answer, checksNote, onAnswer }: SiteIssueCardProps) {
+export function SiteIssueCard({ eyebrow, title, note, subtitle, footnote, photoUrl, answer, checksNote, onAnswer }: SiteIssueCardProps) {
   return (
     <RaisedSurface cornerRadius="l" elevation="raised" frame={{ maxWidth: 'infinity' }}>
       <VStack alignment="leading" spacing="s" padding="m" frame={{ maxWidth: 'infinity' }}>
@@ -38,9 +40,14 @@ export function SiteIssueCard({ eyebrow, title, subtitle, footnote, photoUrl, an
             <Text style="caption2" tracking="label" color="care" lineLimit={1}>
               {eyebrow}
             </Text>
-            <Text style="headline" lineLimit={1}>
+            <Text style="headline" lineLimit={2}>
               {title}
             </Text>
+            {note && (
+              <Text style="footnote" lineLimit={2}>
+                {note}
+              </Text>
+            )}
             <Text style="footnote" color="secondary" lineLimit={1}>
               {subtitle}
             </Text>

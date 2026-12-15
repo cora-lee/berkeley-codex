@@ -3,8 +3,8 @@ import type { CareReport, CareReportStatus } from '../models/CareReport';
 import type { SiteReport } from '../models/SiteReport';
 import type { Species } from '../models/Species';
 import { compareEvents } from './calendar';
-import { formatConditions } from './careReport';
-import { formatChecks, formatProblems, formatSitePlace, isLikelyFixed } from './siteReport';
+import { formatCareTitle } from './careReport';
+import { formatChecks, formatRequestTitle, formatSitePlace, isLikelyFixed } from './siteReport';
 
 /** How far a request has got with the grounds team. Swift: `enum MaintenanceStage: Int, CaseIterable { case sent, received, fixed }` */
 export type MaintenanceStage = 'sent' | 'received' | 'fixed';
@@ -59,7 +59,7 @@ export function maintenanceItems(siteReports: SiteReport[], careReports: CareRep
   const fromCamera: MaintenanceItem[] = careReports.map((r) => ({
     id: r.id,
     eyebrow: sentAgo(r.reportedAgo),
-    title: formatConditions(r.conditions),
+    title: formatCareTitle(r.conditions, r.note),
     subtitle: [species.find((s) => s.id === r.speciesId)?.commonName, formatSitePlace(r.place)].filter(Boolean).join(' · '),
     note: `To ${r.recipient}`,
     stage: stageFor(r.status),
@@ -74,7 +74,7 @@ export function maintenanceItems(siteReports: SiteReport[], careReports: CareRep
       return {
         id: r.id,
         eyebrow: sentAgo(r.reportedAgo),
-        title: formatProblems(r.problems),
+        title: formatRequestTitle(r.problems, r.note),
         subtitle: [r.subject?.name, formatSitePlace(r.place)].filter(Boolean).join(' · '),
         note: r.status === 'resolved' ? 'The grounds team marked it fixed' : formatChecks(r.stillThereCount, r.goneCount),
         stage: stageFor(r.status),
