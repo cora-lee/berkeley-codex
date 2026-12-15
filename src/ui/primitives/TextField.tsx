@@ -14,7 +14,11 @@ export interface TextFieldProps extends Omit<ViewModifiers, 'onTap'> {
   /** Lines shown for a vertical field. Swift: `.lineLimit(n, reservesSpace: true)`. */
   lineLimit?: number;
   /** Swift: `.textInputAutocapitalization(.sentences)` is the default; `.words` for names and places. */
-  autocapitalization?: 'sentences' | 'words';
+  autocapitalization?: 'sentences' | 'words' | 'never';
+  /** Swift: `.keyboardType(.emailAddress)` with `.textContentType(.emailAddress)`; turns off autocorrect too. */
+  keyboardType?: 'default' | 'emailAddress';
+  /** The keyboard's return key. Swift: `.onSubmit { }` with `.submitLabel(.join)`. */
+  onSubmit?: () => void;
   maxLength?: number;
 }
 
@@ -30,6 +34,8 @@ export function TextField({
   axis = 'horizontal',
   lineLimit = 4,
   autocapitalization = 'sentences',
+  keyboardType = 'default',
+  onSubmit,
   maxLength,
   accessibilityLabel,
   ...modifiers
@@ -59,9 +65,21 @@ export function TextField({
     value: text,
     maxLength,
     'aria-label': accessibilityLabel ?? placeholder,
-    autoCapitalize: autocapitalization,
+    autoCapitalize: autocapitalization === 'never' ? 'none' : autocapitalization,
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
     style: css,
   };
-  return axis === 'vertical' ? <textarea rows={lineLimit} {...shared} /> : <input type="text" enterKeyHint="next" {...shared} />;
+  if (axis === 'vertical') return <textarea rows={lineLimit} {...shared} />;
+  const isEmail = keyboardType === 'emailAddress';
+  return (
+    <input
+      type={isEmail ? 'email' : 'text'}
+      autoComplete={isEmail ? 'email' : undefined}
+      autoCorrect={isEmail ? 'off' : undefined}
+      spellCheck={isEmail ? false : undefined}
+      enterKeyHint={onSubmit ? 'go' : 'next'}
+      onKeyDown={onSubmit ? (e) => e.key === 'Enter' && onSubmit() : undefined}
+      {...shared}
+    />
+  );
 }
