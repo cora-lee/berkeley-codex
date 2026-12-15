@@ -141,7 +141,7 @@ export function MapScreen() {
   return (
     <VStack frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} background="background">
       <SafeAreaInset edge="top" />
-      <ScreenHeader title={state.title} actionTitle="Camera" actionIcon="iconCamera" onAction={actions.openCamera} />
+      <ScreenHeader title={state.title} actionTitle="open camera +" onAction={actions.openCamera} />
       <VStack spacing="m" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ horizontal: 'xl', top: state.alert ? 'm' : 'xxxl' }}>
         {state.alert && (
           <WeatherAlertBanner tone={state.alert.response} title={state.alert.title} body={state.alert.body} source={state.alert.source} />

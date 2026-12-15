@@ -119,22 +119,22 @@ export function invasiveLabel(rating: InvasiveRating): string {
 export const invasiveStatuses: Record<string, InvasiveStatus> = {
   'species-37': {
     rating: 'high',
-    impact: 'Smothers the forest floor and climbs trees, shading out the native plants that insects and birds depend on. Birds spread its berries.',
-    action: 'Never plant it. Pin it so campus grounds staff can find the patch.',
+    impact: 'Smothers the ground and climbs trees, shading out native plants.',
+    action: 'Pin the patch so grounds staff can find it.',
   },
   'species-23': {
     rating: 'moderate',
-    impact: 'Escapes from landscaping into creeks and wetlands, and cross-breeds with the native California fan palm.',
-    action: 'Seedlings pull out easily while small. Pin creekside seedlings.',
+    impact: 'Spreads into creeks and crosses with the native fan palm.',
+    action: 'Pull or pin small creekside seedlings.',
   },
   'species-38': {
     rating: 'limited',
-    impact: 'Planted widely in the 1800s. Spreads beyond its stands in some coastal areas; its oily litter builds up under the trees.',
-    action: 'Leave established groves to campus staff. Pin new seedlings outside the grove.',
+    impact: 'Spreads past its groves on the coast; oily litter piles up beneath.',
+    action: 'Pin new seedlings outside the grove.',
   },
   'species-15': {
     rating: 'limited',
-    impact: 'Escapes cultivation into stream corridors, mostly in Southern California.',
-    action: 'Pin seedlings growing away from planted palms.',
+    impact: 'Spreads along streams, mostly in Southern California.',
+    action: 'Pin seedlings away from planted palms.',
   },
 };

@@ -38,6 +38,7 @@ export function useAnimalDetailViewModel(animalId: string) {
   const entry = state.animalCodex.find((e) => e.animalId === animalId);
   const isCollected = entry?.status === 'collected';
   const photos = animalPhotos(animalId);
+  const coversGraphicPhotos = state.settings.coverGraphicPhotos;
   // Avatar and season circles stand for the animal on their own, so they never use a covered photo.
   const coverPhotos = coverableAnimalPhotos(animalId);
   const pinCount = seedAnimalSightings.filter((s) => s.animalId === animalId).length;
@@ -58,13 +59,13 @@ export function useAnimalDetailViewModel(animalId: string) {
     id: p.id,
     photoUrl: p.smallUrl,
     credit: p.credit,
-    isObscured: p.contentNotice !== 'none',
+    isObscured: coversGraphicPhotos && p.contentNotice !== 'none',
   }));
 
   // Animal photos only record the month ("2024-10"), which is all the calendar needs. Newest first.
   const calendarPhotos: CalendarPhotoContent[] = [...photos]
     .sort((a, b) => b.month.localeCompare(a.month))
-    .map((p) => ({ id: p.id, photoUrl: p.smallUrl, credit: p.credit, isObscured: p.contentNotice !== 'none', month: monthOf(p.month) }));
+    .map((p) => ({ id: p.id, photoUrl: p.smallUrl, credit: p.credit, isObscured: coversGraphicPhotos && p.contentNotice !== 'none', month: monthOf(p.month) }));
 
   const stats: ProfileStatContent[] = [
     { id: 'posts', value: String(photos.length), label: 'posts' },
@@ -78,12 +79,12 @@ export function useAnimalDetailViewModel(animalId: string) {
       ? {
           tone: 'introduced',
           title: 'Introduced to California',
-          body: 'Brought here by people and now living wild on and around campus.',
+          body: 'Brought by people, now living wild on campus.',
         }
       : {
           tone: 'native',
           title: 'California native',
-          body: 'Lives wild in California. Campus oaks, creek and lawns are part of its home range.',
+          body: 'Campus oaks, creek and lawns are part of its range.',
         };
 
   const details: DetailRowData[] = animal

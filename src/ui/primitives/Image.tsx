@@ -8,8 +8,8 @@ export interface ImageProps extends ViewModifiers, Pick<MotionModifiers, 'animat
   name: AssetName;
   /** `.resizable()` — fill the proposed frame instead of using the asset's natural size. */
   resizable?: boolean;
-  /** `.aspectRatio(contentMode:)` when resizable. */
-  contentMode?: 'fit' | 'fill';
+  /** `.aspectRatio(contentMode:)` when resizable; `stretch` is `.resizable()` with no aspect ratio. */
+  contentMode?: 'fit' | 'fill' | 'stretch';
   /** Explicit size. Template images are tinted with `foreground`. */
   width?: MetricToken;
   height?: MetricToken;
@@ -49,7 +49,8 @@ export function Image({
   };
 
   if (asset.template) {
-    const mask = `url(${asset.src}) center / ${resizable ? (contentMode === 'fit' ? 'contain' : 'cover') : '100% 100%'} no-repeat`;
+    const maskSize = !resizable || contentMode === 'stretch' ? '100% 100%' : contentMode === 'fit' ? 'contain' : 'cover';
+    const mask = `url(${asset.src}) center / ${maskSize} no-repeat`;
     return (
       <motion.div
         role="img"
@@ -79,7 +80,7 @@ export function Image({
       {...tapProps(modifiers)}
       style={{
         ...base,
-        objectFit: resizable ? (contentMode === 'fit' ? 'contain' : 'cover') : 'fill',
+        objectFit: !resizable || contentMode === 'stretch' ? 'fill' : contentMode === 'fit' ? 'contain' : 'cover',
         filter: asset.invertsInDark ? artFilter : undefined,
         ...style,
       } as MotionStyle}

@@ -2,7 +2,7 @@ import { useAppStore } from './AppStore';
 import type { PostProfile } from '../models/Navigation';
 import type { GridPost } from '../models/GridPost';
 import { animalGridPosts, formatTakenOn, plantGridPosts, sunsetGridPosts } from '../logic/gridPosts';
-import { contentNoticeMessage } from '../logic/contentNotice';
+import { activeCoverMessage } from '../logic/contentNotice';
 import { SUNSET_HANDLE } from '../logic/sunset';
 import { plantArt, stitchAnimal, stitchArt, stitchSunset, type GlyphArt } from '../ui/glyphs';
 
@@ -78,7 +78,7 @@ export function usePhotoPostViewModel(profile: PostProfile, photoId: string) {
     author: p.author,
     subtitle: p.place ?? name,
     dateLine: p.takenOn ? formatTakenOn(p.takenOn) : null,
-    coverMessage: state.revealedPostIds.includes(p.id) ? null : contentNoticeMessage(p.contentNotice),
+    coverMessage: activeCoverMessage(p.contentNotice, state.revealedPostIds.includes(p.id), state.settings.coverGraphicPhotos),
   }));
 
   return {

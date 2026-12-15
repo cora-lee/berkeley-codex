@@ -20,8 +20,8 @@ export function ScanPreview({ progress, isLeafDetected, photoUrl }: ScanPreviewP
     <ZStack
       alignment="top"
       frame={{ maxWidth: 'infinity', height: 'capturedPhotoHeight' }}
-      cornerRadius="xxxl"
-      stroke={{ width: 'hairline' }}
+      cornerRadius="xl"
+      stroke={{ color: 'primary', width: 'regular' }}
       clipped
     >
       {photoUrl ? (

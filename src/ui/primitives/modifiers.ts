@@ -52,6 +52,11 @@ export interface ViewModifiers {
   padding?: SpacingToken | EdgeInsets;
   frame?: Frame;
   background?: ColorToken;
+  /**
+   * Draw the background by hand too, with wobbly edges: filled buttons, chips and selection pills.
+   * Swift: `.background(DrawnRoundedRectangle(cornerRadius:).fill(color))`. Stack strokes are always drawn by hand.
+   */
+  drawn?: boolean;
   foreground?: ColorToken;
   cornerRadius?: RadiusToken;
   stroke?: Stroke;
@@ -120,19 +125,32 @@ function resolveFrame(frame: Frame | undefined, parentAxis: Axis): CSSProperties
   return style;
 }
 
-export function resolveModifiers(m: ViewModifiers, parentAxis: Axis): CSSProperties {
+/** True when a stack draws its stroke or background by hand with a `DrawnShape`. */
+export function hasDrawnShape(m: ViewModifiers): boolean {
+  return Boolean(m.stroke || (m.drawn && m.background));
+}
+
+/** `canDrawStroke`: the caller renders a `DrawnShape` for its stroke and drawn background (stacks do). */
+export function resolveModifiers(m: ViewModifiers, parentAxis: Axis, canDrawStroke = false): CSSProperties {
   const style: CSSProperties = {
     ...resolvePadding(m.padding),
     ...resolveFrame(m.frame, parentAxis),
   };
-  if (m.background) style.backgroundColor = colorVar(m.background);
+  const drawsShape = canDrawStroke && hasDrawnShape(m);
+  // A drawn shape sits behind and above the content, positioned against this view.
+  if (drawsShape) Object.assign(style, { position: 'relative', isolation: 'isolate' });
+  if (m.background && !(drawsShape && m.drawn)) style.backgroundColor = colorVar(m.background);
   if (m.foreground) style.color = colorVar(m.foreground);
   if (m.cornerRadius) style.borderRadius = radii[m.cornerRadius];
   if (m.stroke) {
     const width = strokeWidths[m.stroke.width ?? 'hairline'];
-    // A border, not an inset outline: clipped content (a sideways ScrollView) can paint over an outline, never over a border.
-    // With border-box sizing it sits inside the frame, like SwiftUI's `.strokeBorder`.
-    style.border = `${width}px ${m.stroke.dashed ? 'dashed' : 'solid'} ${colorVar(m.stroke.color ?? 'separator')}`;
+    const line = `${width}px ${m.stroke.dashed ? 'dashed' : 'solid'} ${colorVar(m.stroke.color ?? 'separator')}`;
+    // Stacks draw the outline by hand with a `DrawnShape` (Figma "drawn / box").
+    if (!drawsShape) {
+      // A border, not an inset outline: clipped content (a sideways ScrollView) can paint over an outline, never over a border.
+      // With border-box sizing it sits inside the frame, like SwiftUI's `.strokeBorder`.
+      style.border = line;
+    }
   }
   if (m.shadow && m.shadow !== 'none') {
     style.boxShadow = `0 ${elevations[m.shadow]}px ${elevations[m.shadow] * 6}px rgba(0, 0, 0, 0.12)`;

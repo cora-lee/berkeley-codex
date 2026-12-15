@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { Image, Positioned, PositionedLayer, Spacer, VStack, ZStack } from '../primitives';
-import type { QuestTheme } from '../../models/Quest';
 import { critterPose, fieldPoses, type SpritePose } from '../../logic/sceneMotion';
-import { questScenes, type NonEmpty, type SceneField, type SceneProp } from '../questScenes';
+import type { NonEmpty, SceneCritter, SceneField, SceneProp, SceneRecipe } from '../sceneRecipe';
 import { pixelScene } from '../motion';
-import { metrics } from '../tokens';
+import { metrics, type MetricToken } from '../tokens';
 
-export interface QuestSceneProps {
-  theme: QuestTheme;
+export interface PixelSceneProps {
+  recipe: SceneRecipe;
+  /** The hills and ground keep their size along the bottom; a taller scene just has more sky. */
+  height: MetricToken;
   /** Seconds, from the `TimelineView` this is drawn in. Every sprite's pose is worked out from it. */
   time: number;
   /** Hangs in the middle of the scene, in front of the hills and animal and behind the rain or leaves. */
@@ -56,6 +57,18 @@ function Fields({ fields, time }: { fields: SceneField[]; time: number }) {
   );
 }
 
+function Critter({ critter, time }: { critter: SceneCritter; time: number }) {
+  const pose = critterPose(critter.motion, critter.home, pixelScene.loops[critter.loop], time);
+  const facing = { ...pose, flipped: pose.flipped !== critter.artFacesLeft };
+  return (
+    <PositionedLayer>
+      <Positioned x={pose.x} y={pose.y}>
+        <Image name={critter.asset} scale={critter.scale} style={spriteStyle(facing)} />
+      </Positioned>
+    </PositionedLayer>
+  );
+}
+
 /** A strip of the scene along its bottom edge: haze, hills or ground. */
 function BottomStrip({ children }: { children: ReactNode }) {
   return (
@@ -67,20 +80,17 @@ function BottomStrip({ children }: { children: ReactNode }) {
 }
 
 /**
- * The quest's little world in pixels at the top of its page: sky, hills, the quest's animal going about its business,
- * and weather to match (ripples, rain, falling leaves, pollen, fireflies). Purely decorative, and hidden from VoiceOver.
+ * A little world in pixels: sky, hills, an animal going about its business, and weather to match (ripples, rain,
+ * falling leaves, pollen, fireflies, fog). Used for each quest (`questScenes`) and for today on the feed
+ * (`todayScene`). Purely decorative, and hidden from VoiceOver.
  * Draws one frame for `time`; wrap it in a `TimelineView` to animate it. Every sprite is a one-colour template tinted
  * from tokens, so the whole scene follows light and dark mode.
  * Swift: `ZStack(alignment: .bottom) { … }` inside `TimelineView`, sprites placed with `.position` in a `GeometryReader`
  * and drawn with `.interpolation(.none)`; `.accessibilityHidden(true)` on the decoration.
  */
-export function QuestScene({ theme, time, children }: QuestSceneProps) {
-  const scene = questScenes[theme];
-  const critter = critterPose(scene.critter.motion, scene.critter.home, pixelScene.loops[scene.critter.loop], time);
-  const critterFacing = { ...critter, flipped: critter.flipped !== scene.critter.artFacesLeft };
-
+export function PixelScene({ recipe: scene, height, time, children }: PixelSceneProps) {
   return (
-    <ZStack frame={{ maxWidth: 'infinity', height: 'questSceneHeight' }} background={scene.sky} clipped>
+    <ZStack frame={{ maxWidth: 'infinity', height }} background={scene.sky} clipped>
       <BottomStrip>
         <Image name="sceneHaze" foreground={scene.haze} resizable height="sceneHazeHeight" />
         <VStack frame={{ height: 'sceneGroundHeight' }} />
@@ -94,13 +104,10 @@ export function QuestScene({ theme, time, children }: QuestSceneProps) {
         <Image name={scene.ground.asset} foreground={scene.ground.tint} resizable height="sceneGroundHeight" />
       </BottomStrip>
       <Props props={scene.props} />
-      <PositionedLayer>
-        <Positioned x={critter.x} y={critter.y}>
-          <Image name={scene.critter.asset} scale={scene.critter.scale} style={spriteStyle(critterFacing)} />
-        </Positioned>
-      </PositionedLayer>
-      {children}
+      {scene.critter && <Critter critter={scene.critter} time={time} />}
       <Fields fields={scene.frontFields} time={time} />
+      {/* Labels and buttons on top, so rain and fog never cross the text. */}
+      {children}
     </ZStack>
   );
 }

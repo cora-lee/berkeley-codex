@@ -3,7 +3,6 @@ import { TopBarSpacer } from '../ui/components/TopBar';
 import { TopBarScrollView } from '../ui/components/TopBarScrollView';
 import { PostCard } from '../ui/components/PostCard';
 import { SunsetEveningCard } from '../ui/components/SunsetEveningCard';
-import { SunsetBanner } from '../ui/components/SunsetBanner';
 import { TodayStoriesHeader } from '../ui/components/TodayStoriesHeader';
 import { WeatherAlertBanner } from '../ui/components/WeatherAlertBanner';
 import { useFeedViewModel, type FeedPostState } from '../viewmodels/useFeedViewModel';
@@ -42,7 +41,7 @@ export function FeedScreen() {
   );
 
   return (
-    <TopBarScrollView title={state.title} actionTitle="Camera" actionIcon="iconCamera" onAction={actions.openCamera}>
+    <TopBarScrollView title={state.title} actionTitle="open camera +" onAction={actions.openCamera}>
       <VStack spacing="none">
         <TopBarSpacer />
         {state.alert && (
@@ -50,21 +49,13 @@ export function FeedScreen() {
             <WeatherAlertBanner tone={state.alert.response} title={state.alert.title} body={state.alert.body} source={state.alert.source} />
           </VStack>
         )}
-        {state.sunsetBanner && (
-          <VStack padding={{ horizontal: 'l', top: state.alert ? 'm' : 's' }} frame={{ maxWidth: 'infinity' }}>
-            <SunsetBanner
-              photoUrl={state.sunsetBanner.photoUrl}
-              title={state.sunsetBanner.title}
-              body={state.sunsetBanner.body}
-              actionTitle={state.sunsetBanner.actionTitle}
-              onAdd={actions.postSunset}
-            />
-          </VStack>
-        )}
-        <VStack padding={{ top: state.alert || state.sunsetBanner ? 'm' : 's', bottom: 'l' }} frame={{ maxWidth: 'infinity' }}>
+        <VStack padding={{ top: state.alert ? 'm' : 's', bottom: 'l' }} frame={{ maxWidth: 'infinity' }}>
           <TodayStoriesHeader
             season={state.today.season}
             conditions={state.today.conditions}
+            sky={state.today.sky}
+            actionTitle={state.today.actionTitle}
+            onAction={actions.postSunset}
             headline={state.today.headline}
             quests={state.quests}
             items={state.today.outNow}

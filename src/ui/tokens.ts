@@ -15,6 +15,8 @@ export type ColorToken =
   | 'onAccent'
   | 'separator'
   | 'destructive'
+  /** The thumb of an on / off switch: white in both schemes, like iOS. */
+  | 'switchKnob'
   /** Native / healthy plant status. Figma: Accent/Botanical Green. */
   | 'botanical'
   | 'botanicalBackground'
@@ -37,6 +39,16 @@ export type ColorToken =
   /** Behind a full screen collection card. */
   | 'cardScrim'
   | 'clear'
+  /** Ink on paper (Figma: "Hand-drawn Wellness — Ink Blue on Paper"). Ink is text, lines, drawings and primary fills. */
+  | 'ink'
+  /** Pressed fills and long-form text. */
+  | 'inkDeep'
+  /** Meta and muted text. */
+  | 'inkFaded'
+  /** The page: warm white, never pure white. */
+  | 'paper'
+  /** Selected and highlighted fills (Figma: usu). */
+  | 'mist'
   // Campus map (3D scene and its annotations).
   | 'mapGround'
   | 'mapLawn'
@@ -167,23 +179,47 @@ export type ColorToken =
   | 'sceneStem'
   | 'sceneReed'
   | 'sceneTree'
+  /** The feed's today scene: sky and haze by time of day (grey when it's overcast), hills and ground by campus season, fog banks. */
+  | 'todaySkyDawn'
+  | 'todaySkyDay'
+  | 'todaySkyOvercast'
+  | 'todaySkyDusk'
+  | 'todaySkyNight'
+  | 'todayHazeDawn'
+  | 'todayHazeDay'
+  | 'todayHazeOvercast'
+  | 'todayHazeDusk'
+  | 'todayHazeNight'
+  | 'todayHillFirstRains'
+  | 'todayHillRainy'
+  | 'todayHillWildflower'
+  | 'todayHillDry'
+  | 'todayGroundFirstRains'
+  | 'todayGroundRainy'
+  | 'todayGroundWildflower'
+  | 'todayGroundDry'
+  | 'todayFog'
   | 'timeNight'
   | 'timeTwilight'
   | 'timeDay';
 
 export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
+  // Figma "Hand-drawn Wellness — Ink Blue on Paper": if it isn't ink, it's paper.
+  // ai (ink) #2340DB · kon (deep) #1A2FA8 · hanada (faded) #6E79B2 · usu (mist) #DCE0F5
+  // kasumi (haze) #EEEFF6 · shiro (paper) #F8F7F2 · hai (rule) #B8BDD4 · shu (new) #E2452F
   light: {
-    primary: '#000000',
-    secondary: '#737373',
-    tertiary: '#A8A8A8',
-    background: '#FFFFFF',
-    surface: '#FFFFFF',
-    secondaryBackground: '#EFEFEF',
-    // Dark green for actions.
-    accent: '#1E4D2B',
-    onAccent: '#FFFFFF',
-    separator: '#DBDBDB',
-    destructive: '#ED4956',
+    primary: '#2340DB',
+    secondary: '#6E79B2',
+    tertiary: '#B8BDD4',
+    background: '#F8F7F2',
+    surface: '#F8F7F2',
+    secondaryBackground: '#EEEFF6',
+    // Ink is the only action colour.
+    accent: '#2340DB',
+    onAccent: '#F8F7F2',
+    separator: '#B8BDD4',
+    destructive: '#E2452F',
+    switchKnob: '#F8F7F2',
     botanical: '#456B4A',
     botanicalBackground: '#E8F0E2',
     invasive: '#B3261E',
@@ -195,10 +231,15 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     alertCaution: '#8A5300',
     alertCautionBackground: '#FDF1DC',
     overlayText: '#FFFFFF',
-    overlayInk: '#1F241B',
+    overlayInk: '#2340DB',
     scrim: 'rgba(0, 0, 0, 0.45)',
     cardScrim: 'rgba(0, 20, 40, 0.72)',
     clear: 'transparent',
+    ink: '#2340DB',
+    inkDeep: '#1A2FA8',
+    inkFaded: '#6E79B2',
+    paper: '#F8F7F2',
+    mist: '#DCE0F5',
     mapGround: '#E6E9D8',
     mapLawn: '#C8D6AA',
     mapWoods: '#A3B88C',
@@ -313,21 +354,42 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     sceneStem: '#4E7E3E',
     sceneReed: '#3E6B3A',
     sceneTree: '#56722D',
+    todaySkyDawn: '#F6CDB0',
+    todaySkyDay: '#BFE0F2',
+    todaySkyOvercast: '#B9C4CB',
+    todaySkyDusk: '#E7A889',
+    todaySkyNight: '#232A4E',
+    todayHazeDawn: '#FCE6D2',
+    todayHazeDay: '#E5F3FA',
+    todayHazeOvercast: '#D6DDE1',
+    todayHazeDusk: '#F3C6A4',
+    todayHazeNight: '#39406E',
+    todayHillFirstRains: '#B4A562',
+    todayHillRainy: '#7FA867',
+    todayHillWildflower: '#97BF62',
+    todayHillDry: '#D2B060',
+    todayGroundFirstRains: '#8E8A4A',
+    todayGroundRainy: '#5E8C4E',
+    todayGroundWildflower: '#6FA24C',
+    todayGroundDry: '#B08E45',
+    todayFog: '#F2F4F4',
     timeNight: '#2F3A4F',
     timeTwilight: '#E3A07A',
     timeDay: '#F2D58A',
   },
+  // Not in the Figma guide (light only): pale ink on blue-black paper, keeping the two-colour look.
   dark: {
-    primary: '#FFFFFF',
-    secondary: '#A8A8A8',
-    tertiary: '#737373',
-    background: '#000000',
-    surface: '#121212',
-    secondaryBackground: '#262626',
-    accent: '#5FA873',
-    onAccent: '#FFFFFF',
-    separator: '#262626',
-    destructive: '#ED4956',
+    primary: '#C9D0F5',
+    secondary: '#8A93C4',
+    tertiary: '#4A5285',
+    background: '#10142B',
+    surface: '#10142B',
+    secondaryBackground: '#1A1F3D',
+    accent: '#C9D0F5',
+    onAccent: '#10142B',
+    separator: '#343B6B',
+    destructive: '#F0705E',
+    switchKnob: '#10142B',
     botanical: '#8DBF92',
     botanicalBackground: '#1B2A1E',
     invasive: '#FF8A80',
@@ -343,6 +405,12 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     scrim: 'rgba(0, 0, 0, 0.45)',
     cardScrim: 'rgba(0, 0, 0, 0.78)',
     clear: 'transparent',
+    // Not in the Figma guide (light only): pale ink on a blue-black page keeps the two-colour look.
+    ink: '#C9D0F5',
+    inkDeep: '#E4E7F8',
+    inkFaded: '#8A93C4',
+    paper: '#10142B',
+    mist: '#232A52',
     mapGround: '#1E221C',
     mapLawn: '#2B3824',
     mapWoods: '#26331F',
@@ -456,6 +524,25 @@ export const colors: Record<ColorScheme, Record<ColorToken, string>> = {
     sceneStem: '#3F6A32',
     sceneReed: '#5C8A50',
     sceneTree: '#3D5A24',
+    todaySkyDawn: '#4A3340',
+    todaySkyDay: '#1B3346',
+    todaySkyOvercast: '#2A333A',
+    todaySkyDusk: '#4A2E3A',
+    todaySkyNight: '#10142A',
+    todayHazeDawn: '#5C4049',
+    todayHazeDay: '#244257',
+    todayHazeOvercast: '#36414A',
+    todayHazeDusk: '#5E3B45',
+    todayHazeNight: '#1B2142',
+    todayHillFirstRains: '#5A5230',
+    todayHillRainy: '#355437',
+    todayHillWildflower: '#3F5E2A',
+    todayHillDry: '#6A5729',
+    todayGroundFirstRains: '#3F3B22',
+    todayGroundRainy: '#26402A',
+    todayGroundWildflower: '#2D4A1F',
+    todayGroundDry: '#4E3F1E',
+    todayFog: '#5B6670',
     timeNight: '#3A4866',
     timeTwilight: '#B8704E',
     timeDay: '#C9A227',
@@ -490,24 +577,60 @@ export interface TextStyle {
   size: number;
   lineHeight: number | 'normal';
   weight: FontWeightToken;
+  /** The typeface the style is set in. */
+  design: FontDesignToken;
+  /** Letter spacing in em that comes with the style, used unless a `tracking` token is given. */
+  tracking?: number;
 }
 
-export const fontFamily = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif";
+/**
+ * Typeface family. Swift: bundled custom fonts used as `.custom(name, size:, relativeTo: style)`, so each
+ * style still scales with Dynamic Type. Figma "Ink Blue on Paper": the hand speaks (Gaegu), the mono measures
+ * (JetBrains Mono). `system` stays available for anything that has to read as iOS itself.
+ */
+export type FontDesignToken = 'system' | 'hand' | 'mono';
 
-export const textStyles: Record<TextStyleToken, TextStyle> = {
-  // Instagram-like scale on the system font: semibold names, regular body copy.
-  largeTitle: { size: 28, lineHeight: 34, weight: 'bold' },
-  title: { size: 24, lineHeight: 30, weight: 'bold' },
-  title2: { size: 20, lineHeight: 'normal', weight: 'bold' },
-  title3: { size: 17, lineHeight: 'normal', weight: 'semibold' },
-  headline: { size: 15, lineHeight: 'normal', weight: 'semibold' },
-  callout: { size: 15, lineHeight: 20, weight: 'regular' },
-  body: { size: 14, lineHeight: 18, weight: 'regular' },
-  subheadline: { size: 13, lineHeight: 18, weight: 'regular' },
-  footnote: { size: 12, lineHeight: 16, weight: 'regular' },
-  caption: { size: 12, lineHeight: 'normal', weight: 'regular' },
-  caption2: { size: 11, lineHeight: 'normal', weight: 'regular' },
+export const fontFamilies: Record<FontDesignToken, string> = {
+  system: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif",
+  hand: "'Gaegu', 'Comic Sans MS', cursive",
+  mono: "'JetBrains Mono', ui-monospace, monospace",
 };
+
+/** Mono is always set 6% tight (Figma: "reduced · −6% (use this)"). */
+const MONO_TRACKING = -0.06;
+
+/**
+ * Figma "Ink Blue on Paper" scale, sized from its app screens. Hand: titles, names, section heads and buttons.
+ * Mono: body copy, labels, counts and captions.
+ */
+export const textStyles: Record<TextStyleToken, TextStyle> = {
+  /** Big counts and hero titles (stats "12 · 186 · 1.2k", codex "34 / 210"). */
+  largeTitle: { size: 32, lineHeight: 38, weight: 'regular', design: 'hand' },
+  /** Screen titles and species names ("feed", "Coast Live Oak"). */
+  title: { size: 27, lineHeight: 32, weight: 'regular', design: 'hand' },
+  title2: { size: 22, lineHeight: 28, weight: 'regular', design: 'hand' },
+  /** Section heads ("about", "where it grows"). */
+  title3: { size: 19, lineHeight: 24, weight: 'regular', design: 'hand' },
+  /** Handles, row titles and button labels ("@coast_live_oak", "open camera +"). */
+  headline: { size: 16, lineHeight: 20, weight: 'regular', design: 'hand' },
+  callout: { size: 12, lineHeight: 18, weight: 'regular', design: 'mono', tracking: MONO_TRACKING },
+  /** Long-form copy ("Evergreen oak with cupped, holly-like leaves…"). */
+  body: { size: 11, lineHeight: 17, weight: 'regular', design: 'mono', tracking: MONO_TRACKING },
+  subheadline: { size: 11, lineHeight: 16, weight: 'regular', design: 'mono', tracking: MONO_TRACKING },
+  footnote: { size: 10, lineHeight: 14, weight: 'regular', design: 'mono', tracking: MONO_TRACKING },
+  /** Meta and labels ("near you", "214", "see map →"). */
+  caption: { size: 10, lineHeight: 'normal', weight: 'regular', design: 'mono', tracking: MONO_TRACKING },
+  caption2: { size: 9, lineHeight: 'normal', weight: 'regular', design: 'mono', tracking: MONO_TRACKING },
+};
+
+/** The weight a typeface actually draws: Gaegu is only drawn regular; the mono's heaviest cut is medium. */
+export function fontWeightFor(design: FontDesignToken, weight: FontWeightToken): number {
+  if (design === 'hand') return fontWeights.regular;
+  if (design === 'mono') return Math.min(fontWeights[weight], 500);
+  return fontWeights[weight];
+}
+
+export const fontFamily = fontFamilies.system;
 
 /** Letter spacing in em — maps to SwiftUI `.tracking(fontSize * value)`. */
 export type TrackingToken = 'none' | 'button' | 'label' | 'title' | 'brand';
@@ -673,6 +796,15 @@ export const metrics = {
   resultGlyphHeight: 120,
 
   tabBarClearance: 96,
+  /** Figma plant profile: the stitch art's drawn box beside the name. */
+  stitchBox: 92,
+  /** Stitch art inside that box (Figma: 52×69). */
+  stitchArt: 69,
+  /** The rule between two counts on a stats card. */
+  statRuleHeight: 40,
+  /** One tab in the floating drawn tab bar (Figma: Tab / FEED, 56×34). */
+  tabItemWidth: 56,
+  tabItemHeight: 34,
   navBackdropHeight: 100,
   detailLabelWidth: 102,
   swipeBackEdge: 32,
@@ -746,6 +878,8 @@ export const metrics = {
   sceneGroundHeight: 36,
   /** The scene again at the end of a quest page, cropped to its bottom: just the ground and what's on it. */
   questSceneStripHeight: 96,
+  /** The pixel scene of today's weather at the top of the feed. */
+  todaySceneHeight: 128,
   /** Out-now codex tile (EXPLORATION): the four-column codex tile's width, so the stitch art keeps its proportions. */
   outNowTileWidth: 84,
   /** Out-now list row thumbnail (EXPLORATION). */
@@ -771,6 +905,10 @@ export const metrics = {
   eventCategoryBar: 3,
   /** Round minus / plus buttons on a form stepper. */
   stepperButton: 32,
+  /** An on / off switch on a settings row, at iOS `Toggle` size, and its round thumb. */
+  switchWidth: 51,
+  switchHeight: 31,
+  switchKnob: 27,
   /** Presenter panel beside the prototype (PROTOTYPE ONLY), and the knob on its year and time sliders. */
   presenterPanelWidth: 340,
   sliderThumbWidth: 12,

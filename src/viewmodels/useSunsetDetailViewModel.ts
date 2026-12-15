@@ -2,7 +2,6 @@ import { useAppStore } from './AppStore';
 import { makePhotoPostRoute } from './useRootViewModel';
 import {
   featuredSunset,
-  formatReminderTime,
   formatSunsetTime,
   hasPostedOn,
   formatPostingDeadline,
@@ -73,10 +72,10 @@ export function useSunsetDetailViewModel() {
   const statusLine = isHeld
     ? 'On hold during the weather alert'
     : tonight.phase === 'live'
-      ? `Live now · open until ${closesAt}`
+      ? `Live · until ${closesAt}`
       : tonight.phase === 'upcoming'
-        ? `Tonight at ${tonightTime} · reminder at ${formatReminderTime(tonight.sunsetTime)}`
-        : 'Tonight’s is over · back tomorrow evening';
+        ? `Tonight at ${tonightTime}`
+        : 'Back tomorrow evening';
 
   return {
     state: {
@@ -85,7 +84,7 @@ export function useSunsetDetailViewModel() {
       subtitle: 'Every evening, over the bay',
       statusLine,
       isLive: tonight.phase === 'live' && !isHeld,
-      bio: `The sun goes down over the bay every evening, and everyone on campus posts it together. A reminder goes out ${SUNSET_REMINDER_LEAD_MINUTES} minutes before sunset; posting stays open through the afterglow, until the next full hour. One photo each.`,
+      bio: `One sunset over the bay, posted by everyone on campus. A reminder goes out ${SUNSET_REMINDER_LEAD_MINUTES} minutes before; posting closes on the next full hour. One photo each.`,
       avatarUrl: cover ? photoUrl(cover.photo) : null,
       art: stitchArt(stitchSunset, AVATAR_ART_SIZE),
       stats,

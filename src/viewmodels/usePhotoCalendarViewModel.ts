@@ -56,7 +56,7 @@ export function usePhotoCalendarViewModel(photos: CalendarPhotoContent[], curren
       caption:
         busiest === null
           ? 'No dated photos yet.'
-          : `Photos from every year, by the month they were taken. Seen most in ${monthLong(busiest)}.`,
+          : `Every year’s photos, by month. Busiest in ${monthLong(busiest)}.`,
       photos: monthPhotos,
       emptyLine: `Nobody has photographed it in ${monthLong(selected)} yet.`,
     },

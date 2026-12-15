@@ -6,6 +6,7 @@ import type { CapturedPhoto, ProfilePhotoRef } from '../models/Photo';
 import type { Post } from '../models/Post';
 import type { Species } from '../models/Species';
 import type { User } from '../models/User';
+import type { SettingToggle, UserSettings } from '../models/UserSettings';
 import type { Animal, AnimalEntry, Kingdom } from '../models/Animal';
 import type { DemoTimeline } from '../models/DemoTimeline';
 import type { CampusAlertState } from '../models/WeatherAlert';
@@ -21,6 +22,7 @@ import { checkedSiteReport } from './siteReport';
 import { seedAnimalCodex, seedAnimals } from './animalData';
 import { currentUser, seedCodex, seedPosts, seedSpecies } from './sampleData';
 import { localIsoDate, timelineForNow } from './demoTimeline';
+import { defaultSettings } from './settings';
 
 /** Swift: `enum SessionState { case signedOut, signedIn }` */
 /** Which collection card is shown. Swift: `struct CardRef: Hashable`. */
@@ -100,11 +102,14 @@ export interface AppState {
    * Native: WeatherKit `weatherAlerts` for campus; the prototype's comes from the presenter panel.
    */
   campusAlert: CampusAlertState;
+  /** The student's choices on the Settings screen. Swift: `@AppStorage`, so they stay on the device across sign-outs. */
+  settings: UserSettings;
 }
 
 export type AppAction =
   | { type: 'signIn' }
   | { type: 'signOut' }
+  | { type: 'setSetting'; setting: SettingToggle; isOn: boolean }
   | { type: 'selectTab'; tab: AppTab }
   | { type: 'push'; route: Route }
   | { type: 'pop' }
@@ -180,6 +185,7 @@ export const initialAppState: AppState = {
   earnedBadges: seedEarnedBadges,
   presentedBadge: null,
   campusAlert: { status: 'none' },
+  settings: defaultSettings,
 };
 
 /** Closes the camera and forgets what it was opened for. */
@@ -200,7 +206,10 @@ export function appReducer(state: AppState, action: AppAction): AppState {
       return { ...state, session: 'signedIn' };
     case 'signOut':
       // The presenter's date and alert outlive a sign-out, so a demo can show the login screen without losing its place.
-      return { ...initialAppState, demoTimeline: state.demoTimeline, campusAlert: state.campusAlert };
+      // Settings live on the device, not the account, so they stay too.
+      return { ...initialAppState, demoTimeline: state.demoTimeline, campusAlert: state.campusAlert, settings: state.settings };
+    case 'setSetting':
+      return { ...state, settings: { ...state.settings, [action.setting]: action.isOn } };
     case 'selectTab':
       // Re-selecting the current tab pops its stack to root, like UIKit/SwiftUI TabView.
       if (action.tab === state.selectedTab) {

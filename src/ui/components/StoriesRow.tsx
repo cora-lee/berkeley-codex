@@ -10,6 +10,8 @@ export interface QuestStoryData {
   title: string;
   caption: string;
   theme: QuestTheme;
+  /** Not started yet: sparkles twinkle around its badge. */
+  isNew: boolean;
   accessibilityLabel: string;
 }
 
@@ -37,6 +39,7 @@ export function StoriesRow({ quests, outNow, inset, onSelectQuest, onSelectOutNo
             title={quest.title}
             caption={quest.caption}
             theme={quest.theme}
+            isNew={quest.isNew}
             accessibilityLabel={quest.accessibilityLabel}
             onTap={() => onSelectQuest(quest.id)}
           />

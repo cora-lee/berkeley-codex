@@ -704,7 +704,7 @@ function QuestSceneDemo() {
   const theme = themes[index] ?? 'creek';
   return (
     <Specimen
-      name="QuestHero · QuestTrailEnd · QuestScene"
+      name="QuestHero · QuestTrailEnd · PixelScene"
       note="Each quest's little pixel world, ticking at 8 frames a second: the top of its page with the badge floating in it, and the ground again at the end. Holds still under Reduce Motion."
       wide
       controls={<Chip title={theme.toUpperCase()} size="mini" onTap={() => setIndex((i) => (i + 1) % themes.length)} />}
@@ -723,9 +723,9 @@ function QuestPiecesDemo() {
     <Specimen name="QuestStoryCircle · QuestSpotPin" note="A quest in the feed's stories row, and its numbered spots on the map (a check once photographed).">
       <VStack spacing="xl">
         <HStack alignment="top" spacing="xs">
-          <QuestStoryCircle title="Creek Walk" caption="2 of 4" theme="creek" accessibilityLabel="Quest" onTap={() => {}} />
-          <QuestStoryCircle title="After the Rain" caption="New quest" theme="rain" accessibilityLabel="Quest" onTap={() => {}} />
-          <QuestStoryCircle title="Dusk Watch" caption="New quest" theme="dusk" accessibilityLabel="Quest" onTap={() => {}} />
+          <QuestStoryCircle title="Creek Walk" caption="2 of 4" theme="creek" isNew={false} accessibilityLabel="Quest" onTap={() => {}} />
+          <QuestStoryCircle title="After the Rain" caption="New quest" theme="rain" isNew accessibilityLabel="Quest" onTap={() => {}} />
+          <QuestStoryCircle title="Dusk Watch" caption="New quest" theme="dusk" isNew accessibilityLabel="Quest" onTap={() => {}} />
         </HStack>
         <HStack spacing="l">
           {[1, 2, 3, 4].map((n) => (

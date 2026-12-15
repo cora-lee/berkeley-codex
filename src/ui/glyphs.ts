@@ -105,6 +105,12 @@ export function plantArt(glyph: PlantGlyph, targetWidth: number): GlyphArt {
   return { name: best, scale: targetWidth / assets[best].width };
 }
 
+/** A plant's cross-stitch art scaled to a height, keeping its stitches' proportions. */
+export function stitchPlantArt(glyph: PlantGlyph, targetHeight: number): GlyphArt {
+  const name = stitchPlant[glyph];
+  return { name, scale: targetHeight / assets[name].height };
+}
+
 /** Ring color for a glyph's map pin. Swift: `extension PlantGlyph { var tint: Color }`. */
 export const glyphTint: Record<PlantGlyph, ColorToken> = {
   oak: 'glyphOak',

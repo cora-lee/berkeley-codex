@@ -5,7 +5,7 @@ import type { PlantGlyph } from '../models/Species';
 import type { Post } from '../models/Post';
 import type { PhotoTagStyle } from '../models/Photo';
 import { resolvePhotoTags } from '../logic/photoTags';
-import { contentNoticeMessage } from '../logic/contentNotice';
+import { activeCoverMessage } from '../logic/contentNotice';
 import { postCaptionLayout, postFieldLines, type PostCaptionLayout, type PostCaptionStyle } from '../logic/postCaption';
 import { animalSeasonality, plantSeasonality } from '../logic/seasonalityData';
 import { demoFeed, demoPostedAgo, FEED_LIMIT, isoDateFor, localIsoDate, timelineConditions } from '../logic/demoTimeline';
@@ -21,7 +21,6 @@ import type { SunsetEvening } from '../models/Sunset';
 import {
   featuredSunset,
   formatPeopleCount,
-  formatReminderTime,
   formatSunsetTime,
   hasPostedOn,
   formatPostingDeadline,
@@ -29,8 +28,6 @@ import {
   postsBeforeSunset,
   sunsetCountdownLine,
 } from '../logic/sunset';
-import { minutesOf } from '../logic/demoTimeline';
-import { sunsetPhotoSeeds } from '../logic/sunsetData';
 import type { ColorToken } from '../ui/tokens';
 
 /** Width of the art inside a post's avatar circle: a plant's dither art, an animal's wider stitch art. */
@@ -57,16 +54,6 @@ export interface FeedPostState {
   captionLayout: PostCaptionLayout;
   /** Why the photo is covered, while it is. Null once the viewer taps Show photo, and for most posts. */
   coverMessage: string | null;
-}
-
-const BANNER_PHOTO_ID = 'sunset-wyNWJ4lXiag';
-
-/** The banner inviting a sunset photo while posting is open and the student hasn't posted yet. */
-export interface FeedSunsetBannerState {
-  photoUrl: string;
-  title: string;
-  body: string;
-  actionTitle: string;
 }
 
 /** The daily sunset post. It leads the feed while posting is open, and sits among the posts the rest of the day. */
@@ -101,13 +88,6 @@ export function useFeedViewModel() {
   // Today on campus at the presenter's date, time and weather. NATIVE: WeatherKit `CampusConditions`, see NATIVE_TODO.md.
   const { state: seasonal } = useSeasonalityViewModel(timelineConditions(state.demoTimeline), null);
   const realToday = localIsoDate(new Date());
-  // Under a weather alert the headline stops inviting a walk; under a warning the out-now row goes too.
-  const today = {
-    season: seasonal.season,
-    conditions: seasonal.conditionsLine,
-    headline: alertHeadline(state.campusAlert) ?? seasonal.headline,
-    outNow: discouragesOutings(state.campusAlert) ? [] : seasonal.outNow,
-  };
 
   // Quests lead the stories row: ones under way first. They go quiet under a warning, like everything else that invites a walk.
   const presentedSeason = campusSeason(monthOf(isoDateFor(state.demoTimeline.dayOfYear)));
@@ -120,6 +100,7 @@ export function useFeedViewModel() {
           title: quest.shortTitle,
           caption: formatStoryCaption(progress),
           theme: quest.theme,
+          isNew: progress.done === 0,
           accessibilityLabel: `Quest: ${quest.title}, ${formatProgress(progress)}`,
         };
       });
@@ -132,26 +113,25 @@ export function useFeedViewModel() {
   // Under a warning the app stops inviting people outside, sunset included. See weatherAlert.ts.
   const isSunsetHeld = discouragesOutings(state.campusAlert);
   const sunsetStatus = (): string => {
-    if (isSunsetHeld) return 'No sunset call tonight while the weather alert is on.';
+    if (isSunsetHeld) return 'Paused for the weather alert';
     switch (tonight.phase) {
       case 'upcoming':
-        return `${people} posted last night. Tonight’s sunset is at ${tonightTime}, with a reminder at ${formatReminderTime(tonight.sunsetTime)}.`;
+        return `Next sunset at ${tonightTime}`;
       case 'live':
-        return featured.photos.length === 0
-          ? `Sunset at ${tonightTime}. Be the first to post.`
-          : `${people} posted so far. Open until ${formatPostingDeadline(tonight.sunsetTime)}.`;
+        return `${featured.photos.length === 0 ? 'Be the first to post' : `${people} posted`} · until ${formatPostingDeadline(tonight.sunsetTime)}`;
       case 'over':
-        return `${people} posted tonight’s sunset.`;
+        return `${people} posted`;
     }
   };
   const sunset: FeedSunsetState = {
     avatar: stitchArt(stitchSunset, ANIMAL_AVATAR_ART_WIDTH),
     handle: SUNSET_HANDLE,
-    subtitle: `${featured === tonight ? 'Tonight' : 'Last night'} · ${formatSunsetTime(featured.sunsetTime)}`,
+    // One time per card: the status line carries it, so the header only says which evening.
+    subtitle: featured === tonight ? 'Tonight' : 'Last night',
     isLive: tonight.phase === 'live' && !isSunsetHeld,
     statusLine: sunsetStatus(),
     pages: sunsetPages(featured),
-    emptyMessage: 'Nobody has posted yet. The sky is all yours.',
+    emptyMessage: 'Nobody has posted yet.',
     action:
       tonight.phase !== 'live' || isSunsetHeld
         ? null
@@ -160,22 +140,22 @@ export function useFeedViewModel() {
           : { title: 'Add your sunset', isEnabled: true },
   };
 
-  // Only while posting is open, not held by a weather alert, and until the student has posted tonight.
-  const isAfterSunset = state.demoTimeline.minuteOfDay > minutesOf(tonight.sunsetTime);
-  // The sun dropping into the bay: the most unmistakably "sunset" of the seeds, with open sky behind the text.
-  const cover = sunsetPhotoSeeds.find((p) => p.id === BANNER_PHOTO_ID)?.photo;
-  const bannerPhotoUrl = cover?.kind === 'remote' ? cover.url : null;
-  const sunsetBanner: FeedSunsetBannerState | null =
-    tonight.phase === 'live' && !isSunsetHeld && !hasPostedTonight && bannerPhotoUrl
-      ? {
-          photoUrl: bannerPhotoUrl,
-          title: sunsetCountdownLine(state.demoTimeline.minuteOfDay, tonight.sunsetTime),
-          body: isAfterSunset
-            ? `Post yours before ${formatPostingDeadline(tonight.sunsetTime)}!`
-            : 'Find a view of the bay and post the sky. Everyone’s photos go up together.',
-          actionTitle: 'Add yours',
-        }
-      : null;
+  // One status card at the top of the feed. While sunset posting is open, the scene turns to sunset and its label
+  // carries the call to post; the rest of the day it shows the season and weather.
+  const isSunsetCall = tonight.phase === 'live' && !isSunsetHeld;
+  // Under a weather alert the headline stops inviting a walk; under a warning the out-now row goes too.
+  const today = {
+    season: isSunsetCall ? sunsetCountdownLine(state.demoTimeline.minuteOfDay, tonight.sunsetTime) : seasonal.season,
+    conditions: isSunsetCall
+      ? hasPostedTonight
+        ? 'You posted tonight'
+        : `Post yours before ${formatPostingDeadline(tonight.sunsetTime)}`
+      : seasonal.conditionsLine,
+    sky: isSunsetCall ? { ...seasonal.todaySky, dayPhase: 'dusk' as const } : seasonal.todaySky,
+    actionTitle: isSunsetCall && !hasPostedTonight ? 'add yours' : null,
+    headline: alertHeadline(state.campusAlert) ?? seasonal.headline,
+    outNow: discouragesOutings(state.campusAlert) ? [] : seasonal.outNow,
+  };
 
   const posts: FeedPostState[] = demoFeed(state.posts, state.demoTimeline.dayOfYear, FEED_LIMIT).flatMap((feedPost): FeedPostState[] => {
     const { post } = feedPost;
@@ -184,7 +164,7 @@ export function useFeedViewModel() {
       post,
       postedAgo: demoPostedAgo(feedPost, realToday),
       likesLine: `${post.likeCount.toLocaleString('en-US')} likes`,
-      coverMessage: state.revealedPostIds.includes(post.id) ? null : contentNoticeMessage(post.contentNotice),
+      coverMessage: activeCoverMessage(post.contentNotice, state.revealedPostIds.includes(post.id), state.settings.coverGraphicPhotos),
     };
 
     if (post.kingdom === 'animals') {
@@ -236,7 +216,6 @@ export function useFeedViewModel() {
     state: {
       title: 'Feed',
       alert: alertBanner(state.campusAlert),
-      sunsetBanner,
       today,
       quests,
       sunset,

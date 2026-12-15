@@ -13,3 +13,12 @@ export function contentNoticeMessage(notice: ContentNotice): string | null {
       return 'This photo shows an injured animal.';
   }
 }
+
+/**
+ * What covers a photo right now: nothing if it isn't graphic, if the viewer already chose to see it,
+ * or if they turned off Cover graphic photos in Settings.
+ */
+export function activeCoverMessage(notice: ContentNotice, isRevealed: boolean, coversGraphicPhotos: boolean): string | null {
+  if (isRevealed || !coversGraphicPhotos) return null;
+  return contentNoticeMessage(notice);
+}

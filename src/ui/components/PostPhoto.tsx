@@ -77,6 +77,7 @@ export function PostPhoto({
       <ZStack
         frame={{ maxWidth: 'infinity', height: 'postPhotoHeight' }}
         background="secondaryBackground"
+        cornerRadius="l"
         clipped
       >
         {photo.kind === 'asset' ? (

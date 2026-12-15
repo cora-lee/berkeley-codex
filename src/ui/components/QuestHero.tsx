@@ -4,7 +4,8 @@ import { floatLift } from '../../logic/sceneMotion';
 import { pixelScene, spring } from '../motion';
 import { metrics } from '../tokens';
 import { BadgePatch } from './BadgePatch';
-import { QuestScene } from './QuestScene';
+import { PixelScene } from './PixelScene';
+import { questScenes } from '../questScenes';
 
 export interface QuestHeroProps {
   theme: QuestTheme;
@@ -16,7 +17,7 @@ export interface QuestHeroProps {
 /**
  * The top of a quest's page: the quest's little pixel world, animated, with the badge you're working towards floating
  * in the middle of it. Tap the badge to see it up close.
- * Swift: `TimelineView(.periodic(…)) { context in QuestScene(theme:, date: context.date) { BadgePatch(…).offset(y:) } }`
+ * Swift: `TimelineView(.periodic(…)) { context in PixelScene(theme:, date: context.date) { BadgePatch(…).offset(y:) } }`
  * in a `RoundedRectangle` clip, the badge a `Button`.
  */
 export function QuestHero({ theme, badgeAccessibilityLabel, onBadgeTap }: QuestHeroProps) {
@@ -24,7 +25,7 @@ export function QuestHero({ theme, badgeAccessibilityLabel, onBadgeTap }: QuestH
     <VStack frame={{ maxWidth: 'infinity' }} cornerRadius="xxl" stroke={{ color: 'separator', width: 'hairline' }} clipped>
       <TimelineView framesPerSecond={pixelScene.framesPerSecond}>
         {(time) => (
-          <QuestScene theme={theme} time={time}>
+          <PixelScene recipe={questScenes[theme]} height="questSceneHeight" time={time}>
             {/* Centred in the sky, clear of the hills. */}
             <VStack spacing="none" frame={{ maxWidth: 'infinity', maxHeight: 'infinity' }} padding={{ bottom: 'xxl' }}>
               <Spacer />
@@ -39,7 +40,7 @@ export function QuestHero({ theme, badgeAccessibilityLabel, onBadgeTap }: QuestH
               </VStack>
               <Spacer />
             </VStack>
-          </QuestScene>
+          </PixelScene>
         )}
       </TimelineView>
     </VStack>
