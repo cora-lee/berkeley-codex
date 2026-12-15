@@ -20,7 +20,7 @@ export function BadgeScreen() {
             footnote={state.footnote}
             celebrates={state.celebrates}
           />
-          <PillButton title={state.actionTitle} variant="secondary" onTap={actions.primary} />
+          <PillButton title={state.actionTitle} variant="overlay" onTap={actions.primary} />
         </VStack>
       )}
     </CardCover>
